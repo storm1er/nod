@@ -207,12 +207,22 @@ export function SignalSetup({
       {!saved ? (
         <form onSubmit={submit}>
           <p>
-            Nod links to your Signal account as a new device, like Signal Desktop. Then you write to
-            Nod in <strong>Note to Self</strong>.
+            {method === 'register' ? (
+              <>
+                Nod registers the number as its own Signal account. signal-cli becomes the account’s
+                primary device, so Nod has a full Signal account of its own. You write to Nod in
+                that number’s <strong>Note to Self</strong>.
+              </>
+            ) : (
+              <>
+                Nod links to your Signal account as a new device, like Signal Desktop. Then you
+                write to Nod in <strong>Note to Self</strong>.
+              </>
+            )}
           </p>
           <p>
             Nod uses signal-cli, an unofficial Signal client, and runs it on your computer. It keeps
-            the device keys there and only reads your Note to Self.
+            the device keys there and only reads Note to Self.
           </p>
           <fieldset className="channel-method">
             <legend>Connection</legend>
@@ -331,7 +341,10 @@ export function SignalSetup({
                   {accountHandle && <span>{accountHandle}</span>}
                 </div>
                 <p>
-                  Open Signal, select <strong>Note to Self</strong>, and send Nod a message.
+                  {method === 'register'
+                    ? 'Open Signal on that number, select '
+                    : 'Open Signal, select '}
+                  <strong>Note to Self</strong>, and send Nod a message.
                 </p>
               </>
             ) : state === 'awaiting_scan' ? (

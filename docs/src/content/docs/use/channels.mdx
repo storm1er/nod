@@ -109,7 +109,7 @@ To configure and pair the channel in the app, clear all its environment variable
 
 ## Signal
 
-Nod links to your Signal account as a new device, like Signal Desktop. You write to Nod in **Note to Self**, and Nod replies there. Nod ignores your chats with other people, group chats and edited messages. Replies keep bold, italic, strikethrough and code formatting. Signal accepts files up to 100 MB.
+With a QR code, Nod links to your account as a new device, like Signal Desktop. Registering a number instead creates a full Signal account for Nod, with signal-cli as its primary device. Either way, you write to Nod in **Note to Self**, and Nod replies there. Nod ignores your chats with other people, group chats and edited messages. Replies keep bold, italic, strikethrough and code formatting. Signal accepts files up to 100 MB.
 
 Nod uses [signal-cli](https://github.com/AsamK/signal-cli), an unofficial Signal client. It runs in its own container next to the workspace and browser, with no access to them. The Signal device keys stay in that container's storage on your computer or server. They never enter the model, the sandbox, analytics or chat.
 
@@ -127,7 +127,7 @@ Nod uses [signal-cli](https://github.com/AsamK/signal-cli), an unofficial Signal
 
 </Steps>
 
-Registering links a number that isn't on Signal yet, or one you register just for Nod. The registered account stays in the Signal container's storage like the device keys. Signal rate-limits registrations, so if a number refuses to register, wait before trying again.
+Registering creates a full Signal account that Nod owns, for a number that isn't on Signal yet or one you register just for Nod: signal-cli is the account's primary device, not a linked one. Open the number in Signal and write to Nod in its **Note to Self**. The account's keys stay in the Signal container's storage like the device keys. Signal rate-limits registrations, so if a number refuses to register, wait before trying again.
 
 To disconnect, open Signal in **Channels** and select **Disconnect**. Nod signs the device out and deletes its keys. Also remove **Nod** from **Linked devices** on your phone.
 
