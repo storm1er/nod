@@ -42,14 +42,17 @@ export function useChannelSettings({
   const action = useRef<AbortController | null>(null);
   const telegram = settings?.channels.find((item) => item.provider === 'telegram');
   const whatsapp = settings?.channels.find((item) => item.provider === 'whatsapp');
-  const signal = settings?.channels.find((item) => item.provider === 'signal');
   const waiting =
     (watchTelegram && telegramState(telegram).waiting) ||
     (watchWhatsApp && whatsapp?.enabled && whatsapp.mode === 'linked') ||
     (watchSignal &&
-      signal?.enabled &&
-      signal.mode === 'linked' &&
-      signal.connectionState !== 'connected');
+      settings?.channels.some(
+        (channel) =>
+          channel.provider === 'signal' &&
+          channel.enabled &&
+          channel.mode === 'linked' &&
+          channel.connectionState !== 'connected',
+      ));
   const enabled = settings?.channels.some((channel) => channel.enabled);
 
   async function load() {
