@@ -2566,7 +2566,12 @@ async function initializeApplication(
         event: 'owner_message_accepted',
         properties: {
           channel:
-            source === 'web' || source === 'telegram' || source === 'whatsapp' ? source : 'other',
+            source === 'web' ||
+            source === 'telegram' ||
+            source === 'whatsapp' ||
+            source === 'signal'
+              ? source
+              : 'other',
         },
       });
     };

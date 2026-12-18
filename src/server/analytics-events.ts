@@ -159,7 +159,7 @@ const modelConnectionProperties = z.object({
 });
 const turnProperties = z.object({
   source: z.enum(['user', 'schedule', 'event', 'resume', 'task']),
-  channel: z.enum(['web', 'telegram', 'whatsapp', 'other']),
+  channel: z.enum(['web', 'telegram', 'whatsapp', 'signal', 'other']),
   background: z.boolean(),
   work_type: z.enum(['immediate', 'scheduled', 'background']),
   owner_requested: z.boolean(),
@@ -243,7 +243,9 @@ export const analyticsEvent = z.discriminatedUnion('event', [
   z
     .object({
       event: z.literal('owner_message_accepted'),
-      properties: z.object({ channel: z.enum(['web', 'telegram', 'whatsapp', 'other']) }).strict(),
+      properties: z
+        .object({ channel: z.enum(['web', 'telegram', 'whatsapp', 'signal', 'other']) })
+        .strict(),
     })
     .strict(),
   z
@@ -415,7 +417,7 @@ export const analyticsEvent = z.discriminatedUnion('event', [
         .object({
           section: z.enum(['account', 'preferences', 'channels', 'models', 'trust', 'memory']),
           operation: z.enum(['update', 'connect_started', 'disconnect']),
-          channel: z.enum(['telegram', 'whatsapp']).optional(),
+          channel: z.enum(['telegram', 'whatsapp', 'signal']).optional(),
         })
         .strict(),
     })

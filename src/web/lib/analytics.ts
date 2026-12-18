@@ -296,7 +296,7 @@ const eventProperties: Record<keyof AnalyticsEvents, Record<string, readonly unk
   },
   phone_offer_viewed: { path: ['chat', 'form'], trigger: ['schedule', 'first_answer'] },
   phone_offer_answered: {
-    choice: ['telegram', 'whatsapp', 'not_now'],
+    choice: ['telegram', 'whatsapp', 'signal', 'not_now'],
     path: ['chat', 'form'],
     trigger: ['schedule', 'first_answer'],
   },

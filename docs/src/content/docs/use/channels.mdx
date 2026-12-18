@@ -13,9 +13,9 @@ With the desktop app's local assistant, channels reply only while Nod is on, on 
 
 With a [self-hosted server](/deploy/self-host/), channels stay connected while the server runs. You can close the web or desktop app.
 
-If the desktop app runs Nod, quitting it stops Telegram and WhatsApp replies. The computer must stay awake. Reconnect cannot receive messages while Nod is stopped.
+If the desktop app runs Nod, quitting it stops Telegram, WhatsApp and Signal replies. The computer must stay awake. Reconnect cannot receive messages while Nod is stopped.
 
-Nod replies in the app you wrote from. Schedule results, nudges and other messages Nod starts on its own also go to the chat app you used last, Telegram or WhatsApp, if you've written from one. Pressing **Start** in Telegram, or sending the message that links another phone to WhatsApp, counts as writing from it. Everything also shows in the chat in the Nod app.
+Nod replies in the app you wrote from. Schedule results, nudges and other messages Nod starts on its own also go to the chat app you used last, Telegram, WhatsApp or Signal, if you've written from one. Pressing **Start** in Telegram, sending the message that links another phone to WhatsApp, or linking Signal with a QR code, counts as writing from it. Everything also shows in the chat in the Nod app.
 
 Until you connect a channel, Nod offers one when you save a new schedule: **Telegram** or **WhatsApp** opens its setup here, and **Not now** stops the offer for good. See [Get results on your phone](/use/schedules/#get-results-on-your-phone).
 
@@ -23,13 +23,13 @@ Nod uses your conversation language for pairing notices and private-step guidanc
 
 ## Before you start
 
-|                     | Telegram                                | WhatsApp with a QR code                            |
-| ------------------- | --------------------------------------- | -------------------------------------------------- |
-| You need            | A Telegram bot, made with BotFather     | A registered WhatsApp account                      |
-| Works on a laptop   | Yes                                     | Yes                                                |
-| Who can message Nod | The Telegram account that pressed Start | Message yourself, and a phone you link with a code |
-| Files from Nod      | Images, documents, video and audio      | Images, documents, video and audio                 |
-| When Nod can write  | While Nod runs                          | While Nod runs and WhatsApp is connected           |
+|                     | Telegram                                | WhatsApp with a QR code                            | Signal with a QR code               |
+| ------------------- | --------------------------------------- | -------------------------------------------------- | ----------------------------------- |
+| You need            | A Telegram bot, made with BotFather     | A registered WhatsApp account                      | A registered Signal account         |
+| Works on a laptop   | Yes                                     | Yes                                                | Yes                                 |
+| Who can message Nod | The Telegram account that pressed Start | Message yourself, and a phone you link with a code | Your own Signal number              |
+| Files from Nod      | Images, documents, video and audio      | Images, documents, video and audio                 | Images, documents, video and audio  |
+| When Nod can write  | While Nod runs                          | While Nod runs and WhatsApp is connected           | While Nod runs and Signal is linked |
 
 The QR connection does not need a Meta developer account, an API token, or a public callback address. It uses Baileys, an unofficial WhatsApp client, so there's a small risk of account restrictions, and a WhatsApp update can break the connection for a while. Nod only messages you. A separate bot number keeps your own chats safe. Check the WhatsApp terms before you connect.
 
@@ -37,7 +37,7 @@ Replies keep their bold text, lists, links, quotes, and code. A table arrives as
 
 ## Set up a channel
 
-Open **Channels** in the sidebar, then select **Connect** on Telegram or WhatsApp. Nod checks your details before it saves them, and keeps them encrypted, outside the chat.
+Open **Channels** in the sidebar, then select **Connect** on the channel you want. Nod checks your details before it saves them, and keeps them encrypted, outside the chat.
 
 If Telegram or the WhatsApp Cloud API rejects setup, Nod shows the service's HTTP status and reason. If Nod can't reach the service, it says so, and names the network error when it recognizes one, such as `ECONNREFUSED` or a timeout after 15 seconds. Submitted tokens and secrets are replaced with `[redacted]`. If webhook registration fails after setup was saved, the error also states that message delivery is unconfirmed.
 
@@ -101,7 +101,7 @@ Cloud API mode needs a [self-hosted server](/deploy/self-host/) with public HTTP
 <details>
 <summary>Configure channels in .env instead</summary>
 
-On a source install or self-hosted server, set the `TELEGRAM_*` or `WHATSAPP_*` values in [Configuration](/deploy/configuration/#channels), then [apply the configuration](/deploy/configuration/#apply-configuration-changes). Any nonempty value makes that channel server-managed. The **Channels** page cannot edit or remove its configuration, and Telegram pairing is unavailable. A managed WhatsApp QR connection still lets you scan or renew its QR code.
+On a source install or self-hosted server, set the `TELEGRAM_*`, `WHATSAPP_*` or `SIGNAL_*` values in [Configuration](/deploy/configuration/#channels), then [apply the configuration](/deploy/configuration/#apply-configuration-changes). Any nonempty value makes that channel server-managed. The **Channels** page cannot edit or remove its configuration, and Telegram pairing is unavailable. A managed WhatsApp QR connection still lets you scan or renew its QR code, and a managed Signal channel still lets you link a new device with a QR code.
 
 To configure and pair the channel in the app, clear all its environment variables and apply the configuration again. This restores any configuration previously saved through **Channels**.
 
@@ -158,7 +158,7 @@ A sticker is a conversation message, not a request to review a file. Static and 
 
 A file message sent before model setup gets a setup notice without a media download or transcription. If a chat model is connected but speech is not set up, Nod directs you to **Settings → Voice & audio** to connect a voice service or download free voices.
 
-With Telegram or the WhatsApp QR connection, send an image, document, video or audio file with your message. Captions stay with the file. Reply directly to a task message or its file to continue that task. A reply to a pending question goes to the session that asked it.
+With Telegram, the WhatsApp QR connection or Signal, send an image, document, video or audio file with your message. Captions stay with the file. Reply directly to a task message or its file to continue that task. A reply to a pending question goes to the session that asked it.
 
 You can send a photo or file without a caption. Nod uses its content and the conversation to respond, and can ask what you want when that is unclear. It does not add a request to review the file. PNG, JPEG and WebP images reach the selected model directly when it accepts images, within the runtime's [image limits](/how-it-works/agent-runtime/#keeping-the-context-small). If that model cannot read images, Nod looks for an image model in its connected service, then in your other connected services. That model receives the images and your current request. It sends a description to the selected chat model. The chat selection stays the same. If no image model is available, the files stay in the workspace and Nod can explain the missing capability. Other files remain in the workspace for file tools.
 
@@ -200,7 +200,7 @@ Nod tells WhatsApp it's idle after each reply and when it connects, so it doesn'
 
 Each connected channel shows when your last message from it reached Nod, or that none has yet. If you write and that line doesn't change, Nod isn't receiving your messages: check that you write from the linked account or chat. Nod can read the same line when you ask whether a chat app works.
 
-If messages stop, open **Channels** and select **Reconnect** for Telegram or WhatsApp. Nod restarts message delivery with the saved settings. It keeps your paired Telegram account and saved WhatsApp device keys. A saved Telegram webhook is registered again. Telegram polling errors show the service's status and reason on this page.
+If messages stop, open **Channels** and select **Reconnect** for Telegram, WhatsApp or Signal. Nod restarts message delivery with the saved settings. It keeps your paired Telegram account and saved WhatsApp and Signal device keys. A saved Telegram webhook is registered again. Telegram polling errors show the service's status and reason on this page.
 
 **Reconnect** also works for server-managed channels. Their settings still come from the server environment. For WhatsApp, the connection panel opens after reconnecting. If WhatsApp has signed out the device, select **Start again** and scan a new code.
 
@@ -210,7 +210,7 @@ The Channels page checks status every five seconds while visible. During Telegra
 
 ## Answer approval questions
 
-In Telegram, tap one of the two buttons below a new approval question: the action or the refusal, in the question's language. If the question appears without buttons, reply directly to it with yes or no. If it spans more than one message, reply to one of them, including the reply guidance. In WhatsApp, reply directly to the question. See [how approvals work](/trust/approvals/).
+In Telegram, tap one of the two buttons below a new approval question: the action or the refusal, in the question's language. If the question appears without buttons, reply directly to it with yes or no. If it spans more than one message, reply to one of them, including the reply guidance. In WhatsApp and Signal, reply directly to the question. See [how approvals work](/trust/approvals/).
 
 The buttons disappear once your answer is recorded. The same happens to answer buttons under a question, which are numbered in the order of its choices, with a long choice shortened to fit. If you tap a button after the approval was answered elsewhere, Telegram says so and removes the buttons. If the approval expired, for example because a later scheduled run replaced the one that asked, Telegram says it expired and removes the buttons. The expired approval never runs. If you still want it, ask Nod again.
 
@@ -218,7 +218,7 @@ Approval buttons work automatically in Telegram polling mode. If you set up a Te
 
 ## Private steps happen in the Nod app
 
-Passwords, saved logins, app sign-ins and payment approvals never go through a chat app. When a task started on Telegram or WhatsApp needs one, Nod asks you to open Nod. Finish the step there, and the task carries on and replies in the chat app.
+Passwords, saved logins, app sign-ins and payment approvals never go through a chat app. When a task started on Telegram, WhatsApp or Signal needs one, Nod asks you to open Nod. Finish the step there, and the task carries on and replies in the chat app.
 
 ```mermaid
 sequenceDiagram

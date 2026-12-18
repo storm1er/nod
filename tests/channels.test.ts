@@ -29,7 +29,6 @@ import {
   type SignalProcess,
 } from '../src/providers/chat-sdk/signal.ts';
 import { createSignalContainerConnection } from '../src/providers/signal-cli/index.ts';
-import type { InboundReaction } from '../src/ports/messaging.ts';
 import { createChannelSessionStore } from '../src/server/channel-session.ts';
 import { createChannelMedia } from '../src/server/channel-media.ts';
 import { automaticSpeechVoice, createSpeech } from '../src/server/speech.ts';
@@ -50,7 +49,7 @@ import { mkdtemp, rm, readdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Artifact } from '../src/shared/contracts.ts';
-import type { InboundMessage } from '../src/ports/messaging.ts';
+import type { InboundMessage, InboundReaction } from '../src/ports/messaging.ts';
 import { ChannelMediaFailure } from '../src/server/channel-media.ts';
 import { loadAudioWaveform } from '../src/web/lib/audio-waveform.ts';
 import { contactCards } from '../src/shared/channel-content.ts';

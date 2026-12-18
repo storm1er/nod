@@ -534,17 +534,22 @@ const settings = (section: SettingsSection, operation: SettingsOperation): Analy
   properties: { section, operation },
 });
 const channel =
-  (operation: SettingsOperation | ((provider: 'telegram' | 'whatsapp') => SettingsOperation)) =>
+  (
+    operation:
+      SettingsOperation | ((provider: 'telegram' | 'whatsapp' | 'signal') => SettingsOperation),
+  ) =>
   (request: FastifyRequest): AnalyticsEvent | undefined => {
     const provider = z
-      .enum(['telegram', 'whatsapp'])
+      .enum(['telegram', 'whatsapp', 'signal'])
       .safeParse(
         (request.params as { provider?: string }).provider ??
           (request.routeOptions.url?.includes('/telegram/')
             ? 'telegram'
             : request.routeOptions.url?.includes('/whatsapp/')
               ? 'whatsapp'
-              : undefined),
+              : request.routeOptions.url?.includes('/signal/')
+                ? 'signal'
+                : undefined),
       ).data;
     if (!provider) return;
     return {
@@ -570,6 +575,7 @@ export const analyticsRoutes = new Map<
     channel((provider) => (provider === 'telegram' ? 'connect_started' : 'update')),
   ],
   ['POST /api/channel-settings/telegram/pairing', channel('connect_started')],
+  ['POST /api/channel-settings/signal/pairing', channel('connect_started')],
   ['POST /api/channel-settings/whatsapp/phone', channel('connect_started')],
   ['POST /api/channel-settings/whatsapp/pairing', channel('connect_started')],
   ['POST /api/channel-settings/:provider/reconnect', channel('connect_started')],
