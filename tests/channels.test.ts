@@ -7574,10 +7574,9 @@ test('managed Signal registers a new number, solves the captcha and verifies by 
   await until(() => transport.channels[0].status === 'setup_required');
   const captcha = await transport.register!({ channelId: 'signal', number: '+15550000002' });
   assert.equal(captcha.state, 'captcha_required');
-  await assert.rejects(
-    transport.register!({ channelId: 'signal', number: '+15550000003' }),
-    /Signal registration is unavailable for this account/,
-  );
+  const refused = await transport.register!({ channelId: 'signal', number: '+15550000003' });
+  assert.equal(refused.state, 'failed');
+  assert.match(refused.error ?? '', /Signal registration is unavailable for this account/);
   const registeredStatus = await transport.register!({
     channelId: 'signal',
     number: '+15550000002',

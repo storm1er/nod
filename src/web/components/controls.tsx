@@ -85,7 +85,7 @@ export function Field({
 }: {
   label: string;
   children: React.ReactNode;
-  hint?: string;
+  hint?: React.ReactNode;
 }) {
   const generatedHintId = React.useId();
   const hintId = hint ? generatedHintId : undefined;

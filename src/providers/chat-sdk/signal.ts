@@ -608,11 +608,14 @@ export function createSignalTransport(
       (registration && registration.number !== input.number) ||
       !connection ||
       !e164.test(input.number)
-    )
-      throw new Error('Signal registration is unavailable for this account.');
+    ) {
+      state = { state: 'failed', error: 'Signal registration is unavailable for this account.' };
+      listener?.();
+      return { ...state, pairingId };
+    }
     registration = { number: input.number };
-    await whenAvailable();
     try {
+      await whenAvailable();
       await rpc('register', {
         account: input.number,
         ...(input.voice ? { voice: true } : {}),
@@ -635,8 +638,11 @@ export function createSignalTransport(
 
   async function verifyAccount(input: { code: string; pin?: string }) {
     const number = registration?.number;
-    if (!number || account || !connection)
-      throw new Error('No Signal registration is waiting for a code.');
+    if (!number || account || !connection) {
+      state = { state: 'failed', error: 'No Signal registration is waiting for a code.' };
+      listener?.();
+      return { ...state, pairingId };
+    }
     try {
       await rpc('verify', {
         account: number,

@@ -139,7 +139,11 @@ export function SignalSetup({
       if (ok && method === 'register') {
         const next = await api<ChannelLinkStatus>(registrationPath, {
           method: 'POST',
-          body: JSON.stringify({ number: number.trim(), voice }),
+          body: JSON.stringify({
+            number: number.trim(),
+            voice,
+            ...(captcha.trim() ? { captcha: captcha.trim() } : {}),
+          }),
         });
         apply(next);
       }
@@ -258,6 +262,35 @@ export function SignalSetup({
                 <Checkbox checked={voice} disabled={busy || working} onCheckedChange={setVoice} />
                 <span>Verify by voice call instead of SMS.</span>
               </label>
+              <Field
+                label="Captcha token"
+                hint={
+                  <>
+                    Signal may ask for a captcha before it sends the verification code. Open{' '}
+                    <a
+                      href="https://signalcaptchas.org/registration/generate.html"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      signalcaptchas.org
+                    </a>
+                    , right-click <strong>Open Signal</strong>, copy the link address, and paste the
+                    token here. Leave it empty otherwise; if Signal still asks for one, Nod shows
+                    this step again.
+                  </>
+                }
+              >
+                <Input
+                  type="text"
+                  spellCheck={false}
+                  autoComplete="off"
+                  placeholder="Optional, signalcaptcha://…"
+                  value={captcha}
+                  disabled={busy || working}
+                  data-analytics-private
+                  onChange={(event) => setCaptcha(event.currentTarget.value)}
+                />
+              </Field>
             </>
           )}
           <label className="channel-policy">
@@ -377,7 +410,8 @@ export function SignalSetup({
                   >
                     signalcaptchas.org
                   </a>
-                  , solve the captcha, then paste the token here.
+                  , right-click <strong>Open Signal</strong>, copy the link address, and paste the
+                  token here.
                 </p>
                 {link?.error && <Notice>{link.error}</Notice>}
                 <Field label="Captcha token">
