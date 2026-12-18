@@ -5132,6 +5132,34 @@ test(
         200,
       );
 
+      const allowlist = (payload: object) =>
+        app.inject({
+          method: 'PUT',
+          url: '/api/channel-settings/signal/allowed-senders',
+          payload,
+        });
+      assert.equal((await allowlist({ allowedSenders: ['0612345678'] })).statusCode, 400);
+      assert.equal(
+        (await allowlist({ allowedSenders: ['+15550000003', 'group.'] })).statusCode,
+        400,
+      );
+      const allowed = await allowlist({
+        allowedSenders: ['+15550000003', 'group.0m1xEXAMPLE', '+15550000003'],
+      });
+      assert.equal(allowed.statusCode, 200);
+      assert.deepEqual(allowed.json().channel.allowedSenders, [
+        '+15550000003',
+        'group.0m1xEXAMPLE',
+      ]);
+      assert.deepEqual(
+        (await settings.status()).channels.find((item) => item.provider === 'signal')
+          ?.allowedSenders,
+        ['+15550000003', 'group.0m1xEXAMPLE'],
+      );
+      const cleared = await allowlist({ allowedSenders: [] });
+      assert.equal(cleared.statusCode, 200);
+      assert.equal(cleared.json().channel.allowedSenders, undefined);
+
       signal = { state: 'connected', pairingId: signal.pairingId, accountHandle: '+15550000001' };
       const connected = (await settings.status()).channels.find(
         (item) => item.provider === 'signal',

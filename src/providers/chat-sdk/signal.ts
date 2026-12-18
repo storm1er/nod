@@ -10,12 +10,17 @@ import {
 } from '../../ports/messaging.ts';
 import type { ChannelLinkStatus } from '../../shared/contracts.ts';
 import { errorCode } from '../../shared/error-code.ts';
+import {
+  signalAllowedSender,
+  signalAllowlist,
+  signalGroupId,
+  signalNumber,
+} from '../../shared/signal-allowlist.ts';
 import { signalText } from './format.ts';
 
 const maxAttachmentBytes = 100 * 1024 * 1024;
 const idleMs = 120_000;
 const linkLifetimeMs = 5 * 60_000;
-const e164 = /^\+[1-9]\d{6,14}$/;
 
 const attachment = z.object({
   id: z.string().min(1).max(512),
@@ -44,6 +49,7 @@ const dataMessage = z.object({
 const envelope = z.object({
   sourceNumber: z.string().nullish(),
   source: z.string().nullish(),
+  sourceUuid: z.string().max(200).nullish(),
   dataMessage: dataMessage.nullish(),
   syncMessage: z
     .object({
@@ -59,6 +65,12 @@ const envelope = z.object({
 });
 
 export type SignalEnvironment = Record<string, string | undefined>;
+
+function inboundGroupId(value: unknown) {
+  if (typeof value !== 'object' || value === null) return undefined;
+  const id = (value as { groupId?: unknown }).groupId ?? (value as { id?: unknown }).id;
+  return typeof id === 'string' && signalGroupId.test(id) ? id : undefined;
+}
 
 export interface SignalConnection {
   run(
@@ -89,6 +101,13 @@ export function signalEnabled(env: SignalEnvironment) {
   return Boolean(env.SIGNAL_HTTP_URL || env.SIGNAL_ACCOUNT || env.SIGNAL_MODE);
 }
 
+export function signalAllowlistSenders(env: SignalEnvironment) {
+  return signalAllowlist([
+    env.SIGNAL_ALLOWED_NUMBER,
+    ...(env.SIGNAL_ALLOWED_SENDERS ?? '').split('\n'),
+  ]);
+}
+
 function signalMissing(env: SignalEnvironment) {
   const missing: string[] = [];
   if (signalMode(env) === 'external') {
@@ -98,10 +117,16 @@ function signalMissing(env: SignalEnvironment) {
     } catch {
       missing.push('SIGNAL_HTTP_URL');
     }
-    if (!e164.test(env.SIGNAL_ACCOUNT ?? '')) missing.push('SIGNAL_ACCOUNT');
+    if (!signalNumber.test(env.SIGNAL_ACCOUNT ?? '')) missing.push('SIGNAL_ACCOUNT');
   }
-  if (env.SIGNAL_ALLOWED_NUMBER && !e164.test(env.SIGNAL_ALLOWED_NUMBER))
+  if (env.SIGNAL_ALLOWED_NUMBER && !signalNumber.test(env.SIGNAL_ALLOWED_NUMBER))
     missing.push('SIGNAL_ALLOWED_NUMBER');
+  if (
+    (env.SIGNAL_ALLOWED_SENDERS ?? '')
+      .split('\n')
+      .some((value) => value.trim() && !signalAllowedSender(value))
+  )
+    missing.push('SIGNAL_ALLOWED_SENDERS');
   return missing;
 }
 
@@ -362,7 +387,9 @@ export function createSignalTransport(
     ((attempt: number) => Math.min(2000 * 2 ** attempt, 60_000) * (1 + Math.random() * 0.2));
   const mode = signalMode(env);
   const missing = signalMissing(env);
-  const allowed = env.SIGNAL_ALLOWED_NUMBER || undefined;
+  const allowedSenders = signalAllowlistSenders(env);
+  const senders = new Set(allowedSenders);
+  const groups = new Set(allowedSenders.filter((value) => value.startsWith('group.')));
   let account = mode === 'external' ? (env.SIGNAL_ACCOUNT ?? '') : '';
   let registration: { number: string } | undefined;
   const connection = missing.length
@@ -385,6 +412,7 @@ export function createSignalTransport(
   const reactions: InboundReaction[] = [];
   const sent = new Map<number, number>();
   const reacted = new Map<string, string>();
+  const groupAuthors = new Map<string, string>();
   let state: ChannelLinkStatus = { state: 'connecting' };
   let pairingId = randomUUID();
   let linking: string | undefined;
@@ -392,13 +420,19 @@ export function createSignalTransport(
   let listener: (() => void) | undefined;
   let loop: Promise<void> | undefined;
   let closed = false;
-  const owner = () => allowed ?? account;
+  const owner = () =>
+    env.SIGNAL_ALLOWED_NUMBER && signalNumber.test(env.SIGNAL_ALLOWED_NUMBER)
+      ? env.SIGNAL_ALLOWED_NUMBER
+      : account;
   const noteToSelf = () => owner() === account;
+  const allowed = (value: string | undefined) => Boolean(value && senders.has(value));
 
   function identify(next: string) {
     account = next;
     channel.accountId = next;
-    channel.allowedSenderIds = [owner()];
+    channel.allowedSenderIds = noteToSelf()
+      ? [...new Set([...senders, account])].filter(Boolean)
+      : [...senders];
     channel.status = 'configured';
     state = { state: 'connected', accountHandle: next };
   }
@@ -424,11 +458,15 @@ export function createSignalTransport(
     if (
       channel.status !== 'configured' ||
       input.channelId !== 'signal' ||
-      input.accountId !== account ||
-      input.threadId !== owner()
+      input.accountId !== account
     )
       throw new Error('The Signal target is unavailable.');
-    return noteToSelf() ? { noteToSelf: true } : { recipient: [owner()] };
+    if (groups.has(input.threadId)) return { groupId: input.threadId };
+    if (input.threadId !== owner() && !allowed(input.threadId))
+      throw new Error('The Signal target is unavailable.');
+    return input.threadId === owner() && noteToSelf()
+      ? { noteToSelf: true }
+      : { recipient: [input.threadId] };
   }
 
   async function send(params: Record<string, unknown>) {
@@ -478,19 +516,30 @@ export function createSignalTransport(
     const value = parsed.data;
     let sender: string | undefined;
     let message: z.infer<typeof dataMessage> | undefined;
+    let self = false;
     if (value.syncMessage) {
       const synced = value.syncMessage.sentMessage;
       if (!synced || !noteToSelf()) return;
       if ((synced.destinationNumber ?? synced.destination) !== account) return;
+      if (inboundGroupId(synced.groupInfo ?? synced.groupV2)) return;
       if (sent.delete(synced.timestamp)) return;
       sender = account;
       message = synced;
+      self = true;
     } else {
-      sender = value.sourceNumber ?? (e164.test(value.source ?? '') ? value.source! : undefined);
-      if (!sender || sender === account || sender !== owner()) return;
+      sender =
+        value.sourceNumber ??
+        (signalNumber.test(value.source ?? '') ? value.source! : (value.sourceUuid ?? undefined));
+      if (!sender || sender === account) return;
       message = value.dataMessage ?? undefined;
     }
-    if (!message || message.groupInfo || message.groupV2) return;
+    const groupMessage = Boolean(message?.groupInfo ?? message?.groupV2);
+    const group = groupMessage ? inboundGroupId(message!.groupInfo ?? message!.groupV2) : undefined;
+    const thread = group ?? sender;
+    if (!message) return;
+    if (groupMessage) {
+      if (!group || !groups.has(group)) return;
+    } else if (!self && !allowed(sender)) return;
     if (message.reaction) {
       reactions.push({
         channelId: 'signal',
@@ -510,12 +559,13 @@ export function createSignalTransport(
     ].slice(0, 10);
     const text = (message.message ?? '').trim();
     if (!text && !files.length) return;
+    if (group && sender) groupAuthors.set(String(message.timestamp), sender);
     incoming.push({
       channelId: 'signal',
       accountId: account,
       senderId: sender,
       messageId: String(message.timestamp),
-      threadId: owner(),
+      threadId: thread!,
       text,
       ...(files.length ? { attachments: files } : {}),
       ...(message.quote ? { replyToMessageId: String(message.quote.id) } : {}),
@@ -528,7 +578,9 @@ export function createSignalTransport(
     const accounts = z
       .array(z.object({ number: z.string().nullish() }).passthrough())
       .parse(await rpc('listAccounts', {}));
-    const linked = accounts.map((item) => item.number).find((number) => e164.test(number ?? ''));
+    const linked = accounts
+      .map((item) => item.number)
+      .find((number) => signalNumber.test(number ?? ''));
     if (linked) identify(linked);
   }
 
@@ -567,7 +619,7 @@ export function createSignalTransport(
           }).catch(() => {});
         return;
       }
-      if (finished.number && e164.test(finished.number)) identify(finished.number);
+      if (finished.number && signalNumber.test(finished.number)) identify(finished.number);
       else await discover();
       if (!account && pairingId === id)
         state = { state: 'failed', error: 'Signal linked an account without a phone number.' };
@@ -607,7 +659,7 @@ export function createSignalTransport(
       account ||
       (registration && registration.number !== input.number) ||
       !connection ||
-      !e164.test(input.number)
+      !signalNumber.test(input.number)
     ) {
       state = { state: 'failed', error: 'Signal registration is unavailable for this account.' };
       listener?.();
@@ -784,9 +836,13 @@ export function createSignalTransport(
     async post(input) {
       const destination = target(input);
       const ids: string[] = [];
+      const quoteAuthor =
+        'groupId' in destination
+          ? (groupAuthors.get(input.replyToMessageId ?? '') ?? account)
+          : account;
       const quote =
         input.replyToMessageId && /^\d{1,16}$/.test(input.replyToMessageId)
-          ? { quoteTimestamp: Number(input.replyToMessageId), quoteAuthor: account }
+          ? { quoteTimestamp: Number(input.replyToMessageId), quoteAuthor }
           : {};
       const parts = signalText(input.text);
       const files: string[] = [];
@@ -841,7 +897,12 @@ export function createSignalTransport(
         {
           ...destination,
           emoji: input.reaction ?? previous,
-          targetAuthor: owner(),
+          targetAuthor:
+            'groupId' in destination
+              ? (groupAuthors.get(input.messageId) ?? account)
+              : 'noteToSelf' in destination
+                ? account
+                : destination.recipient[0],
           targetTimestamp: Number(input.messageId),
           ...(input.reaction ? {} : { remove: true }),
         },
@@ -854,7 +915,12 @@ export function createSignalTransport(
     },
     async presence(input) {
       const destination = target(input);
-      if (noteToSelf() || !channel.available) return;
+      if (
+        'noteToSelf' in destination ||
+        ('groupId' in destination && !groupAuthors.has(input.messageId)) ||
+        !channel.available
+      )
+        return;
       await rpc('sendTyping', destination, input.signal);
     },
     async close() {

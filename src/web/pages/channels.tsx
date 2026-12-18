@@ -52,7 +52,7 @@ const providers = [
   {
     id: 'signal' as const,
     name: 'Signal',
-    description: 'Chat with Nod in Signal’s Note to Self.',
+    description: 'Chat with Nod in Signal.',
   },
 ];
 const channelStatus = {

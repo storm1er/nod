@@ -109,7 +109,7 @@ To configure and pair the channel in the app, clear all its environment variable
 
 ## Signal
 
-With a QR code, Nod links to your account as a new device, like Signal Desktop. Registering a number instead creates a full Signal account for Nod, with signal-cli as its primary device. Either way, you write to Nod in **Note to Self**, and Nod replies there. Nod ignores your chats with other people, group chats and edited messages. Replies keep bold, italic, strikethrough and code formatting. Signal accepts files up to 100 MB.
+With a QR code, Nod links to your account as a new device, like Signal Desktop, and you write to Nod in **Note to Self**. Registering a number instead creates a full Signal account for Nod, with signal-cli as its primary device, and you write to that number from your own account. Nod replies in the same conversation and ignores everyone it doesn't know. Replies keep bold, italic, strikethrough and code formatting. Signal accepts files up to 100 MB.
 
 Nod uses [signal-cli](https://github.com/AsamK/signal-cli), an unofficial Signal client. It runs in its own container next to the workspace and browser, with no access to them. The Signal device keys stay in that container's storage on your computer or server. They never enter the model, the sandbox, analytics or chat.
 
@@ -123,11 +123,15 @@ Nod uses [signal-cli](https://github.com/AsamK/signal-cli), an unofficial Signal
 
 4. With the QR code, open Signal on your phone, go to **Settings** > **Linked devices** > **Link new device**, and scan the code. The code works for five minutes. If it expires, select **Start again**. With a registered number, Signal sends a verification code by SMS, or by voice call if you chose that. Enter the code and, if the number is locked with a PIN, the PIN.
 
-5. Open **Note to Self** in Signal and send Nod a message.
+5. With the QR code, open Signal, select **Note to Self**, and send Nod a message. With a registered number, message Nod's number from your own Signal account.
 
 </Steps>
 
-Registering creates a full Signal account that Nod owns, for a number that isn't on Signal yet or one you register just for Nod: signal-cli is the account's primary device, not a linked one. Open the number in Signal and write to Nod in its **Note to Self**. The account's keys stay in the Signal container's storage like the device keys. Signal rate-limits registrations, so if a number refuses to register, wait before trying again.
+Registering creates a full Signal account that Nod owns, for a number that isn't on Signal yet or one you register just for Nod: signal-cli is the account's primary device, not a linked one. Message that number from your own Signal account and Nod replies there. The account's keys stay in the Signal container's storage like the device keys. Signal rate-limits registrations, so if a number refuses to register, wait before trying again.
+
+### Who may talk to Nod
+
+By default Nod answers only you: your own number over Note to Self with a QR link, or your own Signal account messaging Nod's registered number. **Allowed senders**, under the setup on the Signal page in **Channels**, lists more: phone numbers in international format and Signal group ids, one per line. Nod answers private chats from those numbers and group chats whose id is listed, and ignores everyone else. Signal group ids start with `group.`; you find one by adding Nod's number to the group and copying the invite link, which ends with the id. A server install can set the same list with `SIGNAL_ALLOWED_SENDERS` in [Configuration](/deploy/configuration/#channels).
 
 To disconnect, open Signal in **Channels** and select **Disconnect**. Nod signs the device out and deletes its keys. Also remove **Nod** from **Linked devices** on your phone.
 

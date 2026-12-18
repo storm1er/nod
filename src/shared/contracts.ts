@@ -472,6 +472,7 @@ export interface ChannelSetupSummary {
   pairedUser?: string;
   pairedUsername?: string;
   allowedUserId?: string;
+  allowedSenders?: string[];
   pairingExpiresAt?: string;
 }
 export interface PaymentRequest {

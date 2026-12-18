@@ -8,7 +8,13 @@ import { Checkbox } from './check-controls';
 const pairingPath = '/api/channel-settings/signal/pairing';
 const registrationPath = '/api/channel-settings/signal/registration';
 const verificationPath = '/api/channel-settings/signal/verification';
+const allowedSendersPath = '/api/channel-settings/signal/allowed-senders';
+const methodPath = 'nod:signal-method';
 const signalNumber = /^\+[1-9]\d{6,14}$/;
+
+function state0(link: ChannelLinkStatus | undefined, setup: ChannelSetupSummary | undefined) {
+  return link?.state ?? setup?.connectionState ?? 'connecting';
+}
 
 export function SignalSetup({
   setup,
@@ -30,7 +36,13 @@ export function SignalSetup({
   onDisconnect?(): void;
 }) {
   const [policy, setPolicy] = useState(false);
-  const [method, setMethod] = useState<'qr' | 'register'>('qr');
+  const [method, setMethod] = useState<'qr' | 'register'>(() => {
+    try {
+      return localStorage.getItem(methodPath) === 'register' ? 'register' : 'qr';
+    } catch {
+      return 'qr';
+    }
+  });
   const [number, setNumber] = useState('');
   const [voice, setVoice] = useState(false);
   const [code, setCode] = useState('');
@@ -40,11 +52,42 @@ export function SignalSetup({
   const [link, setLink] = useState<ChannelLinkStatus>();
   const [failure, setFailure] = useState('');
   const [restarting, setRestarting] = useState(false);
+  const [senders, setSenders] = useState(() => (setup?.allowedSenders ?? []).join('\n'));
+  const [savingSenders, setSavingSenders] = useState(false);
   const currentLink = useRef<ChannelLinkStatus | undefined>(undefined);
   const visible = useRef(false);
   const restartPending = useRef(false);
   const revision = useRef(0);
   const saved = Boolean(setup?.enabled && setup.mode === 'linked');
+
+  function chooseMethod(next: 'qr' | 'register') {
+    setMethod(next);
+    try {
+      localStorage.setItem(methodPath, next);
+    } catch {}
+  }
+
+  async function saveSenders() {
+    if (savingSenders) return;
+    setSavingSenders(true);
+    setFailure('');
+    try {
+      const entries = senders
+        .split('\n')
+        .map((value) => value.trim())
+        .filter(Boolean);
+      const result = await api<{ channel?: ChannelSetupSummary }>(allowedSendersPath, {
+        method: 'PUT',
+        body: JSON.stringify({ allowedSenders: entries }),
+      });
+      setSenders((result.channel?.allowedSenders ?? []).join('\n'));
+      await onRefresh();
+    } catch (cause) {
+      setFailure(errorMessage(cause));
+    } finally {
+      setSavingSenders(false);
+    }
+  }
 
   async function cancel(status?: ChannelLinkStatus) {
     if (setup?.managed || !status?.pairingId || status.state === 'connected') return;
@@ -197,7 +240,7 @@ export function SignalSetup({
     }
   }
 
-  const state = link?.state ?? setup?.connectionState ?? 'connecting';
+  const state = state0(link, setup);
   const accountHandle = link?.accountHandle ?? setup?.accountHandle;
   const canRestart = state === 'failed' || state === 'expired' || state === 'logged_out';
   const qrVisible = Boolean(link?.qr && link.expiresAt && Date.parse(link.expiresAt) > Date.now());
@@ -210,8 +253,8 @@ export function SignalSetup({
             {method === 'register' ? (
               <>
                 Nod registers the number as its own Signal account. signal-cli becomes the account’s
-                primary device, so Nod has a full Signal account of its own. You write to Nod in
-                that number’s <strong>Note to Self</strong>.
+                primary device, so Nod has a full Signal account of its own. To talk to Nod, message
+                that number from your own Signal account.
               </>
             ) : (
               <>
@@ -222,7 +265,10 @@ export function SignalSetup({
           </p>
           <p>
             Nod uses signal-cli, an unofficial Signal client, and runs it on your computer. It keeps
-            the device keys there and only reads Note to Self.
+            the device keys there.{' '}
+            {method === 'register'
+              ? 'Nod reads the messages you send it and ignores your other chats.'
+              : 'Nod only reads Note to Self.'}
           </p>
           <fieldset className="channel-method">
             <legend>Connection</legend>
@@ -233,7 +279,7 @@ export function SignalSetup({
                 value="qr"
                 checked={method === 'qr'}
                 disabled={busy || working}
-                onChange={() => setMethod('qr')}
+                onChange={() => chooseMethod('qr')}
               />
               <span>Link an existing account with a QR code</span>
             </label>
@@ -244,7 +290,7 @@ export function SignalSetup({
                 value="register"
                 checked={method === 'register'}
                 disabled={busy || working}
-                onChange={() => setMethod('register')}
+                onChange={() => chooseMethod('register')}
               />
               <span>Register a new number</span>
             </label>
@@ -337,14 +383,22 @@ export function SignalSetup({
             {state === 'connected' ? (
               <>
                 <div className="whatsapp-connected-identity">
-                  <strong>Your Signal account</strong>
+                  <strong>
+                    {method === 'register' ? 'Nod’s Signal number' : 'Your Signal account'}
+                  </strong>
                   {accountHandle && <span>{accountHandle}</span>}
                 </div>
                 <p>
-                  {method === 'register'
-                    ? 'Open Signal on that number, select '
-                    : 'Open Signal, select '}
-                  <strong>Note to Self</strong>, and send Nod a message.
+                  {method === 'register' ? (
+                    <>
+                      Message that number from your own Signal account and Nod replies there. You
+                      can also allow more senders below.
+                    </>
+                  ) : (
+                    <>
+                      Open Signal, select <strong>Note to Self</strong>, and send Nod a message.
+                    </>
+                  )}
                 </p>
               </>
             ) : state === 'awaiting_scan' ? (
@@ -465,6 +519,35 @@ export function SignalSetup({
           </div>
           {state !== 'connected' && !setup?.managed && link?.pairingId && !canRestart && (
             <p className="whatsapp-setup-hint">Closing this window cancels setup.</p>
+          )}
+          {state === 'connected' && !setup?.managed && (
+            <Field
+              label="Allowed senders"
+              hint="Phone numbers and Signal group ids Nod answers besides you, one per line. Nod ignores everyone else."
+            >
+              <textarea
+                rows={3}
+                spellCheck={false}
+                autoComplete="off"
+                placeholder={'+33612345678\ngroup.0m1x…'}
+                value={senders}
+                disabled={busy || savingSenders}
+                data-analytics-private
+                onChange={(event) => setSenders(event.currentTarget.value)}
+              />
+            </Field>
+          )}
+          {state === 'connected' && !setup?.managed && (
+            <div className="channel-wizard-actions">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={busy || savingSenders}
+                onClick={() => void saveSenders()}
+              >
+                {savingSenders ? 'Saving…' : 'Save senders'}
+              </Button>
+            </div>
           )}
           {(state === 'connected' || canRestart) && (
             <div className="channel-wizard-actions">

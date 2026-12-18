@@ -156,6 +156,7 @@ Set `TELEGRAM_ENABLED=false` or `WHATSAPP_ENABLED=false` to disable a channel ex
 | `SIGNAL_HTTP_URL`               | For `external`, the address of the signal-cli HTTP daemon, such as `http://127.0.0.1:8080`.                                                                        | Empty                                                         |
 | `SIGNAL_ACCOUNT`                | For `external`, the Signal number signal-cli uses, in international format, such as `+15551234567`.                                                                | Empty                                                         |
 | `SIGNAL_ALLOWED_NUMBER`         | The only other Signal number Nod answers, in international format. Leave it empty to chat through **Note to Self**.                                                | Empty                                                         |
+| `SIGNAL_ALLOWED_SENDERS`        | Extra Signal numbers and group ids Nod answers besides `SIGNAL_ALLOWED_NUMBER`, one per line, in international format or as `group.…` ids.                         | Empty                                                         |
 
 For QR setup, use **Channels** to scan the code. The `linked` mode does not use the Meta access token, app secret, business phone number ID or webhook token. The saved device keys stay encrypted in the database. See [WhatsApp setup](/use/channels/#set-up-a-channel).
 

@@ -7273,6 +7273,82 @@ test('Signal accepts only the allowed number in private chats and replies throug
   });
 });
 
+test('Signal answers an allowed number and an allowed group', async (t) => {
+  const cli = await fakeSignalCli(t);
+  const transport = createSignalTransport({
+    SIGNAL_HTTP_URL: cli.url,
+    SIGNAL_ACCOUNT: '+15550000001',
+    SIGNAL_ALLOWED_SENDERS: '+15550000002\ngroup.0m1xEXAMPLE',
+  });
+  t.after(() => transport.close());
+  const [channel] = transport.channels;
+  assert.deepEqual(channel.allowedSenderIds, ['+15550000002', 'group.0m1xEXAMPLE', '+15550000001']);
+  const pending = drainSignal(transport, ({ messages }) => messages.length === 2);
+  await cli.emit(
+    { sourceNumber: '+15550000003', dataMessage: { timestamp: 1, message: 'Stranger' } },
+    { sourceNumber: '+15550000002', dataMessage: { timestamp: 2, message: 'Private' } },
+    {
+      sourceNumber: '+15550000002',
+      dataMessage: { timestamp: 3, message: 'Other group', groupInfo: { groupId: 'group.OTHER' } },
+    },
+    {
+      sourceNumber: '+15550000002',
+      dataMessage: {
+        timestamp: 4,
+        message: 'Group hello',
+        groupInfo: { groupId: 'group.0m1xEXAMPLE' },
+      },
+    },
+  );
+  const { messages } = await pending;
+  assert.deepEqual(
+    messages.map(({ senderId, threadId, messageId, text }) => ({
+      senderId,
+      threadId,
+      messageId,
+      text,
+    })),
+    [
+      { senderId: '+15550000002', threadId: '+15550000002', messageId: '2', text: 'Private' },
+      {
+        senderId: '+15550000002',
+        threadId: 'group.0m1xEXAMPLE',
+        messageId: '4',
+        text: 'Group hello',
+      },
+    ],
+  );
+
+  const group = {
+    channelId: 'signal',
+    accountId: '+15550000001',
+    threadId: 'group.0m1xEXAMPLE',
+  };
+  await transport.post({ ...group, text: 'Hi everyone' });
+  assert.deepEqual(cli.calls.at(-1)?.params, {
+    account: '+15550000001',
+    groupId: 'group.0m1xEXAMPLE',
+    message: 'Hi everyone',
+  });
+  await transport.presence!({ ...group, messageId: '4' });
+  assert.deepEqual(cli.calls.at(-1)?.params, {
+    account: '+15550000001',
+    groupId: 'group.0m1xEXAMPLE',
+  });
+  assert.equal(await transport.react!({ ...group, messageId: '4', reaction: '👍' }), 'sent');
+  assert.deepEqual(cli.calls.at(-1)?.params, {
+    account: '+15550000001',
+    groupId: 'group.0m1xEXAMPLE',
+    emoji: '👍',
+    targetAuthor: '+15550000002',
+    targetTimestamp: 4,
+  });
+  await assert.rejects(
+    transport.post({ ...group, threadId: 'group.OTHER', text: 'Elsewhere' }),
+    /The Signal target is unavailable/,
+  );
+});
+
 test('Signal Note to Self chats with the linked account and ignores its own echoes', async (t) => {
   const cli = await fakeSignalCli(t);
   const transport = createSignalTransport({

@@ -2,6 +2,7 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import type { Pool } from 'pg';
 import { z } from 'zod';
+import { signalAllowedSender, signalAllowlist } from '../shared/signal-allowlist.ts';
 import { openVaultValue, sealVaultValue } from './vault-crypto.ts';
 import { transaction } from './transaction.ts';
 import {
@@ -114,6 +115,7 @@ const summarySchema = z.object({
     .regex(/^[A-Za-z0-9_]{1,64}$/)
     .optional(),
   allowedUserId: z.string().regex(telegramUserId).optional(),
+  allowedSenders: z.array(z.string().max(120)).max(20).optional(),
   pairingExpiresAt: z.iso.datetime().optional(),
 });
 const pairingSender: Partial<Record<ChannelProvider, z.ZodType>> = {
@@ -164,6 +166,7 @@ const fields: Record<ChannelProvider, Set<string>> = {
     'SIGNAL_HTTP_URL',
     'SIGNAL_ACCOUNT',
     'SIGNAL_ALLOWED_NUMBER',
+    'SIGNAL_ALLOWED_SENDERS',
   ]),
 };
 const defaultModes: Record<ChannelProvider, (values: Record<string, string>) => string> = {
@@ -200,6 +203,14 @@ export function managedChannelEnvironment(environment: Record<string, string | u
           throw new Error(
             `${name} must be a number in international format, such as +15551234567.`,
           );
+      if (
+        (values.SIGNAL_ALLOWED_SENDERS ?? '')
+          .split('\n')
+          .some((value) => value.trim() && !signalAllowedSender(value))
+      )
+        throw new Error(
+          'SIGNAL_ALLOWED_SENDERS must list numbers in international format or group ids, one per line.',
+        );
       if (values.SIGNAL_MODE === 'external' && !values.SIGNAL_HTTP_URL)
         throw new Error('Set SIGNAL_HTTP_URL to use an external signal-cli daemon.');
     }
@@ -458,21 +469,32 @@ export async function createChannelSettings(
       ),
     ) as Partial<Record<ChannelProvider, ChannelLinkStatus>>;
     const linked = links.whatsapp;
-    const savedNumber = async (row: ChannelSettingsRow) => {
-      if (row.provider !== 'whatsapp' || !linked || !row.ciphertext) return undefined;
-      const number = openChannelSettings(await encryptionKey(), owner, row).WHATSAPP_ALLOWED_NUMBER;
-      return number ? `+${number}` : undefined;
+    const savedValues = async (row: ChannelSettingsRow) => {
+      if (row.ciphertext) return openChannelSettings(await encryptionKey(), owner, row);
+      return row.provider === 'signal' ? (managed.signal ?? {}) : {};
     };
     const result = {
       ready: options.keyStore.configured,
       channels: await Promise.all(
         rows.map(async (row) => {
-          const pairedUser = await savedNumber(row).catch(() => undefined);
+          const saved = await savedValues(row).catch(() => undefined);
+          const pairedUser =
+            row.provider === 'whatsapp' && saved?.WHATSAPP_ALLOWED_NUMBER
+              ? `+${saved.WHATSAPP_ALLOWED_NUMBER}`
+              : undefined;
+          const allowedSenders =
+            row.provider === 'signal' && saved
+              ? signalAllowlist([
+                  saved.SIGNAL_ALLOWED_NUMBER,
+                  ...(saved.SIGNAL_ALLOWED_SENDERS ?? '').split('\n'),
+                ])
+              : undefined;
           return summarySchema.parse({
             ...row.summary,
             provider: row.provider,
             enabled: row.enabled,
             ...(pairedUser ? { pairedUser } : {}),
+            ...(allowedSenders?.length ? { allowedSenders } : {}),
             ...(links[row.provider]
               ? {
                   connectionState: links[row.provider]!.state,
@@ -851,6 +873,37 @@ export async function createChannelSettings(
           if (!(await signalLinked()) || !options.verifyAccount)
             throw new ChannelSetupFailure('pairing_unavailable');
           return options.verifyAccount({ channelId: 'signal', ...input });
+        },
+      );
+      scope.put(
+        '/api/channel-settings/signal/allowed-senders',
+        { bodyLimit: 4096 },
+        async (request) => {
+          const input = z
+            .object({ allowedSenders: z.array(z.string().trim().max(120)).max(20) })
+            .strict()
+            .parse(request.body);
+          const current = await savedRow('signal');
+          if (!current) throw new ChannelSetupFailure('pairing_unavailable');
+          const entries: string[] = [];
+          for (const value of input.allowedSenders) {
+            const entry = value && signalAllowedSender(value);
+            if (!entry) throw new ChannelSetupFailure('invalid_input');
+            if (!entries.includes(entry)) entries.push(entry);
+          }
+          const { SIGNAL_ALLOWED_SENDERS: _previous, ...settings } = current.configured;
+          await replaceRow(
+            current.row,
+            {
+              ...settings,
+              ...(entries.length ? { SIGNAL_ALLOWED_SENDERS: entries.join('\n') } : {}),
+            },
+            summarySchema.parse(current.row.summary),
+          );
+          await options.apply(await environment());
+          const channel = (await status()).channels.find((item) => item.provider === 'signal');
+          if (!channel) throw new ChannelSetupFailure('pairing_unavailable');
+          return { ok: true, channel };
         },
       );
       scope.post('/api/channel-settings/whatsapp/phone', { bodyLimit: 1024 }, () =>
