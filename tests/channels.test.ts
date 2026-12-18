@@ -7773,6 +7773,87 @@ test('managed Signal registers a new number, solves the captcha and verifies by 
   assert.equal((await transport.pairing!('signal')).state, 'logged_out');
 });
 
+test('Signal registration takes over a QR link in progress instead of leaving the QR on screen', async (t) => {
+  const starts: Array<{ resolve(value: unknown): void }> = [];
+  const finishes: Array<{ resolve(value: unknown): void }> = [];
+  const registers: Array<{ resolve(value: unknown): void }> = [];
+  const fake = fakeSignalProcess((method) => {
+    if (method === 'listAccounts') return [];
+    if (method === 'startLink') return new Promise((resolve) => starts.push({ resolve }));
+    if (method === 'finishLink') return new Promise((resolve) => finishes.push({ resolve }));
+    if (method === 'register') return new Promise((resolve) => registers.push({ resolve }));
+    return {};
+  });
+  const transport = createSignalTransport(
+    { SIGNAL_ENABLED: 'true', SIGNAL_MODE: 'managed' },
+    { connection: createSignalProcessConnection(() => fake.child), retryMs: () => 10 },
+  );
+  t.after(() => transport.close());
+  const until = async (check: () => Promise<boolean> | boolean) => {
+    const deadline = Date.now() + 5000;
+    while (!(await check())) {
+      assert.ok(Date.now() < deadline, 'Signal fixture timed out');
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+  };
+  await until(async () => {
+    await transport.pairing!('signal');
+    return starts.length > 0;
+  });
+  starts[0].resolve({ deviceLinkUri: 'sgnl://linkdevice?uuid=race&pub_key=key' });
+  await until(() => finishes.length > 0);
+  assert.equal((await transport.pairing!('signal')).state, 'awaiting_scan');
+
+  const registered = transport.register!({ channelId: 'signal', number: '+15550000009' });
+  await until(() => registers.length > 0);
+  assert.deepEqual(fake.calls.find((call) => call.method === 'register')?.params, {
+    account: '+15550000009',
+  });
+  registers[0].resolve({});
+  const status = await registered;
+  assert.equal(status.state, 'awaiting_code');
+  assert.equal(status.accountHandle, '+15550000009');
+
+  finishes[0].resolve({});
+  await settled();
+  const final = await transport.pairing!('signal');
+  assert.equal(final.state, 'awaiting_code');
+  assert.equal(final.accountHandle, '+15550000009');
+  assert.equal(fake.calls.filter((call) => call.method === 'startLink').length, 1);
+});
+
+test('Signal registration racing an in-flight startLink ends awaiting_code, never awaiting_scan', async (t) => {
+  const starts: Array<{ resolve(value: unknown): void }> = [];
+  const fake = fakeSignalProcess((method) => {
+    if (method === 'listAccounts') return [];
+    if (method === 'startLink') return new Promise((resolve) => starts.push({ resolve }));
+    if (method === 'register') return {};
+    return {};
+  });
+  const transport = createSignalTransport(
+    { SIGNAL_ENABLED: 'true', SIGNAL_MODE: 'managed' },
+    { connection: createSignalProcessConnection(() => fake.child), retryMs: () => 10 },
+  );
+  t.after(() => transport.close());
+  const deadline = Date.now() + 5000;
+  while (!starts.length) {
+    assert.ok(Date.now() < deadline, 'Signal fixture timed out');
+    await transport.pairing!('signal');
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  const status = await transport.register!({ channelId: 'signal', number: '+15550000009' });
+  assert.equal(status.state, 'awaiting_code');
+  starts[0].resolve({ deviceLinkUri: 'sgnl://linkdevice?uuid=race&pub_key=key' });
+  await settled();
+  const final = await transport.pairing!('signal');
+  assert.equal(final.state, 'awaiting_code');
+  assert.equal(final.qr, undefined);
+  assert.equal(
+    fake.calls.some((call) => call.method === 'finishLink'),
+    false,
+  );
+});
+
 test('the managed Signal bridge runs only the fixed command in a Nod Signal container', () => {
   const launches: Array<{ command: string; args: string[] }> = [];
   const connection = createSignalContainerConnection('nod-signal-fixture', (command, args) => {

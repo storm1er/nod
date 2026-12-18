@@ -416,6 +416,7 @@ export function createSignalTransport(
   let state: ChannelLinkStatus = { state: 'connecting' };
   let pairingId = randomUUID();
   let linking: string | undefined;
+  let linkAbort: AbortController | undefined;
   let unlinks = 0;
   let listener: (() => void) | undefined;
   let loop: Promise<void> | undefined;
@@ -588,6 +589,8 @@ export function createSignalTransport(
     if (linking === pairingId || account || registration || !channel.available) return;
     const id = (linking = pairingId);
     const generation = unlinks;
+    const abort = new AbortController();
+    linkAbort = abort;
     const stale = () =>
       pairingId !== id ||
       Boolean(account) ||
@@ -609,7 +612,11 @@ export function createSignalTransport(
         .object({ number: z.string().nullish() })
         .passthrough()
         .parse(
-          await rpc('finishLink', { deviceLinkUri: started.deviceLinkUri, deviceName: 'Nod' }),
+          await rpc(
+            'finishLink',
+            { deviceLinkUri: started.deviceLinkUri, deviceName: 'Nod' },
+            abort.signal,
+          ),
         );
       if (generation !== unlinks || closed) {
         if (finished.number && finished.number !== account)
@@ -631,6 +638,7 @@ export function createSignalTransport(
         : { state: 'failed', ...(detail ? { error: detail } : {}) };
     } finally {
       if (linking === id) linking = undefined;
+      if (linkAbort === abort) linkAbort = undefined;
       listener?.();
     }
   }
@@ -666,6 +674,10 @@ export function createSignalTransport(
       return { ...state, pairingId };
     }
     registration = { number: input.number };
+    pairingId = randomUUID();
+    linkAbort?.abort();
+    state = { state: 'connecting' };
+    listener?.();
     try {
       await whenAvailable();
       await rpc('register', {
