@@ -100,6 +100,8 @@ const summarySchema = z.object({
     .enum([
       'connecting',
       'awaiting_scan',
+      'awaiting_code',
+      'captcha_required',
       'connected',
       'disconnected',
       'logged_out',
@@ -543,7 +545,8 @@ export async function createChannelSettings(
   async function change(provider: ChannelProvider, input?: unknown, cancelPairingId?: string) {
     return exclusive(async () => {
       if (managed[provider]) throw new ChannelSetupFailure('server_managed');
-      if (cancelPairingId && !(await options.cancelPairing?.(cancelPairingId, false, provider))) {
+      if (cancelPairingId) {
+        await options.cancelPairing?.(cancelPairingId, false, provider);
         const row = (await store.read()).find((item) => item.provider === provider);
         return {
           ok: true,

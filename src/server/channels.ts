@@ -462,6 +462,7 @@ export async function createChannels(pool: Pool, options: ChannelOptions) {
   void adoptSignalGroupsLogged();
   let closed = false;
   let replacing = false;
+  let replacingSettled: Promise<void> = Promise.resolve();
   let running: Promise<void> | undefined;
   let drainRequested = false;
   let lastError: string | null = null;
@@ -2245,8 +2246,8 @@ export async function createChannels(pool: Pool, options: ChannelOptions) {
       throw new Error('Channel configuration is unavailable.');
     }
     replacing = true;
-    receiving.abort();
-    try {
+    const settled = (async () => {
+      receiving.abort();
       await running;
       await presenceRunning;
       await Promise.allSettled(pendingMedia.values());
@@ -2268,6 +2269,10 @@ export async function createChannels(pool: Pool, options: ChannelOptions) {
       lastError = null;
       adoptedSignalKey = undefined;
       void adoptSignalGroupsLogged();
+    })();
+    replacingSettled = settled.catch(() => {});
+    try {
+      await settled;
     } finally {
       receiving = new AbortController();
       replacing = false;
@@ -2353,6 +2358,7 @@ export async function createChannels(pool: Pool, options: ChannelOptions) {
       return signalGroupSource(groupId);
     },
     async pairing(channelId?: string) {
+      await replacingSettled;
       if (closed || replacing || !transport.pairing) throw new Error('QR pairing is unavailable.');
       return transport.pairing(channelId);
     },

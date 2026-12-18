@@ -985,9 +985,9 @@ test(
         assert.equal(staleRestart.statusCode, 400);
         assert.equal(link.pairingId, replacementId);
         assert.equal((await cancel(oldId)).json().channel.enabled, true);
-        assert.equal((await cancel(link.pairingId)).json().channel.enabled, false);
+        assert.equal((await cancel(link.pairingId)).json().channel.enabled, true);
         assert.equal(unlinks, 1);
-        assert.equal(
+        assert.notEqual(
           (await pool.query("SELECT ciphertext FROM channel_settings WHERE provider='whatsapp'"))
             .rows[0].ciphertext,
           null,
@@ -5084,6 +5084,39 @@ test(
 );
 
 test(
+  'a pairing read during a transport replacement waits for the replacement',
+  { skip: !process.env.TEST_DATABASE_URL },
+  async (t) => {
+    const { create, transport } = await outboxFixture(t);
+    let releaseClose: () => void = () => {};
+    const closeGate = new Promise<void>((resolve) => {
+      releaseClose = resolve;
+    });
+    transport.close = () => closeGate;
+    transport.pairing = async () => ({
+      state: 'awaiting_scan',
+      pairingId: 'old-link',
+      qr: 'sgnl://linkdevice?uuid=old&pub_key=old',
+    });
+    const channels = await create();
+    try {
+      const replacement = channels.replaceTransport({
+        ...transport,
+        close: async () => {},
+        pairing: async () => ({ state: 'connected', pairingId: 'new-link' }),
+      });
+      const poll = channels.pairing('signal');
+      releaseClose();
+      assert.deepEqual(await poll, { state: 'connected', pairingId: 'new-link' });
+      await replacement;
+    } finally {
+      releaseClose();
+      await channels.close();
+    }
+  },
+);
+
+test(
   'Signal QR setup saves managed mode, reads its own link and unlinks only Signal',
   { skip: !process.env.TEST_DATABASE_URL },
   async () => {
@@ -5133,15 +5166,29 @@ test(
         },
         register: async (input) => {
           registrations.push({ ...input });
-          return {
+          signal = {
             state: input.captcha ? 'awaiting_code' : 'captcha_required',
+            pairingId: randomUUID(),
+            accountHandle: input.number,
+          };
+          return {
+            state: signal.state,
             pairingId: signal.pairingId,
             accountHandle: input.number,
           };
         },
         verifyAccount: async (input) => {
           verifications.push({ ...input });
-          return { state: 'connected', pairingId: signal.pairingId, accountHandle: '+15550000002' };
+          signal = {
+            state: 'connected',
+            pairingId: signal.pairingId,
+            accountHandle: '+15550000002',
+          };
+          return {
+            state: signal.state,
+            pairingId: signal.pairingId,
+            accountHandle: '+15550000002',
+          };
         },
       });
       settings.registerRoutes(app);
@@ -5186,6 +5233,21 @@ test(
       });
       assert.equal(registered.json().state, 'awaiting_code');
       assert.equal(registered.json().accountHandle, '+15550000002');
+      const polled = await app.inject('/api/channel-settings/signal/pairing');
+      assert.equal(polled.json().state, 'awaiting_code');
+      assert.equal(polled.json().qr, undefined);
+      const cancelledLink = await app.inject({
+        method: 'DELETE',
+        url: '/api/channel-settings/signal/pairing',
+        payload: { pairingId: signal.pairingId },
+      });
+      assert.equal(cancelledLink.statusCode, 200);
+      assert.equal(cancelledLink.json().channel.enabled, true);
+      assert.deepEqual(cancelled.at(-1), [signal.pairingId, false, 'signal']);
+      assert.equal(
+        (await settings.status()).channels.find((item) => item.provider === 'signal')?.enabled,
+        true,
+      );
       const verified = await app.inject({
         method: 'POST',
         url: '/api/channel-settings/signal/verification',
