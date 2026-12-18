@@ -6375,7 +6375,7 @@ test(
       );
       await channels.drain();
       assert.equal(sent.at(-1)?.provider, 'telegram');
-      assert.match(readable(sent.at(-1)!.body), /Penny: Which month/);
+      assert.match(readable(sent.at(-1)!.body), /From Penny - Which month/);
       await sendTelegram(telegramPayload(99001));
       await channels.drain();
       assert.equal(replyTargets.at(-1)?.messageId, question);
@@ -6388,7 +6388,7 @@ test(
       );
       await channels.drain();
       assert.equal(sent.length, beforeMirror + 1);
-      assert.match(readable(sent.at(-1)!.body), /Penny: Totals/);
+      assert.match(readable(sent.at(-1)!.body), /From Penny - Totals/);
 
       let inbound = 99002;
       const prompt = async (reason: string) => {
@@ -6410,7 +6410,7 @@ test(
           `plain messages do not target a delegated ${reason === 'question' ? 'question answered on web' : reason}`,
           async () => {
             const id = await prompt(reason);
-            assert.match(readable(sent.at(-1)!.body), /Penny: Continue/);
+            assert.match(readable(sent.at(-1)!.body), /From Penny - Continue/);
             const nativeId = sent.length + 100;
             if (reason === 'question')
               await fixtureTurn(pool, threadId, 'local-development', 'web');
@@ -6477,7 +6477,7 @@ test(
           await channels.drain();
           assert.equal(sent.length, before + 1);
           assert.equal(sent.at(-1)?.provider, 'telegram');
-          assert.match(readable(sent.at(-1)!.body), /Penny: Updated totals/);
+          assert.match(readable(sent.at(-1)!.body), /From Penny - Updated totals/);
         },
       );
       await t.test('an archived thread cannot receive a plain channel answer', async () => {
@@ -6583,7 +6583,7 @@ test(
           await channels.drain();
           assert.equal(sent.length, beforeQuestion + 1);
           assert.equal(sent.at(-1)?.provider, 'telegram');
-          assert.match(readable(sent.at(-1)!.body), /Penny: Which quarter/);
+          assert.match(readable(sent.at(-1)!.body), /From Penny - Which quarter/);
 
           await pool.query("UPDATE turns SET status='succeeded' WHERE id=$1", [tgFollowUp]);
           await pool.query(
@@ -6594,7 +6594,7 @@ test(
           await channels.drain();
           assert.equal(sent.length, beforeResult + 1);
           assert.equal(sent.at(-1)?.provider, 'telegram');
-          assert.match(readable(sent.at(-1)!.body), /Penny: Q1 complete/);
+          assert.match(readable(sent.at(-1)!.body), /From Penny - Q1 complete/);
 
           await channels.drain();
           assert.equal(sent.length, beforeResult + 1);
@@ -6644,7 +6644,7 @@ test(
           await channels.drain();
           assert.equal(sent.length, beforeInline + 1);
           assert.equal(sent.at(-1)?.provider, 'telegram');
-          assert.match(readable(sent.at(-1)!.body), /Penny: Inline web result/);
+          assert.match(readable(sent.at(-1)!.body), /From Penny - Inline web result/);
         },
       );
 
@@ -7042,6 +7042,7 @@ async function fakeSignalCli(t: test.TestContext) {
   const streams = new Set<import('node:http').ServerResponse>();
   let nextTimestamp = 1_800_000_000_000;
   let failSend: string | undefined;
+  let groupId = 'group.0m1xNEW';
   const server = createServer((request, response) => {
     const url = new URL(request.url ?? '/', 'http://localhost');
     if (url.pathname === '/api/v1/check') return response.end('{"versions":{}}');
@@ -7068,7 +7069,9 @@ async function fakeSignalCli(t: test.TestContext) {
           ? { timestamp: ++nextTimestamp, results: [{ type: 'SUCCESS' }] }
           : method === 'getAttachment'
             ? { data: Buffer.from('fixture bytes').toString('base64') }
-            : {};
+            : method === 'updateGroup'
+              ? { timestamp: ++nextTimestamp, results: [], ...(groupId ? { groupId } : {}) }
+              : {};
       response.end(JSON.stringify({ jsonrpc: '2.0', id, result }));
     });
   });
@@ -7082,6 +7085,9 @@ async function fakeSignalCli(t: test.TestContext) {
     url: `http://127.0.0.1:${address.port}`,
     calls,
     lastSent: () => nextTimestamp,
+    setGroupId(value: string) {
+      groupId = value;
+    },
     failSend(message?: string) {
       failSend = message;
     },
@@ -7347,6 +7353,71 @@ test('Signal answers an allowed number and an allowed group', async (t) => {
     transport.post({ ...group, threadId: 'group.OTHER', text: 'Elsewhere' }),
     /The Signal target is unavailable/,
   );
+});
+
+test('Signal creates the group of a new nod, adopts existing groups and rejects a missing group id', async (t) => {
+  const cli = await fakeSignalCli(t);
+  const transport = createSignalTransport({
+    SIGNAL_HTTP_URL: cli.url,
+    SIGNAL_ACCOUNT: '+15550000001',
+    SIGNAL_ALLOWED_SENDERS: '+15550000002',
+  });
+  t.after(() => transport.close());
+  await drainSignal(transport, () => transport.channels[0].available === true);
+
+  const created = await transport.createGroup!({
+    channelId: 'signal',
+    name: 'Atlas',
+    members: ['+15550000002', '+15550000002', 'not-a-number'],
+  });
+  assert.match(created.groupId, /^group\./);
+  assert.deepEqual(cli.calls.at(-1), {
+    method: 'updateGroup',
+    params: { account: '+15550000001', name: 'Atlas', members: ['+15550000002'] },
+  });
+
+  const group = { channelId: 'signal', accountId: '+15550000001', threadId: created.groupId };
+  const pending = drainSignal(transport, ({ messages }) => messages.length === 1);
+  await cli.emit({
+    sourceNumber: '+15550000002',
+    dataMessage: {
+      timestamp: 4,
+      message: 'Group hello',
+      groupInfo: { groupId: created.groupId },
+    },
+  });
+  const { messages } = await pending;
+  assert.deepEqual(
+    messages.map(({ threadId, text }) => ({ threadId, text })),
+    [{ threadId: created.groupId, text: 'Group hello' }],
+  );
+
+  await transport.post({ ...group, text: 'Hi everyone' });
+  assert.deepEqual(cli.calls.at(-1)?.params, {
+    account: '+15550000001',
+    groupId: created.groupId,
+    message: 'Hi everyone',
+  });
+
+  transport.adoptGroups!({ channelId: 'signal', groupIds: ['group.ADOPTED0'] });
+  const adopted = drainSignal(transport, ({ messages }) => messages.length === 1);
+  await cli.emit({
+    sourceNumber: '+15550000002',
+    dataMessage: { timestamp: 5, message: 'Old group', groupInfo: { groupId: 'group.ADOPTED0' } },
+  });
+  assert.equal((await adopted).messages[0].threadId, 'group.ADOPTED0');
+
+  cli.setGroupId('group.0m1xSECOND');
+  assert.equal(
+    (await transport.createGroup!({ channelId: 'signal', name: 'Bell', members: [] })).groupId,
+    'group.0m1xSECOND',
+  );
+  cli.setGroupId('not-an-id');
+  await assert.rejects(
+    transport.createGroup!({ channelId: 'signal', name: 'Bad', members: [] }),
+    /no group id was returned/,
+  );
+  cli.setGroupId('group.0m1xLATER');
 });
 
 test('Signal Note to Self chats with the linked account and ignores its own echoes', async (t) => {

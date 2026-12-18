@@ -168,5 +168,11 @@ export interface MessagingTransport {
     status: string | null;
     signal: AbortSignal;
   }): Promise<void>;
+  createGroup?(input: {
+    channelId: string;
+    name: string;
+    members: string[];
+  }): Promise<{ groupId: string }>;
+  adoptGroups?(input: { channelId: string; groupIds: string[] }): void;
   close(): Promise<void>;
 }

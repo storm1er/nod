@@ -59,6 +59,21 @@ export async function channelReplyBot(
     )
   ).rows[0]?.bot_id;
 }
+
+export async function channelGroupBot(
+  client: Pick<Pool, 'query'>,
+  ownerId: string,
+  sourceId: string,
+) {
+  return (
+    await client.query<{ bot_id: string }>(
+      `SELECT b.id AS bot_id FROM bots b
+       JOIN channel_inbox i ON i.thread_id=b.group_id AND i.owner_id=$2
+       WHERE i.source_id=$1 AND b.owner_id=$2 AND b.archived_at IS NULL`,
+      [sourceId, ownerId],
+    )
+  ).rows[0]?.bot_id;
+}
 const activeRelaySql = `m.bot_id=t.bot_id AND t.state='open' AND NOT ${laterSupersedingTurnSql}
   AND (t.report_main OR EXISTS (SELECT 1 FROM tasks parent
     WHERE parent.owner_id=t.owner_id AND parent.id=t.coordinator_id AND parent.state='open'))`;
@@ -377,6 +392,7 @@ export async function createChannels(pool: Pool, options: ChannelOptions) {
       ...(channel.available === undefined ? {} : { available: channel.available }),
       ...(channel.error ? { error: channel.error } : {}),
     }));
+    void adoptSignalGroupsLogged();
   }
   await pool.query(`CREATE TABLE IF NOT EXISTS channel_inbox (
     source_id text PRIMARY KEY, provider text NOT NULL, account_id text NOT NULL, sender_id text NOT NULL,
@@ -413,6 +429,37 @@ export async function createChannels(pool: Pool, options: ChannelOptions) {
        AND o.state IN ('preparing','sending')`,
     [ownerId],
   );
+  let adoptedSignalKey: string | undefined;
+  async function signalGroupSource(groupId: string) {
+    const channel = channels.find((candidate) => candidate.id === 'signal');
+    if (channel?.status !== 'configured' || !channel.accountId) return undefined;
+    const sender =
+      channel.allowedSenderIds.find((sender) => !sender.startsWith('group.')) ?? channel.accountId;
+    const sourceId = `channel:signal:${channel.accountId}:group:${groupId}`;
+    await pool.query(
+      `INSERT INTO channel_inbox(source_id,provider,account_id,sender_id,thread_id,text,received_at,state,owner_id,channel)
+       VALUES($1,'signal',$2,$3,$4,'',now(),'discarded',$5,'signal') ON CONFLICT(source_id) DO NOTHING`,
+      [sourceId, channel.accountId, sender, groupId, ownerId],
+    );
+    return sourceId;
+  }
+  async function adoptSignalGroups() {
+    const channel = channels.find((candidate) => candidate.id === 'signal');
+    if (channel?.status !== 'configured' || !channel.accountId) return;
+    const key = `${channel.accountId}\u0000${channel.allowedSenderIds.join('\u0000')}`;
+    if (key === adoptedSignalKey) return;
+    const { rows } = await pool.query<{ group_id: string }>(
+      `SELECT group_id FROM bots WHERE owner_id=$1 AND group_id IS NOT NULL AND archived_at IS NULL`,
+      [ownerId],
+    );
+    const groupIds = rows.map((row) => row.group_id);
+    adoptedSignalKey = key;
+    transport.adoptGroups?.({ channelId: 'signal', groupIds });
+    for (const groupId of groupIds) await signalGroupSource(groupId);
+  }
+  const adoptSignalGroupsLogged = () =>
+    adoptSignalGroups().catch((cause) => logFailure('channel_group_adoption_failed', cause));
+  void adoptSignalGroupsLogged();
   let closed = false;
   let replacing = false;
   let running: Promise<void> | undefined;
@@ -1477,6 +1524,22 @@ export async function createChannels(pool: Pool, options: ChannelOptions) {
       ON CONFLICT(message_id) DO NOTHING`,
       [ownerId],
     );
+    await pool.query(
+      `INSERT INTO channel_outbox(message_id,source_id)
+      SELECT m.id,a.source_id FROM messages m
+      JOIN bots b ON b.id=m.bot_id AND b.owner_id=m.owner_id AND b.group_id IS NOT NULL AND b.archived_at IS NULL
+      JOIN turns u ON u.id=m.turn_id AND u.owner_id=m.owner_id
+      JOIN tasks t ON t.id=u.task_id AND t.owner_id=u.owner_id
+      CROSS JOIN LATERAL (SELECT i.source_id FROM channel_inbox i
+          WHERE i.owner_id=m.owner_id AND i.channel='signal' AND i.thread_id=b.group_id
+          ORDER BY (i.state='discarded'),i.received_at DESC,i.source_id LIMIT 1) a
+      WHERE m.owner_id=$1 AND m.role='assistant' AND m.hidden_at IS NULL
+        AND (m.speaker_bot_id=t.bot_id OR (${activeRelaySql} AND NOT m.quiet AND u.status IN ('waiting','failed')
+          AND m.id=(SELECT q.id FROM messages q WHERE q.turn_id=u.id AND q.owner_id=u.owner_id AND q.role='assistant' ORDER BY q.created_at DESC,q.id DESC LIMIT 1)))
+        AND NOT EXISTS(SELECT 1 FROM channel_outbox o WHERE o.message_id=m.id)
+      ON CONFLICT(message_id) DO NOTHING`,
+      [ownerId],
+    );
   }
 
   async function currentMessage(
@@ -1722,7 +1785,7 @@ export async function createChannels(pool: Pool, options: ChannelOptions) {
           channelId: row.provider,
           accountId: row.account_id,
           threadId: row.thread_id,
-          text: row.speaker ? `${row.speaker}: ${text}` : text,
+          text: row.speaker ? `From ${row.speaker} - ${text}` : text,
           ...(approval
             ? {
                 approval:
@@ -2203,6 +2266,8 @@ export async function createChannels(pool: Pool, options: ChannelOptions) {
         ...(channel.error ? { error: channel.error } : {}),
       }));
       lastError = null;
+      adoptedSignalKey = undefined;
+      void adoptSignalGroupsLogged();
     } finally {
       receiving = new AbortController();
       replacing = false;
@@ -2284,6 +2349,9 @@ export async function createChannels(pool: Pool, options: ChannelOptions) {
     ownerChannel,
     status,
     react,
+    groupSource(groupId: string) {
+      return signalGroupSource(groupId);
+    },
     async pairing(channelId?: string) {
       if (closed || replacing || !transport.pairing) throw new Error('QR pairing is unavailable.');
       return transport.pairing(channelId);

@@ -163,7 +163,7 @@ import {
 } from './owner-instructions.ts';
 import { localArtifacts } from './artifacts.ts';
 import { memoryFileName, memoryMarkdown } from '../shared/memory-export.ts';
-import { channelReplyBot, createChannels } from './channels.ts';
+import { channelGroupBot, channelReplyBot, createChannels } from './channels.ts';
 import { channelConnected, createPhoneOffer } from './phone-offer.ts';
 import { createSleepNotice } from './sleep-notice.ts';
 import { createChannelSettings, managedChannelEnvironment } from './channel-settings.ts';
@@ -1281,6 +1281,7 @@ async function initializeApplication(
   });
   const writingStyle = createWritingStyleLearning({ memory, curator });
   let channels: Awaited<ReturnType<typeof createChannels>> | undefined;
+  let signalTransport: MessagingTransport | undefined;
   const phoneOffer = createPhoneOffer({
     pool,
     ownerId,
@@ -1523,6 +1524,16 @@ async function initializeApplication(
     analytics: captureAnalytics,
     offerThemes: (id) => {
       void admission.run(() => botThemes.offer(id));
+    },
+    createSignalGroup: async ({ name }) => {
+      const transport = signalTransport;
+      if (!transport?.createGroup) return undefined;
+      const channel = transport.channels.find((candidate) => candidate.id === 'signal');
+      if (channel?.status !== 'configured') return undefined;
+      const members = channel.allowedSenderIds.filter((sender) => !sender.startsWith('group.'));
+      const { groupId } = await transport.createGroup({ channelId: 'signal', name, members });
+      await channels?.groupSource(groupId);
+      return groupId;
     },
     nodModel: () => adapters.models?.view().selection ?? null,
     clearBrowser: (id) => adapters.computer.clear(id),
@@ -3635,8 +3646,14 @@ async function initializeApplication(
     const messaging = setup
       ? await setup.create(await channelSettings!.environment())
       : adapters.messaging!;
+    signalTransport = messaging;
     const relayBot = (channel: string, id?: string, client: Pick<typeof pool, 'query'> = pool) =>
       channelReplyBot(client, ownerId, channel, id);
+    const groupBot = async (
+      client: Pick<typeof pool, 'query'>,
+      sourceId: string,
+      channel: string,
+    ) => (channel === 'signal' ? channelGroupBot(client, ownerId, sourceId) : undefined);
     channels = await createChannels(pool, {
       admission,
       ownerId,
@@ -3720,7 +3737,9 @@ async function initializeApplication(
       ) =>
         (
           await userMessages.submit(text, attachments, {
-            botId: await relayBot(channel, replyToMessageId, client),
+            botId:
+              (await relayBot(channel, replyToMessageId, client)) ??
+              (await groupBot(client, sourceId, channel)),
             sourceId,
             channel,
             client,

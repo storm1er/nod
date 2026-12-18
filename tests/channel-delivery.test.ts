@@ -23,7 +23,7 @@ import {
   managedChannelEnvironment,
   type ChannelConnectionObservation,
 } from '../src/server/channel-settings.ts';
-import { createChannels } from '../src/server/channels.ts';
+import { channelGroupBot, createChannels } from '../src/server/channels.ts';
 import { withFailureLog } from '../src/server/failure-log.ts';
 import { transaction } from '../src/server/transaction.ts';
 import type { LiveWork } from '../src/server/activity.ts';
@@ -651,7 +651,7 @@ test(
 
 async function createFixtureTables(pool: pg.Pool, owner: string) {
   await pool.query(`CREATE TABLE threads(id uuid PRIMARY KEY,owner_id text NOT NULL,status text NOT NULL DEFAULT 'idle',created_at timestamptz NOT NULL DEFAULT now(),archived_at timestamptz);
-    CREATE TABLE bots(id uuid PRIMARY KEY,owner_id text NOT NULL,name text);
+    CREATE TABLE bots(id uuid PRIMARY KEY,owner_id text NOT NULL,name text,group_id text,archived_at timestamptz);
     CREATE TABLE tasks(id uuid,owner_id text,session_id uuid,title text,now_text text,message_id uuid,created_at timestamptz,bot_id uuid,main_message_id uuid,report_main boolean,coordinator_id uuid,state text DEFAULT 'open');
     CREATE TABLE turns(id uuid PRIMARY KEY,task_id uuid,owner_id text NOT NULL,thread_id uuid NOT NULL REFERENCES threads(id),session_id uuid GENERATED ALWAYS AS (thread_id) STORED,message_id uuid,source text NOT NULL DEFAULT 'user',source_id text UNIQUE,channel text NOT NULL DEFAULT 'web',channel_source_id text,status text NOT NULL DEFAULT 'queued',waiting_reason text,handoff_browser_id text,created_at timestamptz NOT NULL DEFAULT now(),started_at timestamptz);
     CREATE TABLE messages(id uuid PRIMARY KEY,speaker_bot_id uuid,quiet boolean DEFAULT false,owner_id text NOT NULL,role text NOT NULL,text text NOT NULL,thread_id uuid REFERENCES threads(id),turn_id uuid REFERENCES turns(id),attachments jsonb NOT NULL DEFAULT '[]',presentation jsonb,answer_choices jsonb,reply_to_message_id uuid,delivered_channel text,hidden_at timestamptz,bot_id uuid,created_at timestamptz NOT NULL DEFAULT now())`);
@@ -1746,6 +1746,79 @@ test(
           ])
         ).rows,
         [{ state: 'blocked', reason: 'question_closed' }],
+      );
+    } finally {
+      await channels.close();
+    }
+  },
+);
+
+test(
+  'Signal groups adopt the bot group, route group messages to the bot and deliver bot replies with the From speaker prefix',
+  { skip: !process.env.TEST_DATABASE_URL },
+  async (t) => {
+    const { pool, threadId, posts, receive, create, transport } = await outboxFixture(
+      t,
+      undefined,
+      'signal',
+    );
+    const botId = randomUUID();
+    await pool.query(
+      "INSERT INTO bots(id,owner_id,name,group_id) VALUES($1,'local-development','Atlas','group.ATLAS0')",
+      [botId],
+    );
+    const adopted: string[][] = [];
+    transport.adoptGroups = (input) => {
+      adopted.push(input.groupIds);
+    };
+    const channels = await create();
+    try {
+      await until(() => adopted.length > 0);
+      assert.deepEqual(adopted, [['group.ATLAS0']]);
+      assert.deepEqual(
+        (
+          await pool.query(
+            "SELECT sender_id,thread_id,state FROM channel_inbox WHERE source_id='channel:signal:bot:group:group.ATLAS0'",
+          )
+        ).rows,
+        [{ sender_id: '111', thread_id: 'group.ATLAS0', state: 'discarded' }],
+      );
+
+      receive('111', '100', 'group.ATLAS0', 'Group hello');
+      await channels.drain();
+      const submitted = (
+        await pool.query(
+          "SELECT state,turn_id FROM channel_inbox WHERE source_id='channel:signal:bot:100'",
+        )
+      ).rows[0] as { state: string; turn_id: string };
+      assert.equal(submitted.state, 'submitted');
+      assert.equal(
+        await channelGroupBot(pool, 'local-development', 'channel:signal:bot:100'),
+        botId,
+      );
+
+      const turnId = randomUUID();
+      const taskId = randomUUID();
+      const messageId = randomUUID();
+      await pool.query(
+        "INSERT INTO tasks(id,owner_id,bot_id,state,report_main) VALUES($1,'local-development',$2,'open',true)",
+        [taskId, botId],
+      );
+      await pool.query(
+        "INSERT INTO turns(id,owner_id,thread_id,task_id,channel,status,channel_source_id) VALUES($1,'local-development',$2,$3,'signal','waiting',$4)",
+        [turnId, threadId, taskId, 'channel:signal:bot:100'],
+      );
+      await pool.query(
+        "INSERT INTO messages(id,owner_id,role,text,thread_id,turn_id,bot_id,speaker_bot_id,created_at) VALUES($1,'local-development','assistant','All done',$2,$3,$4,$4,now()+interval '1 second')",
+        [messageId, threadId, turnId, botId],
+      );
+      await channels.drain();
+      await until(() => posts.length === 1);
+      assert.deepEqual(posts[0], { threadId: 'group.ATLAS0', text: 'From Atlas - All done' });
+      assert.deepEqual(
+        (await pool.query('SELECT state FROM channel_outbox WHERE message_id=$1', [messageId]))
+          .rows,
+        [{ state: 'sent' }],
       );
     } finally {
       await channels.close();

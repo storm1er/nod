@@ -923,6 +923,23 @@ export function createSignalTransport(
         return;
       await rpc('sendTyping', destination, input.signal);
     },
+    async createGroup(input) {
+      if (input.channelId !== 'signal' || channel.status !== 'configured')
+        throw new SignalRpcError('Signal group creation failed: the account is not configured.');
+      const members = [...new Set(input.members.filter((member) => signalNumber.test(member)))];
+      await whenAvailable();
+      const result = z
+        .object({ groupId: z.string() })
+        .parse(await rpc('updateGroup', { name: input.name, members }));
+      if (!signalGroupId.test(result.groupId))
+        throw new SignalRpcError('Signal group creation failed: no group id was returned.');
+      groups.add(result.groupId);
+      return { groupId: result.groupId };
+    },
+    adoptGroups(input) {
+      if (input.channelId !== 'signal') return;
+      for (const groupId of input.groupIds) if (signalGroupId.test(groupId)) groups.add(groupId);
+    },
     async close() {
       if (closed) return;
       closed = true;

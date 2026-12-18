@@ -131,7 +131,13 @@ Registering creates a full Signal account that Nod owns, for a number that isn't
 
 ### Who may talk to Nod
 
-By default Nod answers only you: your own number over Note to Self with a QR link, or your own Signal account messaging Nod's registered number. **Allowed senders**, under the setup on the Signal page in **Channels**, lists more: phone numbers in international format and Signal group ids, one per line. Nod answers private chats from those numbers and group chats whose id is listed, and ignores everyone else. Signal group ids start with `group.`; you find one by adding Nod's number to the group and copying the invite link, which ends with the id. A server install can set the same list with `SIGNAL_ALLOWED_SENDERS` in [Configuration](/deploy/configuration/#channels).
+By default Nod answers only you: your own number over Note to Self with a QR link, or your own Signal account messaging Nod's registered number. **Allowed senders**, under the setup on the Signal page in **Channels**, lists more: phone numbers in international format and Signal group ids, one per line. Nod answers private chats from those numbers and group chats whose id is listed, and ignores everyone else. Signal group ids start with `group.`; you find one by adding Nod's number to the group and copying the invite link, which ends with the id. Nod also answers the groups it created for your Nods without listing them. A server install can set the same list with `SIGNAL_ALLOWED_SENDERS` in [Configuration](/deploy/configuration/#channels).
+
+### A group per Nod
+
+Nod creates a Signal group for every Nod you add, between your account and Nod's Signal account. Each group is one Nod's own conversation, like a thread in the app: a message in a group is answered by that Nod, and its replies land back in the group. Nod remembers its groups across restarts.
+
+Nods talk to each other inside the app, and that carries into Signal: when one Nod sends a message to another Nod, the message shows up in the group too, marked `From <nod name>` followed by the message, so you can follow Nod-to-Nod work from Signal.
 
 To disconnect, open Signal in **Channels** and select **Disconnect**. Nod signs the device out and deletes its keys. Also remove **Nod** from **Linked devices** on your phone.
 

@@ -115,6 +115,7 @@ export function createBots(options: {
   removeSchedule?: (id: string) => Promise<unknown>;
   retireWorkspace?: (bot: { id: string; uid: number }) => Promise<unknown>;
   offerThemes?: (id: string) => void;
+  createSignalGroup?: (input: { name: string }) => Promise<string | undefined>;
   analytics?: CaptureAnalytics;
 }) {
   const { pool, ownerId } = options;
@@ -128,6 +129,7 @@ export function createBots(options: {
       avatar: string;
       model: ModelSelection;
       created_at: Date;
+      group_id: string | null;
       status: string | null;
       question: string | null;
       last_role: string | null;
@@ -136,7 +138,7 @@ export function createBots(options: {
       latest_id: string | null;
       latest_at: Date | null;
     }>(
-      `SELECT b.id,b.name,b.job,b.instructions,b.avatar,b.model,b.created_at,t.status,q.text AS question,
+      `SELECT b.id,b.name,b.job,b.instructions,b.avatar,b.model,b.created_at,b.group_id,t.status,q.text AS question,
          last.role AS last_role,last.text AS last_text,last.created_at AS last_at,latest.id AS latest_id,latest.created_at AS latest_at
        FROM bots b
        LEFT JOIN LATERAL (SELECT u.id,u.status FROM turns u WHERE u.owner_id=b.owner_id AND u.bot_id=b.id
@@ -166,6 +168,7 @@ export function createBots(options: {
         model: row.model,
         createdAt: row.created_at.toISOString(),
         status,
+        groupId: row.group_id,
         question: status === 'needs_you' && row.question ? line(row.question, 400) : null,
         lastMessage: row.last_text
           ? {
@@ -289,6 +292,20 @@ export function createBots(options: {
         },
       }),
     );
+    const createSignalGroup = options.createSignalGroup;
+    if (createSignalGroup)
+      afterCommit(client, () => {
+        createSignalGroup({ name })
+          .then(async (groupId) => {
+            if (!groupId) return;
+            await pool.query(
+              'UPDATE bots SET group_id=$2,updated_at=now() WHERE id=$1 AND owner_id=$3',
+              [id, groupId, ownerId],
+            );
+            refresh();
+          })
+          .catch((cause) => logFailure('bot_signal_group_failed', cause));
+      });
     return id;
   }
 
