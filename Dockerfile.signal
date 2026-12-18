@@ -1,0 +1,4 @@
+FROM registry.gitlab.com/packaging/signal-cli/signal-cli-native:v0-14-10-1@sha256:38a86ea5cab0369e9f4af55c5021114e77ed786b0cd82f7b770b4ccf342f6afd
+COPY --chmod=555 src/providers/signal-cli/bridge.sh /usr/local/bin/nod-signal-bridge
+USER signal-cli
+ENTRYPOINT ["/usr/bin/signal-cli", "--config", "/var/lib/signal-cli", "daemon", "--tcp", "127.0.0.1:7583", "--receive-mode", "on-connection", "--no-receive-stdout", "--ignore-stories", "--ignore-avatars"]

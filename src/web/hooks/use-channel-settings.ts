@@ -25,9 +25,11 @@ export function telegramState(setup: ChannelSetupSummary | undefined) {
 export function useChannelSettings({
   watchTelegram,
   watchWhatsApp = false,
+  watchSignal = false,
 }: {
   watchTelegram: boolean;
   watchWhatsApp?: boolean;
+  watchSignal?: boolean;
 }) {
   const [data, setData] = useState<ChannelResponse | null>(null);
   const [settings, setSettings] = useState<ChannelSettings | null>(null);
@@ -40,9 +42,14 @@ export function useChannelSettings({
   const action = useRef<AbortController | null>(null);
   const telegram = settings?.channels.find((item) => item.provider === 'telegram');
   const whatsapp = settings?.channels.find((item) => item.provider === 'whatsapp');
+  const signal = settings?.channels.find((item) => item.provider === 'signal');
   const waiting =
     (watchTelegram && telegramState(telegram).waiting) ||
-    (watchWhatsApp && whatsapp?.enabled && whatsapp.mode === 'linked');
+    (watchWhatsApp && whatsapp?.enabled && whatsapp.mode === 'linked') ||
+    (watchSignal &&
+      signal?.enabled &&
+      signal.mode === 'linked' &&
+      signal.connectionState !== 'connected');
   const enabled = settings?.channels.some((channel) => channel.enabled);
 
   async function load() {

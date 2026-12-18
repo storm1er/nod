@@ -17,6 +17,7 @@ on:
       - 'docs/src/content/docs/**'
       - 'Dockerfile.browser'
       - 'Dockerfile.workspace'
+      - 'Dockerfile.signal'
       - '.dockerignore'
       - 'package.json'
       - 'pnpm-lock.yaml'
@@ -26,6 +27,7 @@ on:
       - 'patches/**'
       - 'src/providers/docker/**'
       - 'src/providers/container-browser/**'
+      - 'src/providers/signal-cli/**'
       - 'src/providers/agent-browser/**'
       - 'src/providers/process.ts'
       - 'src/shared/**'
@@ -101,6 +103,12 @@ jobs:
           docker buildx build --load --platform linux/${{ matrix.arch }}
           --file Dockerfile.workspace
           --tag nod-workspace:${{ github.sha }}
+          --label org.opencontainers.image.revision=${{ github.sha }} .
+      - name: Build the Signal image
+        run: >-
+          docker buildx build --load --platform linux/${{ matrix.arch }}
+          --file Dockerfile.signal
+          --tag nod-signal:${{ github.sha }}
           --label org.opencontainers.image.revision=${{ github.sha }} .
       - name: Validate the native stack
         run: node deployment/self-host/check.mjs

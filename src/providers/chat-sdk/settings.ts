@@ -140,6 +140,17 @@ export function createChatSdkSetupVerifier(
   return {
     async verify(provider, input): ReturnType<ChannelSetupVerifier['verify']> {
       try {
+        if (provider === 'signal') {
+          const parsed = z
+            .object({ mode: z.literal('managed'), policyConfirmed: z.literal(true) })
+            .strict()
+            .safeParse(input);
+          if (!parsed.success) throw new ChannelSetupFailure('invalid_input');
+          return {
+            environment: { SIGNAL_ENABLED: 'true', SIGNAL_MODE: 'managed' },
+            summary: { provider, enabled: true, mode: 'linked' },
+          };
+        }
         if (provider === 'telegram') {
           const parsed = telegramInput.safeParse(input);
           if (!parsed.success) throw new ChannelSetupFailure('invalid_input');

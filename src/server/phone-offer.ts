@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import type { Pool, PoolClient } from 'pg';
 import { z } from 'zod';
-import type { ChannelProvider, PhoneOffer, PhoneOfferTrigger } from '../shared/contracts.ts';
+import type { PhoneOffer, PhoneOfferChannel, PhoneOfferTrigger } from '../shared/contracts.ts';
 import { logFailure } from './failure-log.ts';
 
 type ChannelState = {
@@ -11,7 +11,7 @@ type ChannelState = {
   available?: boolean;
 };
 
-const phoneChannels: ChannelProvider[] = ['telegram', 'whatsapp'];
+const phoneChannels: PhoneOfferChannel[] = ['telegram', 'whatsapp'];
 
 export function channelConnected(channel: ChannelState) {
   return channel.status === 'configured' && channel.ownerLinked && channel.available !== false;
@@ -32,7 +32,7 @@ export function createPhoneOffer(dependencies: {
     });
   }
 
-  async function channels(client: Pool | PoolClient): Promise<ChannelProvider[]> {
+  async function channels(client: Pool | PoolClient): Promise<PhoneOfferChannel[]> {
     const dismissed = (
       await client.query<{ dismissed: boolean }>(
         'SELECT phone_offer_dismissed AS dismissed FROM preferences WHERE owner_id=$1',
@@ -175,7 +175,7 @@ export function createPhoneOffer(dependencies: {
     });
   }
 
-  async function answer(choice: ChannelProvider | 'not_now') {
+  async function answer(choice: PhoneOfferChannel | 'not_now') {
     await pool.query(
       `INSERT INTO preferences(owner_id,phone_offer_dismissed) VALUES($1,$2)
        ON CONFLICT(owner_id) DO UPDATE SET phone_offer_turn=NULL,

@@ -5009,3 +5009,130 @@ test(
     }
   },
 );
+
+test(
+  'Signal QR setup saves managed mode, reads its own link and unlinks only Signal',
+  { skip: !process.env.TEST_DATABASE_URL },
+  async () => {
+    const schema = `test_signal_settings_${randomUUID().replaceAll('-', '')}`;
+    const admin = new pg.Pool({ connectionString: process.env.TEST_DATABASE_URL });
+    await admin.query(`CREATE SCHEMA ${schema}`);
+    const pool = new pg.Pool({
+      connectionString: process.env.TEST_DATABASE_URL,
+      options: `-c search_path=${schema}`,
+    });
+    const app = Fastify();
+    const key = randomBytes(32);
+    let applied: Record<string, string> = {};
+    const asked: Array<string | undefined> = [];
+    const unlinked: Array<string | undefined> = [];
+    const cancelled: Array<[string, boolean | undefined, string | undefined]> = [];
+    let signal: import('../src/shared/contracts.ts').ChannelLinkStatus & { pairingId: string } = {
+      state: 'awaiting_scan',
+      pairingId: randomUUID(),
+      qr: 'sgnl://linkdevice?uuid=synthetic&pub_key=synthetic',
+      expiresAt: new Date(Date.now() + 60000).toISOString(),
+    };
+    try {
+      const settings = await createChannelSettings(pool, {
+        ownerId: 'local-development',
+        keyStore: { id: 'fixture', configured: true, getKey: async () => key },
+        verifier: createChatSdkSetupVerifier({
+          fetch: async () => {
+            throw new Error('No network for Signal setup.');
+          },
+        }),
+        apply: async (environment) => {
+          applied = environment;
+        },
+        linkStatus: async (provider) => {
+          asked.push(provider);
+          return provider === 'signal' ? signal : { state: 'connecting' };
+        },
+        unlink: async (provider) => {
+          unlinked.push(provider);
+        },
+        cancelPairing: async (id, restart, provider) => {
+          cancelled.push([id, restart, provider]);
+          return id === signal.pairingId;
+        },
+      });
+      settings.registerRoutes(app);
+      const save = (payload: object) =>
+        app.inject({ method: 'PUT', url: '/api/channel-settings/signal', payload });
+      assert.equal((await save({ mode: 'managed', policyConfirmed: false })).statusCode, 400);
+      assert.equal((await save({ mode: 'external', policyConfirmed: true })).statusCode, 400);
+      const saved = await save({ mode: 'managed', policyConfirmed: true });
+      assert.equal(saved.statusCode, 200);
+      assert.deepEqual(saved.json().channel, { provider: 'signal', enabled: true, mode: 'linked' });
+      assert.equal(applied.SIGNAL_ENABLED, 'true');
+      assert.equal(applied.SIGNAL_MODE, 'managed');
+
+      const qr = await app.inject('/api/channel-settings/signal/pairing');
+      assert.equal(qr.headers['cache-control'], 'no-store');
+      assert.equal(qr.json().qr, signal.qr);
+      assert.ok(asked.length && asked.every((provider) => provider === 'signal'));
+      assert.doesNotMatch((await app.inject('/api/channel-settings')).body, /sgnl:\/\/|pairingId/);
+      assert.equal(
+        (
+          await app.inject({
+            method: 'POST',
+            url: '/api/channel-settings/signal/pairing',
+            payload: { pairingId: signal.pairingId },
+          })
+        ).statusCode,
+        200,
+      );
+      assert.deepEqual(cancelled.at(-1), [signal.pairingId, true, 'signal']);
+      assert.equal((await app.inject('/api/channel-settings/whatsapp/pairing')).statusCode, 400);
+
+      signal = { state: 'connected', pairingId: signal.pairingId, accountHandle: '+15550000001' };
+      const connected = (await settings.status()).channels.find(
+        (item) => item.provider === 'signal',
+      );
+      assert.equal(connected?.connectionState, 'connected');
+      assert.equal(connected?.accountHandle, '+15550000001');
+      assert.doesNotMatch(
+        JSON.stringify((await pool.query('SELECT * FROM channel_settings')).rows),
+        /15550000001|sgnl:/,
+      );
+
+      const removed = await app.inject({ method: 'DELETE', url: '/api/channel-settings/signal' });
+      assert.equal(removed.statusCode, 200);
+      assert.deepEqual(unlinked, ['signal']);
+      assert.equal(applied.SIGNAL_ENABLED, 'false');
+    } finally {
+      await app.close();
+      await pool.end();
+      await admin.query(`DROP SCHEMA ${schema} CASCADE`);
+      await admin.end();
+    }
+  },
+);
+
+test('server-managed Signal settings choose the daemon mode and reject malformed numbers', () => {
+  assert.deepEqual(
+    managedChannelEnvironment({
+      SIGNAL_HTTP_URL: 'http://127.0.0.1:8080',
+      SIGNAL_ACCOUNT: '+15550000001',
+    }).signal,
+    {
+      SIGNAL_ENABLED: 'true',
+      SIGNAL_MODE: 'external',
+      SIGNAL_HTTP_URL: 'http://127.0.0.1:8080',
+      SIGNAL_ACCOUNT: '+15550000001',
+    },
+  );
+  assert.deepEqual(managedChannelEnvironment({ SIGNAL_ENABLED: 'true' }).signal, {
+    SIGNAL_ENABLED: 'true',
+    SIGNAL_MODE: 'managed',
+  });
+  assert.throws(
+    () => managedChannelEnvironment({ SIGNAL_HTTP_URL: 'http://x', SIGNAL_ACCOUNT: '15550000001' }),
+    /SIGNAL_ACCOUNT must be a number in international format/,
+  );
+  assert.throws(
+    () => managedChannelEnvironment({ SIGNAL_MODE: 'external', SIGNAL_ACCOUNT: '+15550000001' }),
+    /Set SIGNAL_HTTP_URL/,
+  );
+});

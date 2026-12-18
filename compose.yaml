@@ -47,6 +47,28 @@ services:
       interval: 2s
       timeout: 3s
       retries: 30
+  signal:
+    build:
+      context: .
+      dockerfile: Dockerfile.signal
+    image: nod-local-signal
+    container_name: nod-signal
+    init: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    pids_limit: 256
+    mem_limit: 1g
+    volumes:
+      - signal-data:/var/lib/signal-cli
+    tmpfs:
+      - /tmp:exec,size=128m
+    networks: [signal]
+    healthcheck:
+      test: ['CMD', 'bash', '-c', 'exec 3<>/dev/tcp/127.0.0.1/7583']
+      interval: 2s
+      timeout: 3s
+      retries: 30
   workspace:
     build:
       context: .
@@ -90,7 +112,10 @@ services:
       interval: 2s
       timeout: 3s
       retries: 10
+networks:
+  signal:
 volumes:
   postgres-data:
   workspace-tools:
   browser-data:
+  signal-data:

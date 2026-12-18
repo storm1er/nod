@@ -95,7 +95,7 @@ Your data lives in PostgreSQL, which runs on your computer next to the Nod serve
 - Electron runs the app window and the Nod server.
 - When you turn on [computer use](/connect/computer-use/), which is experimental, Nod runs [agent-desktop](https://github.com/vercel-labs/agent-desktop) by Vercel Labs, bundled in the app, to read app windows through macOS accessibility and act on them in the background where it can, bringing an app forward for some steps. Nod runs one command at a time, keeps its working files in Nod's private profile folder, and needs the Accessibility and, for window pictures, Screen Recording permissions you grant in System Settings.
 - Lima and Apple's Virtualization framework run a private Ubuntu virtual machine. New installations use Ubuntu 26.04 LTS, including the systemd fixes for a [first-boot login-session race](https://github.com/lima-vm/lima/issues/5570) that could otherwise stall startup for several minutes. Existing installations keep their guest and data. The VM gets 2.5 GiB on 8 GB or smaller Macs, or half your memory between 4 and 6 GiB on larger Macs, and a 24 GiB disk that grows as it's used. On 8 GB or smaller Macs the VM also compresses idle memory in place (zram swap, up to 2.5 GiB before compression), so heavy web pages fit. An Ubuntu 24.04 guest from an older installation doesn't have the kernel module for this, so it starts without compressed memory and its browser keeps a 1 GB limit, where heavy pages can be slow or fail. Its first boot installs the matching firewall packages from the runtime pack, and uses Ubuntu's package servers only if that installation fails.
-- The VM holds separate workspace and browser containers. Docker runs only inside the VM.
+- The VM holds separate workspace and browser containers, and a [Signal](/use/channels/#signal) container when the app includes it. Docker runs only inside the VM.
 - The VM keeps automatic security updates for other packages. Automatic updates cannot replace its Linux kernel, GRUB, or shim, or restart the VM. Kernel security fixes need a tested, explicit upgrade. A new runtime pack does not upgrade an existing VM's kernel.
 - At each start, Nod loads its container protection before it starts any container. The profile keeps Docker's restrictions and permits signals and process tracing with the exact `docker-default//&unconfined` stacked peer. This repairs the [Ubuntu kernel regression](https://github.com/containerd/containerd/issues/14485) without disabling AppArmor or its namespace restrictions. Existing installations receive the repair and keep their data.
 
@@ -103,7 +103,7 @@ Your data lives in PostgreSQL, which runs on your computer next to the Nod serve
 <TabItem label="Windows" icon="seti:windows">
 
 - Electron runs the app window and the Nod server.
-- A private WSL 2 distribution named `nod-<profile>` holds separate workspace and browser containers. Docker runs only inside it.
+- A private WSL 2 distribution named `nod-<profile>` holds separate workspace and browser containers, and a [Signal](/use/channels/#signal) container when the app includes it. Docker runs only inside it.
 - Nod doesn't change your default WSL distribution or global WSL settings.
 - [Computer use](/connect/computer-use/), experimental here, runs the bundled agent-desktop through Windows UI Automation. It needs no permission, and can't operate apps that run as administrator.
 

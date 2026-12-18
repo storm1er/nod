@@ -30,7 +30,7 @@ if [ -n "${DATABASE_URL:-}" ] || grep -Eq '^[[:space:]]*(export[[:space:]]+)?DAT
 fi
 [ -z "$(docker ps --all --quiet --filter "label=com.docker.compose.project=$project")" ] || { echo 'That Compose project already has containers. Choose a fresh project name.' >&2; exit 1; }
 [ -z "$(docker volume ls --quiet --filter "label=com.docker.compose.project=$project")" ] || { echo 'That Compose project already has volumes. Choose a fresh project name.' >&2; exit 1; }
-for volume in server-data workspace-data workspace-tools browser-data postgres-data https-data https-config; do
+for volume in server-data workspace-data workspace-tools browser-data signal-data postgres-data https-data https-config; do
   if docker volume inspect "${project}_$volume" >/dev/null 2>&1; then
     echo 'That Compose project already has volumes. Choose a fresh project name.' >&2
     exit 1
@@ -67,7 +67,8 @@ trap cleanup EXIT
 trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
-for volume in server-data workspace-data workspace-tools browser-data; do
+for volume in server-data workspace-data workspace-tools browser-data signal-data; do
+  [ "$volume" != signal-data ] || [ -f "$backup/$volume.tar.gz" ] || continue
   docker volume create --label "com.docker.compose.project=$project" \
     --label "com.docker.compose.volume=$volume" "${project}_$volume" >/dev/null
   docker run --rm --interactive --network none --read-only --cap-drop ALL \

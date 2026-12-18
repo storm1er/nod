@@ -965,7 +965,7 @@ export function createWhatsAppLinkedTransport(options: {
         (!restart && (linkedAt || auth?.creds.me))
       )
         return false;
-      await this.unlink!();
+      await this.unlink!('whatsapp');
       return true;
     },
     async close() {

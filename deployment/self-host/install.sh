@@ -31,7 +31,7 @@ case "$platform" in linux/x86_64|linux/amd64) native=amd64 ;; linux/aarch64|linu
 sh setup.sh >/dev/null
 docker image load --input images.tar.gz >/dev/null
 while read -r reference config target; do
-  case "$reference" in nod-server:bundle-*|nod-browser:bundle-*|nod-workspace:bundle-*) ;; *) echo 'Invalid bundled image reference.' >&2; exit 1 ;; esac
+  case "$reference" in nod-server:bundle-*|nod-browser:bundle-*|nod-workspace:bundle-*|nod-signal:bundle-*) ;; *) echo 'Invalid bundled image reference.' >&2; exit 1 ;; esac
   actual=$(docker image inspect --format '{{.Id}} {{.Os}}/{{.Architecture}} {{index .Config.Labels "org.opencontainers.image.revision"}}' "$reference")
   [ "$actual" = "$config linux/$architecture $revision" ] || [ "$actual" = "$target linux/$architecture $revision" ] || { echo 'Loaded image does not match the bundle.' >&2; exit 1; }
 done < images.txt

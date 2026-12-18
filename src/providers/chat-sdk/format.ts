@@ -47,6 +47,28 @@ const whatsapp: Syntax = {
   literal: /(?<![\p{L}\p{N}])([*_~])(?=\S)[^\n`]*?(?<=\S)\1(?![\p{L}\p{N}])/gu,
 };
 
+const signalStyles = {
+  '': 'BOLD',
+  '': 'ITALIC',
+  '': 'STRIKETHROUGH',
+  '': 'MONOSPACE',
+} as const;
+type SignalMarker = keyof typeof signalStyles;
+
+const signal: Syntax = {
+  text: (value) => value.replace(/[-]/g, ''),
+  code: (value) => `${value.replace(/[-]/g, '')}`,
+  block: (value) => `${value.replace(/[-]/g, '')}`,
+  link: (label, url) => `${label} (${url})`,
+  bold: '',
+  italic: '',
+  strike: '',
+  bullet: '•',
+  number: (value) => `${value}.`,
+  quote: '> ',
+  literal: /(?!)/g,
+};
+
 function plain(node: Node): string {
   if ('value' in node) return String(node.value);
   return 'children' in node ? node.children.map((child) => plain(child as Node)).join('') : '';
@@ -200,4 +222,35 @@ export function telegramText(markdown: string | Root) {
 
 export function whatsappText(markdown: string) {
   return render(parseMarkdown(markdown), whatsapp, markdown);
+}
+
+export function signalText(markdown: string) {
+  const marked = render(parseMarkdown(markdown), signal, markdown);
+  const open = new Set<SignalMarker>();
+  return splitMessage(marked)
+    .map((part) => {
+      let text = '';
+      const starts = new Map<SignalMarker, number>([...open].map((marker) => [marker, 0]));
+      const styles: string[] = [];
+      for (const character of part) {
+        if (character in signalStyles) {
+          const marker = character as SignalMarker;
+          const start = starts.get(marker);
+          if (start === undefined) {
+            starts.set(marker, text.length);
+            open.add(marker);
+          } else {
+            if (text.length > start)
+              styles.push(`${start}:${text.length - start}:${signalStyles[marker]}`);
+            starts.delete(marker);
+            open.delete(marker);
+          }
+        } else text += character;
+      }
+      for (const [marker, start] of starts)
+        if (text.length > start)
+          styles.push(`${start}:${text.length - start}:${signalStyles[marker]}`);
+      return { text: text.trim() ? text : '', styles };
+    })
+    .filter((part) => part.text);
 }

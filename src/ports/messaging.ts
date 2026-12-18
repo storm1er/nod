@@ -109,9 +109,9 @@ export interface MessagingTransport {
   channels: MessagingChannel[];
   onInput?(listener: () => void): void;
   link?(request: ChannelPairingRequest): void;
-  pairing?(): Promise<ChannelLinkStatus>;
-  cancelPairing?(pairingId: string, restart?: boolean): Promise<boolean>;
-  unlink?(): Promise<void>;
+  pairing?(channelId?: string): Promise<ChannelLinkStatus>;
+  cancelPairing?(pairingId: string, restart?: boolean, channelId?: string): Promise<boolean>;
+  unlink?(channelId: string): Promise<void>;
   poll?(
     accept: (message: InboundMessage) => Promise<void>,
     pair?: (request: ChannelPairingRequest) => Promise<void>,

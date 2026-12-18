@@ -33,6 +33,7 @@ server_volume=$(volume_for server /var/lib/nod)
 workspace_volume=$(volume_for workspace /workspace)
 tools_volume=$(volume_for workspace /home/node)
 browser_volume=$(volume_for browser /data)
+signal_volume=$(volume_for signal /var/lib/signal-cli)
 helper_image=node:24.21.0-bookworm-slim@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20
 docker image inspect "$helper_image" >/dev/null 2>&1 || docker pull "$helper_image" >/dev/null
 backup=$1
@@ -42,7 +43,7 @@ cleanup() {
   result=$?
   trap - EXIT HUP INT TERM
   if [ "$stopped" = true ]; then
-    for service in browser workspace server; do
+    for service in signal browser workspace server; do
       if printf '%s\n' "$running" | grep -Fx "$service" >/dev/null; then
         docker compose --file compose.yaml --env-file .env start "$service" >/dev/null || result=1
       fi
@@ -61,7 +62,7 @@ trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
 stopped=true
-docker compose --file compose.yaml --env-file .env stop server browser workspace >/dev/null
+docker compose --file compose.yaml --env-file .env stop server browser workspace signal >/dev/null
 cp .env "$backup/.env"
 printf '%s\n' "$revision" > "$backup/source-commit"
 docker compose --file compose.yaml --env-file .env exec -T postgres pg_dump -U nod -d nod --format=custom > "$backup/postgres.dump"
@@ -74,4 +75,5 @@ archive_volume "$server_volume" server-data
 archive_volume "$workspace_volume" workspace-data
 archive_volume "$tools_volume" workspace-tools
 archive_volume "$browser_volume" browser-data
+archive_volume "$signal_volume" signal-data
 printf 'nod-self-host-backup-v1\n' > "$backup/complete"

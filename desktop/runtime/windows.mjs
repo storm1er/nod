@@ -360,11 +360,14 @@ async function prepareWindows(options, onComputerStart, progress) {
     manifest.guest.expandedBytes < manifest.guest.bytes ||
     manifest.guest.expandedBytes > 12 * 1024 ** 3 ||
     !Array.isArray(manifest.images) ||
-    manifest.images.length !== 3 ||
-    new Set(manifest.images.map((image) => image.name)).size !== 3 ||
+    ![3, 4].includes(manifest.images.length) ||
+    new Set(manifest.images.map((image) => image.name)).size !== manifest.images.length ||
+    !['workspace', 'browser', 'postgres'].every((name) =>
+      manifest.images.some((image) => image.name === name),
+    ) ||
     manifest.images.some(
       (image) =>
-        !['workspace', 'browser', 'postgres'].includes(image.name) ||
+        !['workspace', 'browser', 'postgres', 'signal'].includes(image.name) ||
         !/^sha256:[a-f0-9]{64}$/.test(image.id) ||
         !Number.isSafeInteger(image.size) ||
         image.size < 1 ||
@@ -648,7 +651,7 @@ export async function stopWindowsRuntime(options) {
           'stop',
           '--time',
           '20',
-          ...['workspace', 'browser', 'postgres'].map(
+          ...['workspace', 'browser', 'postgres', 'signal'].map(
             (role) => `nod-${role}-${distribution.slice(4)}`,
           ),
         ],

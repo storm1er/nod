@@ -18,6 +18,7 @@ import {
   whatsappSetupHeading,
   type WhatsAppSetupStep,
 } from '../components/whatsapp-setup';
+import { SignalSetup } from '../components/signal-setup';
 import type { ChannelProvider, ChannelSetupSummary } from '../../shared/contracts';
 import { telegramState, useChannelSettings } from '../hooks/use-channel-settings';
 import { channelSetupBody, telegramBotUrl } from '../lib/secondary-pages';
@@ -47,6 +48,11 @@ const providers = [
     id: 'whatsapp' as const,
     name: 'WhatsApp',
     description: 'Chat with Nod in WhatsApp.',
+  },
+  {
+    id: 'signal' as const,
+    name: 'Signal',
+    description: 'Chat with Nod in Signal’s Note to Self.',
   },
 ];
 const channelStatus = {
@@ -402,6 +408,7 @@ export function Channels() {
   } = useChannelSettings({
     watchTelegram: editing === 'telegram',
     watchWhatsApp: editing === 'whatsapp',
+    watchSignal: editing === 'signal',
   });
   const [step, setStep] = useState(0);
   const [fields, setFields] = useState<Record<string, string>>({});
@@ -563,11 +570,11 @@ export function Channels() {
             busy={busy || resuming || (!settings?.ready && !channel.setup?.managed)}
             onConnect={() => open(channel.provider.id)}
             onPair={() =>
-              channel.provider.id === 'whatsapp' ? open('whatsapp') : void resumeTelegram()
+              channel.provider.id === 'telegram' ? void resumeTelegram() : open(channel.provider.id)
             }
             onReconnect={async () => {
               if ((await reconnect(channel.provider.id)) && channel.setup?.mode === 'linked')
-                open('whatsapp');
+                open(channel.provider.id);
             }}
           />
         ))}
@@ -639,7 +646,9 @@ export function Channels() {
           initialFocus={() => document.querySelector<HTMLButtonElement>('[data-keep-channel]')}
           finalFocus={false}
         >
-          <DialogTitle>Disconnect {removing === 'whatsapp' ? 'WhatsApp' : 'Telegram'}?</DialogTitle>
+          <DialogTitle>
+            Disconnect {providers.find((provider) => provider.id === removing)?.name}?
+          </DialogTitle>
           <DialogDescription>
             Nod will stop receiving messages here. You can connect again later.
           </DialogDescription>
@@ -826,6 +835,30 @@ export function Channels() {
                   </Button>
                 )}
               </div>
+            </>
+          ) : editing === 'signal' ? (
+            <>
+              <DialogTitle className="channel-wizard-title">
+                <img src="/logos/signal.svg" alt="" width={24} height={24} />
+                {selected?.setup?.connectionState === 'connected' ? 'Signal' : 'Connect Signal'}
+              </DialogTitle>
+              <DialogDescription>
+                {selected?.setup?.connectionState === 'connected'
+                  ? 'Keep Nod running to receive messages.'
+                  : 'Link your Signal account with a QR code.'}
+              </DialogDescription>
+              <SignalSetup
+                setup={selected?.setup}
+                busy={busy}
+                ready={Boolean(settings?.ready)}
+                error={error}
+                onSave={async (input) => (await save('signal', input)).ok}
+                onRefresh={load}
+                onDisconnect={
+                  selected?.setup?.managed ? undefined : () => confirmDisconnect('signal')
+                }
+                onDone={close}
+              />
             </>
           ) : !whatsappCloud ? (
             <>

@@ -22,6 +22,7 @@ services:
       DOCKER_HOST: tcp://runtime:2375
       WORKSPACE_CONTAINER: nod-workspace-${COMPOSE_PROJECT_NAME:-nod-server}
       BROWSER_CONTAINER: nod-browser-${COMPOSE_PROJECT_NAME:-nod-server}
+      SIGNAL_CONTAINER: nod-signal-${COMPOSE_PROJECT_NAME:-nod-server}
     ports:
       - '${NOD_BIND_ADDRESS:-127.0.0.1}:${PORT:-4310}:${PORT:-4310}'
     volumes:
@@ -75,6 +76,7 @@ services:
     environment:
       WORKSPACE_CONTAINER: nod-workspace-${COMPOSE_PROJECT_NAME:-nod-server}
       BROWSER_CONTAINER: nod-browser-${COMPOSE_PROJECT_NAME:-nod-server}
+      SIGNAL_CONTAINER: nod-signal-${COMPOSE_PROJECT_NAME:-nod-server}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./docker-proxy.mjs:/app/docker-proxy.mjs:ro
@@ -114,6 +116,30 @@ services:
           '-e',
           'const s=require("node:net").connect("/data/control.sock");s.on("connect",()=>{s.end();process.exit(0)});s.on("error",()=>process.exit(1))',
         ]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  signal:
+    build:
+      context: ../..
+      dockerfile: Dockerfile.signal
+    image: nod-signal:${NOD_IMAGE_TAG:-local}
+    container_name: nod-signal-${COMPOSE_PROJECT_NAME:-nod-server}
+    restart: unless-stopped
+    init: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    pids_limit: 256
+    mem_limit: ${NOD_SIGNAL_MEMORY:-1g}
+    volumes:
+      - signal-data:/var/lib/signal-cli
+    tmpfs:
+      - /tmp:exec,size=128m
+    networks: [signal]
+    healthcheck:
+      test: ['CMD', 'bash', '-c', 'exec 3<>/dev/tcp/127.0.0.1/7583']
       interval: 5s
       timeout: 3s
       retries: 30
@@ -210,6 +236,7 @@ networks:
   outbound:
   browser:
   workspace:
+  signal:
 
 volumes:
   server-data:
@@ -217,5 +244,6 @@ volumes:
   workspace-data:
   workspace-tools:
   browser-data:
+  signal-data:
   https-data:
   https-config:

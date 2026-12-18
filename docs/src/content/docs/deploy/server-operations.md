@@ -34,7 +34,7 @@ Choose a new backup directory whose parent already exists:
 sh backup.sh /absolute/path/to/nod-backup-2026-10-23
 ```
 
-The command stops the server, browser, and workspace while it copies data. It resumes only the services that were running beforehand, including if the backup fails.
+The command stops the server, browser, workspace, and Signal container while it copies data. It resumes only the services that were running beforehand, including if the backup fails.
 
 | Backup item              | What it preserves                                                                             |
 | ------------------------ | --------------------------------------------------------------------------------------------- |
@@ -44,10 +44,11 @@ The command stops the server, browser, and workspace while it copies data. It re
 | `workspace-data.tar.gz`  | Files created in Nod's workspace.                                                             |
 | `workspace-tools.tar.gz` | Installed workspace tools and their files.                                                    |
 | `browser-data.tar.gz`    | Browser profiles and saved browser state.                                                     |
+| `signal-data.tar.gz`     | The linked Signal device keys. Older backups without it restore without Signal.               |
 | `source-commit`          | The bundle or source checkout revision to restore before starting Nod.                        |
 | `complete`               | The marker required by the restore command.                                                   |
 
-The destination must not exist. The command creates private files and refuses a custom `DATABASE_URL`. For an external database, coordinate its backup with copies of the four data volumes while Nod is stopped.
+The destination must not exist. The command creates private files and refuses a custom `DATABASE_URL`. For an external database, coordinate its backup with copies of the five data volumes while Nod is stopped.
 
 :::danger[The backup contains secrets]
 Store it encrypted and restrict who can read it. Without the original Vault key, the database cannot recover saved credentials.

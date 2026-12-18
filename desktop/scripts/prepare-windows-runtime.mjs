@@ -26,7 +26,13 @@ if (!process.argv.includes('--prebuilt-images'))
     timeout: 3_600_000,
   });
 const images = JSON.parse(await readFile(join(assets, 'images-manifest.json'), 'utf8'));
-if (images.platform !== 'linux-x64' || images.images.length !== 3)
+if (
+  images.platform !== 'linux-x64' ||
+  images.images
+    .map((image) => image.name)
+    .sort()
+    .join() !== 'browser,postgres,signal,workspace'
+)
   throw new Error('Build the Windows x64 workload images first.');
 for (const image of images.images)
   if (

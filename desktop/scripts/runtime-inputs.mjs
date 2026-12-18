@@ -8,6 +8,7 @@ const inputs = [
   '.dockerignore',
   'Dockerfile.workspace',
   'Dockerfile.browser',
+  'Dockerfile.signal',
   'pnpm-workspace.yaml',
   'desktop/pnpm-lock.yaml',
   'desktop/pnpm-workspace.yaml',
@@ -29,6 +30,7 @@ const inputs = [
   'src/providers/docker/workspace-artifacts.txt',
   'src/providers/docker/workspace-network.sh',
   'src/providers/docker/workspace-video.txt',
+  'src/providers/signal-cli/bridge.sh',
 ];
 const windowsInputs = [
   'desktop/licenses/speech.md',

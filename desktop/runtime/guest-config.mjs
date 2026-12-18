@@ -151,7 +151,7 @@ for range in 0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16 172.1
 done
 printf '%s\\n' '-A NOD-WORKLOADS -j RETURN' 'COMMIT'
 } | iptables-restore --wait 10 --noflush
-for interface in nod-workspace nod-browser; do
+for interface in nod-workspace nod-browser nod-signal; do
   iptables -w 10 -C DOCKER-USER -i "$interface" -j NOD-WORKLOADS 2>/dev/null || iptables -w 10 -I DOCKER-USER 1 -i "$interface" -j NOD-WORKLOADS
   iptables -w 10 -C INPUT -i "$interface" -j DROP 2>/dev/null || iptables -w 10 -I INPUT 1 -i "$interface" -j DROP
 done

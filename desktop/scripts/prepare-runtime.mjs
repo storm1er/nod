@@ -139,6 +139,7 @@ const imageDefinitions = [
     tag: 'nod-desktop-browser:experiment',
     dockerfile: 'Dockerfile.browser',
   },
+  { name: 'signal', tag: 'nod-desktop-signal:experiment', dockerfile: 'Dockerfile.signal' },
   { name: 'postgres', tag: 'postgres:17-alpine' },
 ];
 const images = [];

@@ -727,6 +727,35 @@ export function createDefaultAdapters(
     url: !desktopMode || env.NOD_DESKTOP_USER_DATA ? env.NOD_COMPOSIO_PROXY_URL : undefined,
   });
   const integrations = composio.provider;
+  const createMessaging = async (environment: Record<string, string>) => {
+    const configured = { ...env, ...environment };
+    const mode =
+      environment.WHATSAPP_MODE ??
+      (environment.WHATSAPP_ENABLED === 'true' && environment.WHATSAPP_ACCESS_TOKEN
+        ? 'cloud'
+        : configured.WHATSAPP_MODE);
+    const { createChatSdkTransport } = await import('../providers/chat-sdk/index.ts');
+    if (
+      configured.WHATSAPP_ENABLED !== 'true' ||
+      configured.WHATSAPP_POLICY_CONFIRMED !== 'true' ||
+      !['linked', 'bot', 'self-chat'].includes(mode ?? '')
+    )
+      return createChatSdkTransport(pool, configured);
+    const [{ combineMessagingTransports }, { createWhatsAppLinkedTransport }] = await Promise.all([
+      import('../providers/chat-sdk/combined.ts'),
+      import('../providers/chat-sdk/whatsapp.ts'),
+    ]);
+    return combineMessagingTransports(
+      createChatSdkTransport(pool, { ...configured, WHATSAPP_ENABLED: 'false' }),
+      createWhatsAppLinkedTransport({
+        allowedNumber: configured.WHATSAPP_ALLOWED_NUMBER || undefined,
+        allowedLid: configured.WHATSAPP_ALLOWED_LID || undefined,
+        store: createChannelSessionStore({ pool, ownerId, keyStore }),
+        onDrop: (drop) =>
+          logFailure('channel_message_dropped', null, { provider: 'whatsapp', ...drop }),
+      }),
+    );
+  };
   return {
     ...(analyticsEnabled(env) ? { analytics: createPostHogAnalytics() } : {}),
     telemetry: createOtlpTelemetry(env.OTEL_EXPORTER_OTLP_ENDPOINT),
@@ -837,33 +866,23 @@ export function createDefaultAdapters(
       verifier: lazyChatSdkSetupVerifier(),
       managed: managedChannelEnvironment(env),
       create: async (environment) => {
+        const base = await createMessaging(environment);
         const configured = { ...env, ...environment };
-        const mode =
-          environment.WHATSAPP_MODE ??
-          (environment.WHATSAPP_ENABLED === 'true' && environment.WHATSAPP_ACCESS_TOKEN
-            ? 'cloud'
-            : configured.WHATSAPP_MODE);
-        const { createChatSdkTransport } = await import('../providers/chat-sdk/index.ts');
-        if (
-          configured.WHATSAPP_ENABLED !== 'true' ||
-          configured.WHATSAPP_POLICY_CONFIRMED !== 'true' ||
-          !['linked', 'bot', 'self-chat'].includes(mode ?? '')
-        )
-          return createChatSdkTransport(pool, configured);
-        const [{ combineMessagingTransports }, { createWhatsAppLinkedTransport }] =
+        const signal = await import('../providers/chat-sdk/signal.ts');
+        if (!signal.signalEnabled(configured)) return base;
+        const [{ combineMessagingTransports }, { createSignalContainerConnection }] =
           await Promise.all([
             import('../providers/chat-sdk/combined.ts'),
-            import('../providers/chat-sdk/whatsapp.ts'),
+            import('../providers/signal-cli/index.ts'),
           ]);
         return combineMessagingTransports(
-          createChatSdkTransport(pool, { ...configured, WHATSAPP_ENABLED: 'false' }),
-          createWhatsAppLinkedTransport({
-            allowedNumber: configured.WHATSAPP_ALLOWED_NUMBER || undefined,
-            allowedLid: configured.WHATSAPP_ALLOWED_LID || undefined,
-            store: createChannelSessionStore({ pool, ownerId, keyStore }),
-            onDrop: (drop) =>
-              logFailure('channel_message_dropped', null, { provider: 'whatsapp', ...drop }),
-          }),
+          base,
+          signal.createSignalTransport(
+            configured,
+            signal.signalMode(configured) === 'managed'
+              ? { connection: createSignalContainerConnection(env.SIGNAL_CONTAINER || undefined) }
+              : {},
+          ),
         );
       },
     },
@@ -3561,15 +3580,15 @@ async function initializeApplication(
         keyStore: adapters.keyStore,
         verifier: setup.verifier,
         managed: setup.managed,
-        linkStatus: async () => {
+        linkStatus: async (provider) => {
           if (!channels) throw new Error('Messaging is not ready.');
-          return channels.pairing();
+          return channels.pairing(provider);
         },
-        unlink: async () => {
-          await channels?.unlink();
+        unlink: async (provider) => {
+          await channels?.unlink(provider);
         },
-        cancelPairing: async (pairingId, restart) =>
-          (await channels?.cancelPairing(pairingId, restart)) ?? false,
+        cancelPairing: async (pairingId, restart, provider) =>
+          (await channels?.cancelPairing(pairingId, restart, provider)) ?? false,
         apply: async (environment) => {
           if (!channels) throw new Error('Messaging is not ready.');
           await channels.replaceTransport(await setup.create(environment));

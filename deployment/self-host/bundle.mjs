@@ -18,7 +18,7 @@ const output = resolve(process.argv[2] || '.local/server-bundles');
 const revision = (await run('git', ['rev-parse', 'HEAD'], { cwd: root })).stdout.trim();
 if (!/^[a-f0-9]{40}$/.test(revision)) throw new Error('A full source revision is required.');
 const tag = process.env.NOD_IMAGE_TAG || 'local';
-const services = ['server', 'browser', 'workspace'];
+const services = ['server', 'browser', 'workspace', 'signal'];
 const images = await Promise.all(
   services.map(async (service) => {
     const image = JSON.parse(

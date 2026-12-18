@@ -177,6 +177,12 @@ sequenceDiagram
 The workspace can reach public internet addresses. Source installs and self-hosted servers use a separate firewall container. It blocks private and reserved IPv4 addresses, including cloud metadata services, and all external IPv6 traffic. The workspace starts only after the firewall is ready and has no permission to change its rules. Local workspace services remain available through loopback. The desktop app's local runtime also blocks private and reserved addresses. The browser reaches only public addresses. Inside the browser container, Chromium runs with its own sandbox turned off; the container is the boundary.
 :::
 
+## The Signal container
+
+[Signal](/use/channels/#signal) runs signal-cli in its own container, on its own network, with a read-only file system, no added capabilities and a memory limit. The workspace and browser can't reach it. The signal-cli daemon listens only on the container's loopback address. The server reaches it with one fixed `docker exec` command, `nod-signal-bridge`, as the unprivileged `signal-cli` user; the self-hosted Docker proxy refuses every other command in that container. The container keeps the linked device keys in its own volume. The image builds on the community [signal-cli-native](https://gitlab.com/packaging/signal-cli) image, pinned by digest, for AMD64 and ARM64.
+
+Unlike the workspace, the Signal container has no egress firewall on a source install or self-hosted server: its Docker network can reach private addresses and cloud metadata services as well as Signal's servers. In the desktop app, its network gets the same rules as the workspace and browser, so it reaches only public addresses.
+
 ## Related resources
 
 - [Architecture](/how-it-works/architecture/)

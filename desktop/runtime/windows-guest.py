@@ -52,7 +52,7 @@ else:
 if sys.argv[1] == 'start':
     sys.exit(0)
 name = config.get('name')
-if name not in ['postgres', 'workspace', 'browser']:
+if name not in ['postgres', 'workspace', 'browser', 'signal']:
     sys.exit(64)
 manifest = json.load(open('/opt/nod-assets/manifest.json'))
 images = [image for image in manifest['images'] if image['name'] == name]

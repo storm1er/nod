@@ -2284,17 +2284,17 @@ export async function createChannels(pool: Pool, options: ChannelOptions) {
     ownerChannel,
     status,
     react,
-    async pairing() {
+    async pairing(channelId?: string) {
       if (closed || replacing || !transport.pairing) throw new Error('QR pairing is unavailable.');
-      return transport.pairing();
+      return transport.pairing(channelId);
     },
-    async unlink() {
+    async unlink(channelId: string) {
       if (closed || replacing) throw new Error('Channel configuration is unavailable.');
-      await transport.unlink?.();
+      await transport.unlink?.(channelId);
     },
-    async cancelPairing(pairingId: string, restart = false) {
+    async cancelPairing(pairingId: string, restart = false, channelId?: string) {
       if (closed || replacing) return false;
-      return (await transport.cancelPairing?.(pairingId, restart)) ?? false;
+      return (await transport.cancelPairing?.(pairingId, restart, channelId)) ?? false;
     },
   };
 }

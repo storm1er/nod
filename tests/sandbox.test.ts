@@ -1223,6 +1223,7 @@ test('self-hosted runtime limits Docker access to unprivileged execution in its 
     socketPath: socket,
     workspace: 'nod-workspace-fixture',
     browser: 'nod-browser-fixture',
+    signal: 'nod-signal-fixture',
   });
   await new Promise<void>((resolve) => engine.listen(socket, resolve));
   await new Promise<void>((resolve) => proxy.listen(0, '127.0.0.1', resolve));
@@ -1370,6 +1371,18 @@ test('self-hosted runtime limits Docker access to unprivileged execution in its 
       (await call('/containers/nod-browser-fixture/exec', { ...command, Cmd: ['sh'] })).status,
       403,
     );
+    const bridge = { ...command, User: 'signal-cli', WorkingDir: '', Cmd: ['nod-signal-bridge'] };
+    assert.equal((await call('/containers/nod-signal-fixture/exec', bridge)).status, 201);
+    for (const change of [
+      { Cmd: ['bash'] },
+      { Cmd: ['nod-signal-bridge', '--other'] },
+      { User: 'root' },
+      { WorkingDir: '/var/lib/signal-cli' },
+    ])
+      assert.equal(
+        (await call('/containers/nod-signal-fixture/exec', { ...bridge, ...change })).status,
+        403,
+      );
     assert.equal(
       (await call(`/exec/${executionId}/start`, { Detach: true, Tty: false })).status,
       403,

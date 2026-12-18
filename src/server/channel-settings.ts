@@ -19,14 +19,21 @@ import type {
 import type { CredentialKeyStore } from '../ports/key-store.ts';
 import type { ChannelPairingRequest } from '../ports/messaging.ts';
 
-const providerSchema = z.enum(['telegram', 'whatsapp']);
+const providerSchema = z.enum(['telegram', 'whatsapp', 'signal']);
+const providers = ['telegram', 'whatsapp', 'signal'] as const;
+const linkedProviders = new Set<ChannelProvider>(['whatsapp', 'signal']);
 const linkedModes = new Set(['linked', 'bot', 'self-chat']);
 export type ChannelConnectionObservation = {
-  channel: ChannelProvider;
+  channel: Exclude<ChannelProvider, 'signal'>;
   state: 'disabled' | 'setup_pending' | 'connected' | 'configured_unverified';
 };
 
 function managedConfigurationReady(provider: ChannelProvider, values: Record<string, string>) {
+  if (provider === 'signal')
+    return (
+      values.SIGNAL_MODE === 'managed' ||
+      (Boolean(values.SIGNAL_HTTP_URL) && /^\+[1-9]\d{6,14}$/.test(values.SIGNAL_ACCOUNT ?? ''))
+    );
   if (provider === 'telegram')
     return (
       /^\d+:[A-Za-z0-9_-]+$/.test(values.TELEGRAM_BOT_TOKEN ?? '') &&
@@ -109,7 +116,7 @@ const summarySchema = z.object({
   allowedUserId: z.string().regex(telegramUserId).optional(),
   pairingExpiresAt: z.iso.datetime().optional(),
 });
-const pairingSender = {
+const pairingSender: Partial<Record<ChannelProvider, z.ZodType>> = {
   telegram: z.object({ senderId: z.string().regex(telegramUserId) }),
   whatsapp: z.object({
     senderId: z.string().regex(/^(?:\d{7,15}|\d{1,32}@lid)$/),
@@ -151,10 +158,27 @@ const fields: Record<ChannelProvider, Set<string>> = {
     'WHATSAPP_PAIRING_CODE_HASH',
     'WHATSAPP_PAIRING_EXPIRES_AT',
   ]),
+  signal: new Set([
+    'SIGNAL_ENABLED',
+    'SIGNAL_MODE',
+    'SIGNAL_HTTP_URL',
+    'SIGNAL_ACCOUNT',
+    'SIGNAL_ALLOWED_NUMBER',
+  ]),
+};
+const defaultModes: Record<ChannelProvider, (values: Record<string, string>) => string> = {
+  telegram: () => 'polling',
+  whatsapp: () => 'cloud',
+  signal: (values) => (values.SIGNAL_HTTP_URL ? 'external' : 'managed'),
+};
+const modes: Record<ChannelProvider, string[]> = {
+  telegram: ['polling', 'webhook'],
+  whatsapp: [...linkedModes, 'cloud'],
+  signal: ['managed', 'external'],
 };
 export function managedChannelEnvironment(environment: Record<string, string | undefined>) {
   const managed: Partial<Record<ChannelProvider, Record<string, string>>> = {};
-  for (const provider of ['telegram', 'whatsapp'] as const) {
+  for (const provider of providers) {
     const values = Object.fromEntries(
       [...fields[provider]]
         .filter((name) => !name.includes('_PAIRING_') && name !== 'WHATSAPP_ALLOWED_LID')
@@ -168,13 +192,17 @@ export function managedChannelEnvironment(environment: Record<string, string | u
         throw new Error(`${name} must be true, false or empty.`);
     values[enabled] ??= 'true';
     const mode = `${provider.toUpperCase()}_MODE`;
-    values[mode] ??= provider === 'telegram' ? 'polling' : 'cloud';
-    if (
-      !(provider === 'telegram' ? ['polling', 'webhook'] : [...linkedModes, 'cloud']).includes(
-        values[mode],
-      )
-    )
-      throw new Error(`Invalid ${mode}.`);
+    values[mode] ??= defaultModes[provider](values);
+    if (!modes[provider].includes(values[mode])) throw new Error(`Invalid ${mode}.`);
+    if (provider === 'signal' && values.SIGNAL_ENABLED === 'true') {
+      for (const name of ['SIGNAL_ACCOUNT', 'SIGNAL_ALLOWED_NUMBER'])
+        if (values[name] && !/^\+[1-9]\d{6,14}$/.test(values[name]))
+          throw new Error(
+            `${name} must be a number in international format, such as +15551234567.`,
+          );
+      if (values.SIGNAL_MODE === 'external' && !values.SIGNAL_HTTP_URL)
+        throw new Error('Set SIGNAL_HTTP_URL to use an external signal-cli daemon.');
+    }
     if (provider === 'whatsapp' && values[enabled] === 'true' && values[mode] !== 'cloud') {
       if (values.WHATSAPP_POLICY_CONFIRMED !== 'true')
         throw new Error('Set WHATSAPP_POLICY_CONFIRMED=true before enabling linked WhatsApp.');
@@ -332,9 +360,13 @@ export async function createChannelSettings(
     verifier: ChannelSetupVerifier;
     managed?: ReturnType<typeof managedChannelEnvironment>;
     apply(environment: Record<string, string>): Promise<void>;
-    linkStatus?(): Promise<ChannelLinkStatus>;
-    cancelPairing?(pairingId: string, restart?: boolean): Promise<boolean>;
-    unlink?(): Promise<void>;
+    linkStatus?(provider?: ChannelProvider): Promise<ChannelLinkStatus>;
+    cancelPairing?(
+      pairingId: string,
+      restart?: boolean,
+      provider?: ChannelProvider,
+    ): Promise<boolean>;
+    unlink?(provider: ChannelProvider): Promise<void>;
     observed?(): (channels: ChannelConnectionObservation[]) => void;
   },
 ) {
@@ -376,27 +408,45 @@ export async function createChannelSettings(
       observed = options.observed?.();
     } catch {}
     const rows = (await store.read()).filter((row) => !managed[row.provider]);
-    for (const provider of ['telegram', 'whatsapp'] as const) {
+    for (const provider of providers) {
       const values = managed[provider];
       if (!values) continue;
       const mode = values[`${provider.toUpperCase()}_MODE`];
-      const linked = provider === 'whatsapp' && linkedModes.has(mode ?? '');
+      const linked =
+        (provider === 'whatsapp' && linkedModes.has(mode ?? '')) ||
+        (provider === 'signal' && mode === 'managed');
       const summary = summarySchema.parse({
         provider,
         enabled: values[`${provider.toUpperCase()}_ENABLED`] === 'true',
         managed: true,
-        mode: linked ? 'linked' : mode === 'polling' ? 'polling' : 'webhook',
+        ...(linked
+          ? { mode: 'linked' }
+          : provider === 'signal'
+            ? {}
+            : { mode: mode === 'polling' ? 'polling' : 'webhook' }),
         ...(provider === 'telegram' && telegramUserId.test(values.TELEGRAM_ALLOWED_USER_ID ?? '')
           ? { allowedUserId: values.TELEGRAM_ALLOWED_USER_ID }
           : {}),
       });
       rows.push({ provider, enabled: summary.enabled, ciphertext: null, summary });
     }
-    const linked = rows.some(
-      (row) => row.provider === 'whatsapp' && row.enabled && row.summary.mode === 'linked',
-    )
-      ? await options.linkStatus?.().catch(() => undefined)
-      : undefined;
+    const links = Object.fromEntries(
+      await Promise.all(
+        rows
+          .filter(
+            (row) =>
+              linkedProviders.has(row.provider) && row.enabled && row.summary.mode === 'linked',
+          )
+          .map(
+            async (row) =>
+              [
+                row.provider,
+                await options.linkStatus?.(row.provider).catch(() => undefined),
+              ] as const,
+          ),
+      ),
+    ) as Partial<Record<ChannelProvider, ChannelLinkStatus>>;
+    const linked = links.whatsapp;
     const savedNumber = async (row: ChannelSettingsRow) => {
       if (row.provider !== 'whatsapp' || !linked || !row.ciphertext) return undefined;
       const number = openChannelSettings(await encryptionKey(), owner, row).WHATSAPP_ALLOWED_NUMBER;
@@ -412,11 +462,11 @@ export async function createChannelSettings(
             provider: row.provider,
             enabled: row.enabled,
             ...(pairedUser ? { pairedUser } : {}),
-            ...(row.provider === 'whatsapp' && linked
+            ...(links[row.provider]
               ? {
-                  connectionState: linked.state,
-                  accountHandle: linked.accountHandle,
-                  accountName: linked.accountName,
+                  connectionState: links[row.provider]!.state,
+                  accountHandle: links[row.provider]!.accountHandle,
+                  accountName: links[row.provider]!.accountName,
                 }
               : {}),
           });
@@ -460,7 +510,7 @@ export async function createChannelSettings(
   async function change(provider: ChannelProvider, input?: unknown, cancelPairingId?: string) {
     return exclusive(async () => {
       if (managed[provider]) throw new ChannelSetupFailure('server_managed');
-      if (cancelPairingId && !(await options.cancelPairing?.(cancelPairingId))) {
+      if (cancelPairingId && !(await options.cancelPairing?.(cancelPairingId, false, provider))) {
         const row = (await store.read()).find((item) => item.provider === provider);
         return {
           ok: true,
@@ -492,9 +542,12 @@ export async function createChannelSettings(
       );
       Object.assign(nextEnvironment, configured);
       const unlink =
-        provider === 'whatsapp' &&
-        linkedModes.has(oldEnvironment.WHATSAPP_MODE ?? '') &&
-        (input === undefined || !linkedModes.has(configured.WHATSAPP_MODE ?? ''));
+        (provider === 'whatsapp' &&
+          linkedModes.has(oldEnvironment.WHATSAPP_MODE ?? '') &&
+          (input === undefined || !linkedModes.has(configured.WHATSAPP_MODE ?? ''))) ||
+        (provider === 'signal' &&
+          oldEnvironment.SIGNAL_MODE === 'managed' &&
+          (input === undefined || configured.SIGNAL_MODE !== 'managed'));
       if (summary.webhookStatus === 'registration_pending') {
         if (!options.verifier.register || provider !== 'telegram' || summary.mode !== 'webhook')
           throw new Error('Channel registration is unavailable.');
@@ -513,7 +566,7 @@ export async function createChannelSettings(
         await store.save(
           { provider, enabled: input !== undefined, ciphertext, summary },
           async () => {
-            if (unlink) await options.unlink?.();
+            if (unlink) await options.unlink?.(provider);
             await options.apply(nextEnvironment);
           },
         );
@@ -580,7 +633,7 @@ export async function createChannelSettings(
     if (
       !provider.success ||
       !pairingRequestSchema.safeParse(request).success ||
-      !pairingSender[provider.data].safeParse(request).success
+      !pairingSender[provider.data]?.safeParse(request).success
     )
       return false;
     const paired = await exclusive(async () => {
@@ -708,34 +761,42 @@ export async function createChannelSettings(
         { bodyLimit: 1024 },
         (request) => reconnect(providerSchema.parse(request.params.provider)),
       );
-      scope.get('/api/channel-settings/whatsapp/pairing', async (_request, reply) => {
-        reply.header('Cache-Control', 'no-store');
-        const row = (await status()).channels.find(
-          (item) => item.provider === 'whatsapp' && item.enabled && item.mode === 'linked',
-        );
-        if (!row || !options.linkStatus) throw new ChannelSetupFailure('pairing_unavailable');
-        return options.linkStatus();
-      });
-      scope.post('/api/channel-settings/whatsapp/pairing', { bodyLimit: 1024 }, (request, reply) =>
-        exclusive(async () => {
-          reply.header('Cache-Control', 'no-store');
-          const { pairingId } = z.object({ pairingId: z.uuid() }).strict().parse(request.body);
-          const row = (await status()).channels.find(
-            (item) => item.provider === 'whatsapp' && item.enabled && item.mode === 'linked',
+      for (const provider of ['whatsapp', 'signal'] as const) {
+        const linkedRow = async () =>
+          (await status()).channels.find(
+            (item) => item.provider === provider && item.enabled && item.mode === 'linked',
           );
-          if (!row || !options.linkStatus || !options.cancelPairing)
+        scope.get(`/api/channel-settings/${provider}/pairing`, async (_request, reply) => {
+          reply.header('Cache-Control', 'no-store');
+          if (!(await linkedRow()) || !options.linkStatus)
             throw new ChannelSetupFailure('pairing_unavailable');
-          if (!(await options.cancelPairing(pairingId, true)))
-            throw new ChannelSetupFailure('pairing_unavailable');
-          await options.apply(await environment());
-          return options.linkStatus();
-        }),
-      );
-      scope.delete('/api/channel-settings/whatsapp/pairing', { bodyLimit: 1024 }, (request) => {
-        const { pairingId } = z.object({ pairingId: z.uuid() }).strict().parse(request.body);
-        if (managed.whatsapp) throw new ChannelSetupFailure('server_managed');
-        return change('whatsapp', undefined, pairingId);
-      });
+          return options.linkStatus(provider);
+        });
+        scope.post(
+          `/api/channel-settings/${provider}/pairing`,
+          { bodyLimit: 1024 },
+          (request, reply) =>
+            exclusive(async () => {
+              reply.header('Cache-Control', 'no-store');
+              const { pairingId } = z.object({ pairingId: z.uuid() }).strict().parse(request.body);
+              if (!(await linkedRow()) || !options.linkStatus || !options.cancelPairing)
+                throw new ChannelSetupFailure('pairing_unavailable');
+              if (!(await options.cancelPairing(pairingId, true, provider)))
+                throw new ChannelSetupFailure('pairing_unavailable');
+              if (provider === 'whatsapp') await options.apply(await environment());
+              return options.linkStatus(provider);
+            }),
+        );
+        scope.delete(
+          `/api/channel-settings/${provider}/pairing`,
+          { bodyLimit: 1024 },
+          (request) => {
+            const { pairingId } = z.object({ pairingId: z.uuid() }).strict().parse(request.body);
+            if (managed[provider]) throw new ChannelSetupFailure('server_managed');
+            return change(provider, undefined, pairingId);
+          },
+        );
+      }
       scope.put<{ Params: { provider: string } }>(
         '/api/channel-settings/:provider',
         { bodyLimit: 16_384 },
