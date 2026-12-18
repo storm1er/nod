@@ -3592,6 +3592,14 @@ async function initializeApplication(
         unlink: async (provider) => {
           await channels?.unlink(provider);
         },
+        register: async (input) => {
+          if (!channels) throw new Error('Messaging is not ready.');
+          return channels.register(input);
+        },
+        verifyAccount: async (input) => {
+          if (!channels) throw new Error('Messaging is not ready.');
+          return channels.verifyAccount(input);
+        },
         cancelPairing: async (pairingId, restart, provider) =>
           (await channels?.cancelPairing(pairingId, restart, provider)) ?? false,
         apply: async (environment) => {

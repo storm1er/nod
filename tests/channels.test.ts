@@ -7542,6 +7542,91 @@ test('managed Signal links by QR code, chats in Note to Self and unlinks the dev
   );
 });
 
+test('managed Signal registers a new number, solves the captcha and verifies by SMS code', async (t) => {
+  let registered = false;
+  const fake = fakeSignalProcess((method, params) => {
+    if (method === 'listAccounts') return registered ? [{ number: '+15550000002' }] : [];
+    if (method === 'register') {
+      if (!params.captcha)
+        return Promise.reject(
+          new Error('Captcha required for verification, use --captcha CAPTCHA'),
+        );
+      registered = true;
+      return {};
+    }
+    if (method === 'verify') return {};
+    if (method === 'send') return { timestamp: 1_800_000_000_123, results: [{ type: 'SUCCESS' }] };
+    return {};
+  });
+  const transport = createSignalTransport(
+    { SIGNAL_ENABLED: 'true', SIGNAL_MODE: 'managed' },
+    { connection: createSignalProcessConnection(() => fake.child), retryMs: () => 10 },
+  );
+  t.after(() => transport.close());
+
+  const until = async (check: () => Promise<boolean> | boolean) => {
+    const deadline = Date.now() + 5000;
+    while (!(await check())) {
+      assert.ok(Date.now() < deadline, 'Signal fixture timed out');
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+  };
+  await until(() => transport.channels[0].status === 'setup_required');
+  const captcha = await transport.register!({ channelId: 'signal', number: '+15550000002' });
+  assert.equal(captcha.state, 'captcha_required');
+  await assert.rejects(
+    transport.register!({ channelId: 'signal', number: '+15550000003' }),
+    /Signal registration is unavailable for this account/,
+  );
+  const registeredStatus = await transport.register!({
+    channelId: 'signal',
+    number: '+15550000002',
+    captcha: 'signalcaptcha://synthetic',
+    voice: true,
+  });
+  assert.equal(registeredStatus.state, 'awaiting_code');
+  assert.equal(registeredStatus.accountHandle, '+15550000002');
+  assert.deepEqual(
+    fake.calls.filter((call) => call.method === 'register').map(({ params }) => params),
+    [
+      { account: '+15550000002' },
+      { account: '+15550000002', captcha: 'signalcaptcha://synthetic', voice: true },
+    ],
+  );
+
+  const connected = await transport.verifyAccount!({ channelId: 'signal', code: '123456' });
+  assert.equal(connected.state, 'connected');
+  assert.deepEqual(fake.calls.find((call) => call.method === 'verify')?.params, {
+    account: '+15550000002',
+    verificationCode: '123456',
+  });
+  assert.equal(transport.channels[0].status, 'configured');
+  assert.equal(transport.channels[0].accountId, '+15550000002');
+  assert.deepEqual(transport.channels[0].allowedSenderIds, ['+15550000002']);
+  assert.equal((await transport.pairing!('signal')).accountHandle, '+15550000002');
+
+  const sent = await transport.post({
+    channelId: 'signal',
+    accountId: '+15550000002',
+    threadId: '+15550000002',
+    text: 'Reply',
+  });
+  assert.equal(sent.id, '1800000000123');
+
+  await transport.unlink!('signal');
+  assert.deepEqual(
+    fake.calls.slice(-2).map(({ method, params }) => ({ method, params })),
+    [
+      { method: 'unregister', params: { account: '+15550000002' } },
+      {
+        method: 'deleteLocalAccountData',
+        params: { account: '+15550000002', ignoreRegistered: true },
+      },
+    ],
+  );
+  assert.equal((await transport.pairing!('signal')).state, 'logged_out');
+});
+
 test('the managed Signal bridge runs only the fixed command in a Nod Signal container', () => {
   const launches: Array<{ command: string; args: string[] }> = [];
   const connection = createSignalContainerConnection('nod-signal-fixture', (command, args) => {

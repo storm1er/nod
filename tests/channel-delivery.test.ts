@@ -5026,6 +5026,8 @@ test(
     let applied: Record<string, string> = {};
     const asked: Array<string | undefined> = [];
     const unlinked: Array<string | undefined> = [];
+    const registrations: Array<Record<string, unknown>> = [];
+    const verifications: Array<Record<string, unknown>> = [];
     const cancelled: Array<[string, boolean | undefined, string | undefined]> = [];
     let signal: import('../src/shared/contracts.ts').ChannelLinkStatus & { pairingId: string } = {
       state: 'awaiting_scan',
@@ -5056,6 +5058,18 @@ test(
           cancelled.push([id, restart, provider]);
           return id === signal.pairingId;
         },
+        register: async (input) => {
+          registrations.push({ ...input });
+          return {
+            state: input.captcha ? 'awaiting_code' : 'captcha_required',
+            pairingId: signal.pairingId,
+            accountHandle: input.number,
+          };
+        },
+        verifyAccount: async (input) => {
+          verifications.push({ ...input });
+          return { state: 'connected', pairingId: signal.pairingId, accountHandle: '+15550000002' };
+        },
       });
       settings.registerRoutes(app);
       const save = (payload: object) =>
@@ -5085,6 +5099,38 @@ test(
       );
       assert.deepEqual(cancelled.at(-1), [signal.pairingId, true, 'signal']);
       assert.equal((await app.inject('/api/channel-settings/whatsapp/pairing')).statusCode, 400);
+
+      const register = (payload: object) =>
+        app.inject({ method: 'POST', url: '/api/channel-settings/signal/registration', payload });
+      assert.equal((await register({ number: '0612345678' })).statusCode, 400);
+      const captcha = await register({ number: '+15550000002' });
+      assert.equal(captcha.statusCode, 200);
+      assert.equal(captcha.json().state, 'captcha_required');
+      assert.deepEqual(registrations.at(-1), { channelId: 'signal', number: '+15550000002' });
+      const registered = await register({
+        number: '+15550000002',
+        captcha: 'signalcaptcha://synthetic',
+      });
+      assert.equal(registered.json().state, 'awaiting_code');
+      assert.equal(registered.json().accountHandle, '+15550000002');
+      const verified = await app.inject({
+        method: 'POST',
+        url: '/api/channel-settings/signal/verification',
+        payload: { code: '123456' },
+      });
+      assert.equal(verified.statusCode, 200);
+      assert.equal(verified.json().state, 'connected');
+      assert.deepEqual(verifications.at(-1), { channelId: 'signal', code: '123456' });
+      assert.equal(
+        (
+          await app.inject({
+            method: 'POST',
+            url: '/api/channel-settings/signal/verification',
+            payload: { code: '12' },
+          })
+        ).statusCode,
+        200,
+      );
 
       signal = { state: 'connected', pairingId: signal.pairingId, accountHandle: '+15550000001' };
       const connected = (await settings.status()).channels.find(

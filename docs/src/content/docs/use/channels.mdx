@@ -23,13 +23,13 @@ Nod uses your conversation language for pairing notices and private-step guidanc
 
 ## Before you start
 
-|                     | Telegram                                | WhatsApp with a QR code                            | Signal with a QR code               |
-| ------------------- | --------------------------------------- | -------------------------------------------------- | ----------------------------------- |
-| You need            | A Telegram bot, made with BotFather     | A registered WhatsApp account                      | A registered Signal account         |
-| Works on a laptop   | Yes                                     | Yes                                                | Yes                                 |
-| Who can message Nod | The Telegram account that pressed Start | Message yourself, and a phone you link with a code | Your own Signal number              |
-| Files from Nod      | Images, documents, video and audio      | Images, documents, video and audio                 | Images, documents, video and audio  |
-| When Nod can write  | While Nod runs                          | While Nod runs and WhatsApp is connected           | While Nod runs and Signal is linked |
+|                     | Telegram                                | WhatsApp with a QR code                            | Signal with a QR code or a registered number |
+| ------------------- | --------------------------------------- | -------------------------------------------------- | -------------------------------------------- |
+| You need            | A Telegram bot, made with BotFather     | A registered WhatsApp account                      | A Signal account, or a number you register   |
+| Works on a laptop   | Yes                                     | Yes                                                | Yes                                          |
+| Who can message Nod | The Telegram account that pressed Start | Message yourself, and a phone you link with a code | Your own Signal number                       |
+| Files from Nod      | Images, documents, video and audio      | Images, documents, video and audio                 | Images, documents, video and audio           |
+| When Nod can write  | While Nod runs                          | While Nod runs and WhatsApp is connected           | While Nod runs and Signal is linked          |
 
 The QR connection does not need a Meta developer account, an API token, or a public callback address. It uses Baileys, an unofficial WhatsApp client, so there's a small risk of account restrictions, and a WhatsApp update can break the connection for a while. Nod only messages you. A separate bot number keeps your own chats safe. Check the WhatsApp terms before you connect.
 
@@ -117,13 +117,15 @@ Nod uses [signal-cli](https://github.com/AsamK/signal-cli), an unofficial Signal
 
 1. Open **Channels** in the sidebar, then select **Connect** on Signal.
 
-2. Confirm that you understand Signal doesn't officially support this connection, then select **Show QR code**.
+2. Choose how to connect: **Link an existing account with a QR code**, or **Register a new number**. Confirm that you understand Signal doesn't officially support this connection, then select **Show QR code** or **Start registration**.
 
-3. In Signal on your phone, open **Settings** > **Linked devices** > **Link new device**, and scan the code. The code works for five minutes. If it expires, select **Start again**.
+3. With the QR code, open Signal on your phone, go to **Settings** > **Linked devices** > **Link new device**, and scan the code. The code works for five minutes. If it expires, select **Start again**. With a registered number, Signal sends a verification code by SMS, or by voice call if you chose that. Enter the code and, if the number is locked with a PIN, the PIN. If Signal asks for a captcha first, open the captcha page it names, solve it, and paste the token.
 
 4. Open **Note to Self** in Signal and send Nod a message.
 
 </Steps>
+
+Registering links a number that isn't on Signal yet, or one you register just for Nod. The registered account stays in the Signal container's storage like the device keys. Signal rate-limits registrations, so if a number refuses to register, wait before trying again.
 
 To disconnect, open Signal in **Channels** and select **Disconnect**. Nod signs the device out and deletes its keys. Also remove **Nod** from **Linked devices** on your phone.
 

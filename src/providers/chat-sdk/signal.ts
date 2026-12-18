@@ -364,6 +364,7 @@ export function createSignalTransport(
   const missing = signalMissing(env);
   const allowed = env.SIGNAL_ALLOWED_NUMBER || undefined;
   let account = mode === 'external' ? (env.SIGNAL_ACCOUNT ?? '') : '';
+  let registration: { number: string } | undefined;
   const connection = missing.length
     ? undefined
     : (options.connection ??
@@ -532,10 +533,15 @@ export function createSignalTransport(
   }
 
   async function link() {
-    if (linking === pairingId || account || !channel.available) return;
+    if (linking === pairingId || account || registration || !channel.available) return;
     const id = (linking = pairingId);
     const generation = unlinks;
-    const stale = () => pairingId !== id || Boolean(account) || closed || generation !== unlinks;
+    const stale = () =>
+      pairingId !== id ||
+      Boolean(account) ||
+      Boolean(registration) ||
+      closed ||
+      generation !== unlinks;
     try {
       const started = z
         .object({ deviceLinkUri: z.string().startsWith('sgnl://linkdevice?').max(2048) })
@@ -575,6 +581,82 @@ export function createSignalTransport(
       if (linking === id) linking = undefined;
       listener?.();
     }
+  }
+
+  async function whenAvailable() {
+    start();
+    const deadline = Date.now() + 30_000;
+    while (!closed && !channel.available) {
+      if (Date.now() > deadline) throw new Error('signal-cli did not become ready in time.');
+      await new Promise<void>((resolve) => {
+        const timer = setTimeout(resolve, 250);
+        lifetime.signal.addEventListener(
+          'abort',
+          () => {
+            clearTimeout(timer);
+            resolve();
+          },
+          { once: true },
+        );
+      });
+    }
+  }
+
+  async function registerAccount(input: { number: string; voice?: boolean; captcha?: string }) {
+    if (
+      account ||
+      (registration && registration.number !== input.number) ||
+      !connection ||
+      !e164.test(input.number)
+    )
+      throw new Error('Signal registration is unavailable for this account.');
+    registration = { number: input.number };
+    await whenAvailable();
+    try {
+      await rpc('register', {
+        account: input.number,
+        ...(input.voice ? { voice: true } : {}),
+        ...(input.captcha ? { captcha: input.captcha } : {}),
+      });
+      state = { state: 'awaiting_code', accountHandle: input.number };
+    } catch (cause) {
+      const detail = cause instanceof Error ? cause.message : undefined;
+      state = /captcha/i.test(detail ?? '')
+        ? {
+            state: 'captcha_required',
+            accountHandle: input.number,
+            ...(detail ? { error: detail } : {}),
+          }
+        : { state: 'failed', ...(detail ? { error: detail } : {}) };
+    }
+    listener?.();
+    return { ...state, pairingId };
+  }
+
+  async function verifyAccount(input: { code: string; pin?: string }) {
+    const number = registration?.number;
+    if (!number || account || !connection)
+      throw new Error('No Signal registration is waiting for a code.');
+    try {
+      await rpc('verify', {
+        account: number,
+        verificationCode: input.code,
+        ...(input.pin ? { pin: input.pin } : {}),
+      });
+      await discover();
+      if (account) registration = undefined;
+      else
+        state = { state: 'failed', error: 'Signal registered an account without a phone number.' };
+    } catch (cause) {
+      const detail = cause instanceof Error ? cause.message : undefined;
+      state = {
+        state: 'awaiting_code',
+        accountHandle: number,
+        ...(detail ? { error: detail } : {}),
+      };
+    }
+    listener?.();
+    return { ...state, pairingId };
   }
 
   async function listen() {
@@ -645,15 +727,24 @@ export function createSignalTransport(
     },
     async pairing() {
       start();
-      if (mode === 'managed' && !account && !['expired', 'failed'].includes(state.state))
+      if (
+        mode === 'managed' &&
+        !account &&
+        !registration &&
+        !['expired', 'failed'].includes(state.state)
+      )
         void link();
       return { ...state, pairingId, ...(account ? { accountHandle: account } : {}) };
     },
     async cancelPairing(expected, restart = false) {
       if (expected !== pairingId || account) return false;
       pairingId = randomUUID();
+      const pending = registration?.number;
       state = { state: 'connecting' };
-      if (restart) void link();
+      if (restart) {
+        if (pending) void registerAccount({ number: pending }).catch(() => {});
+        else void link();
+      }
       return true;
     },
     async unlink() {
@@ -664,6 +755,7 @@ export function createSignalTransport(
         await rpc('deleteLocalAccountData', { ignoreRegistered: true });
       }
       account = '';
+      registration = undefined;
       channel.accountId = undefined;
       channel.allowedSenderIds = [];
       channel.status = 'setup_required';
@@ -674,6 +766,14 @@ export function createSignalTransport(
     },
     async receive() {
       return { status: 404, body: { error: 'Signal does not use a webhook.' } };
+    },
+    async register(input) {
+      if (input.channelId !== 'signal') throw new Error('Signal registration is unavailable.');
+      return registerAccount(input);
+    },
+    async verifyAccount(input) {
+      if (input.channelId !== 'signal') throw new Error('Signal verification is unavailable.');
+      return verifyAccount(input);
     },
     async post(input) {
       const destination = target(input);

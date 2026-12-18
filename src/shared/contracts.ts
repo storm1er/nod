@@ -444,6 +444,8 @@ export interface ChannelLinkStatus {
   state:
     | 'connecting'
     | 'awaiting_scan'
+    | 'awaiting_code'
+    | 'captcha_required'
     | 'connected'
     | 'disconnected'
     | 'logged_out'

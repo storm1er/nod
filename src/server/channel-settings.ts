@@ -367,6 +367,17 @@ export async function createChannelSettings(
       provider?: ChannelProvider,
     ): Promise<boolean>;
     unlink?(provider: ChannelProvider): Promise<void>;
+    register?(input: {
+      channelId: 'signal';
+      number: string;
+      voice?: boolean;
+      captcha?: string;
+    }): Promise<ChannelLinkStatus>;
+    verifyAccount?(input: {
+      channelId: 'signal';
+      code: string;
+      pin?: string;
+    }): Promise<ChannelLinkStatus>;
     observed?(): (channels: ChannelConnectionObservation[]) => void;
   },
 ) {
@@ -804,6 +815,43 @@ export async function createChannelSettings(
       );
       scope.post('/api/channel-settings/telegram/pairing', { bodyLimit: 1024 }, () =>
         restartPairing('telegram'),
+      );
+      const signalLinked = async () =>
+        (await status()).channels.find(
+          (item) => item.provider === 'signal' && item.enabled && item.mode === 'linked',
+        );
+      scope.post(
+        '/api/channel-settings/signal/registration',
+        { bodyLimit: 4096 },
+        async (request) => {
+          const input = z
+            .object({
+              number: z
+                .string()
+                .regex(/^\+[1-9]\d{6,14}$/)
+                .max(16),
+              voice: z.boolean().optional(),
+              captcha: z.string().max(2048).optional(),
+            })
+            .strict()
+            .parse(request.body);
+          if (!(await signalLinked()) || !options.register)
+            throw new ChannelSetupFailure('pairing_unavailable');
+          return options.register({ channelId: 'signal', ...input });
+        },
+      );
+      scope.post(
+        '/api/channel-settings/signal/verification',
+        { bodyLimit: 1024 },
+        async (request) => {
+          const input = z
+            .object({ code: z.string().regex(/^\d{2,10}$/), pin: z.string().max(32).optional() })
+            .strict()
+            .parse(request.body);
+          if (!(await signalLinked()) || !options.verifyAccount)
+            throw new ChannelSetupFailure('pairing_unavailable');
+          return options.verifyAccount({ channelId: 'signal', ...input });
+        },
       );
       scope.post('/api/channel-settings/whatsapp/phone', { bodyLimit: 1024 }, () =>
         restartPairing('whatsapp'),

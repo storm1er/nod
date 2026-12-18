@@ -60,6 +60,16 @@ export function combineMessagingTransports(
     async unlink(channelId) {
       await forChannel(channelId)?.unlink?.(channelId);
     },
+    async register(input) {
+      const transport = forChannel(input.channelId);
+      if (!transport?.register) throw new Error('Channel registration is unavailable.');
+      return transport.register(input);
+    },
+    async verifyAccount(input) {
+      const transport = forChannel(input.channelId);
+      if (!transport?.verifyAccount) throw new Error('Channel verification is unavailable.');
+      return transport.verifyAccount(input);
+    },
     async cancelPairing(pairingId, restart, channelId = 'whatsapp') {
       return (await forChannel(channelId)?.cancelPairing?.(pairingId, restart, channelId)) ?? false;
     },

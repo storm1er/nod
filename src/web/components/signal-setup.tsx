@@ -2,10 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import type { ChannelLinkStatus, ChannelSetupSummary } from '../../shared/contracts';
 import { api, errorMessage } from '../lib/api';
-import { Button, Notice } from './controls';
+import { Button, Field, Input, Notice } from './controls';
 import { Checkbox } from './check-controls';
 
 const pairingPath = '/api/channel-settings/signal/pairing';
+const registrationPath = '/api/channel-settings/signal/registration';
+const verificationPath = '/api/channel-settings/signal/verification';
+const signalNumber = /^\+[1-9]\d{6,14}$/;
 
 export function SignalSetup({
   setup,
@@ -27,6 +30,13 @@ export function SignalSetup({
   onDisconnect?(): void;
 }) {
   const [policy, setPolicy] = useState(false);
+  const [method, setMethod] = useState<'qr' | 'register'>('qr');
+  const [number, setNumber] = useState('');
+  const [voice, setVoice] = useState(false);
+  const [code, setCode] = useState('');
+  const [pin, setPin] = useState('');
+  const [captcha, setCaptcha] = useState('');
+  const [working, setWorking] = useState(false);
   const [link, setLink] = useState<ChannelLinkStatus>();
   const [failure, setFailure] = useState('');
   const [restarting, setRestarting] = useState(false);
@@ -84,6 +94,13 @@ export function SignalSetup({
     };
   }, [saved]);
 
+  function apply(next: ChannelLinkStatus) {
+    currentLink.current = next;
+    setLink(next);
+    setFailure('');
+    if (next.state === 'connected') void onRefresh();
+  }
+
   async function restart() {
     const pairingId = currentLink.current?.pairingId;
     if (busy || restartPending.current || !pairingId) return;
@@ -111,6 +128,71 @@ export function SignalSetup({
     }
   }
 
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!policy || working || restartPending.current) return;
+    restartPending.current = true;
+    revision.current++;
+    setWorking(true);
+    try {
+      const ok = await onSave({ mode: 'managed', policyConfirmed: true });
+      if (ok && method === 'register') {
+        const next = await api<ChannelLinkStatus>(registrationPath, {
+          method: 'POST',
+          body: JSON.stringify({ number: number.trim(), voice }),
+        });
+        apply(next);
+      }
+    } catch (cause) {
+      setFailure(errorMessage(cause));
+    } finally {
+      restartPending.current = false;
+      setWorking(false);
+    }
+  }
+
+  async function verify(event: React.FormEvent) {
+    event.preventDefault();
+    if (working) return;
+    setWorking(true);
+    try {
+      apply(
+        await api<ChannelLinkStatus>(verificationPath, {
+          method: 'POST',
+          body: JSON.stringify({
+            code: code.trim(),
+            ...(pin.trim() ? { pin: pin.trim() } : {}),
+          }),
+        }),
+      );
+      setCode('');
+      setPin('');
+    } catch (cause) {
+      setFailure(errorMessage(cause));
+    } finally {
+      setWorking(false);
+    }
+  }
+
+  async function resend(event: React.FormEvent) {
+    event.preventDefault();
+    if (!signalNumber.test(accountHandle ?? '') || working) return;
+    setWorking(true);
+    try {
+      apply(
+        await api<ChannelLinkStatus>(registrationPath, {
+          method: 'POST',
+          body: JSON.stringify({ number: accountHandle, captcha: captcha.trim() }),
+        }),
+      );
+      setCaptcha('');
+    } catch (cause) {
+      setFailure(errorMessage(cause));
+    } finally {
+      setWorking(false);
+    }
+  }
+
   const state = link?.state ?? setup?.connectionState ?? 'connecting';
   const accountHandle = link?.accountHandle ?? setup?.accountHandle;
   const canRestart = state === 'failed' || state === 'expired' || state === 'logged_out';
@@ -119,12 +201,7 @@ export function SignalSetup({
     <div className="channel-wizard-step" data-analytics-private>
       {(error || failure) && <Notice>{error || failure}</Notice>}
       {!saved ? (
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (policy) void onSave({ mode: 'managed', policyConfirmed: true });
-          }}
-        >
+        <form onSubmit={submit}>
           <p>
             Nod links to your Signal account as a new device, like Signal Desktop. Then you write to
             Nod in <strong>Note to Self</strong>.
@@ -133,13 +210,81 @@ export function SignalSetup({
             Nod uses signal-cli, an unofficial Signal client, and runs it on your computer. It keeps
             the device keys there and only reads your Note to Self.
           </p>
+          <fieldset className="channel-method">
+            <legend>Connection</legend>
+            <label>
+              <input
+                type="radio"
+                name="signal-method"
+                value="qr"
+                checked={method === 'qr'}
+                disabled={busy || working}
+                onChange={() => setMethod('qr')}
+              />
+              <span>Link an existing account with a QR code</span>
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="signal-method"
+                value="register"
+                checked={method === 'register'}
+                disabled={busy || working}
+                onChange={() => setMethod('register')}
+              />
+              <span>Register a new number</span>
+            </label>
+          </fieldset>
+          {method === 'register' && (
+            <>
+              <Field
+                label="Phone number"
+                hint="The number in international format, with its country code."
+              >
+                <Input
+                  type="tel"
+                  required
+                  autoFocus
+                  spellCheck={false}
+                  autoComplete="tel"
+                  placeholder="+33…"
+                  value={number}
+                  disabled={busy || working}
+                  data-analytics-private
+                  onChange={(event) => setNumber(event.currentTarget.value)}
+                />
+              </Field>
+              <label className="channel-policy">
+                <Checkbox checked={voice} disabled={busy || working} onCheckedChange={setVoice} />
+                <span>Verify by voice call instead of SMS.</span>
+              </label>
+            </>
+          )}
           <label className="channel-policy">
-            <Checkbox checked={policy} required disabled={busy} onCheckedChange={setPolicy} />
+            <Checkbox
+              checked={policy}
+              required
+              disabled={busy || working}
+              onCheckedChange={setPolicy}
+            />
             <span>I understand that Signal doesn’t officially support this connection.</span>
           </label>
           <div className="channel-wizard-actions">
-            <Button type="submit" disabled={busy || !ready || !policy}>
-              {busy ? 'Preparing connection…' : 'Show QR code'}
+            <Button
+              type="submit"
+              disabled={
+                busy ||
+                working ||
+                !ready ||
+                !policy ||
+                (method === 'register' && !signalNumber.test(number.trim()))
+              }
+            >
+              {busy || working
+                ? 'Preparing connection…'
+                : method === 'qr'
+                  ? 'Show QR code'
+                  : 'Start registration'}
             </Button>
           </div>
         </form>
@@ -176,6 +321,84 @@ export function SignalSetup({
                   <p>Waiting for a new QR code…</p>
                 )}
               </>
+            ) : state === 'awaiting_code' ? (
+              <form onSubmit={verify}>
+                <p>
+                  Signal sent a verification code to <strong>{accountHandle}</strong>. Enter it to
+                  finish.
+                </p>
+                {link?.error && <Notice>{link.error}</Notice>}
+                <Field label="Verification code">
+                  <Input
+                    inputMode="numeric"
+                    autoFocus
+                    required
+                    spellCheck={false}
+                    autoComplete="one-time-code"
+                    placeholder="123 456"
+                    value={code}
+                    disabled={working}
+                    data-analytics-private
+                    onChange={(event) => setCode(event.currentTarget.value)}
+                  />
+                </Field>
+                <Field
+                  label="Registration lock PIN"
+                  hint="Only if the number is locked with a PIN."
+                >
+                  <Input
+                    inputMode="numeric"
+                    spellCheck={false}
+                    placeholder="Optional"
+                    value={pin}
+                    disabled={working}
+                    data-analytics-private
+                    onChange={(event) => setPin(event.currentTarget.value)}
+                  />
+                </Field>
+                <div className="channel-wizard-actions">
+                  <Button type="submit" disabled={working || code.trim().length < 2}>
+                    {working ? 'Verifying…' : 'Verify number'}
+                  </Button>
+                </div>
+              </form>
+            ) : state === 'captcha_required' ? (
+              <form onSubmit={resend}>
+                <p>
+                  Signal asks for a captcha before it sends the verification code to{' '}
+                  <strong>{accountHandle}</strong>.
+                </p>
+                <p>
+                  Open{' '}
+                  <a
+                    href="https://signalcaptchas.org/registration/generate.html"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    signalcaptchas.org
+                  </a>
+                  , solve the captcha, then paste the token here.
+                </p>
+                {link?.error && <Notice>{link.error}</Notice>}
+                <Field label="Captcha token">
+                  <Input
+                    required
+                    autoFocus
+                    spellCheck={false}
+                    autoComplete="off"
+                    placeholder="signalcaptcha://…"
+                    value={captcha}
+                    disabled={working}
+                    data-analytics-private
+                    onChange={(event) => setCaptcha(event.currentTarget.value)}
+                  />
+                </Field>
+                <div className="channel-wizard-actions">
+                  <Button type="submit" disabled={working || !captcha.trim()}>
+                    {working ? 'Continuing…' : 'Continue'}
+                  </Button>
+                </div>
+              </form>
             ) : state === 'connecting' || state === 'disconnected' ? (
               <p>
                 {state === 'connecting'

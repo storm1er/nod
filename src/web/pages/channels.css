@@ -262,6 +262,33 @@
   list-style: disc;
 }
 
+.channel-method {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.channel-method > legend {
+  margin-bottom: 8px;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-control);
+}
+
+.channel-method > label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-control);
+  line-height: 1.6;
+}
+
+.channel-method input[type='radio'] {
+  margin-top: 4px;
+}
+
 .channel-policy {
   display: flex;
   align-items: flex-start;

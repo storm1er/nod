@@ -2292,6 +2292,21 @@ export async function createChannels(pool: Pool, options: ChannelOptions) {
       if (closed || replacing) throw new Error('Channel configuration is unavailable.');
       await transport.unlink?.(channelId);
     },
+    async register(input: {
+      channelId: string;
+      number: string;
+      voice?: boolean;
+      captcha?: string;
+    }) {
+      if (closed || replacing) throw new Error('Channel configuration is unavailable.');
+      if (!transport.register) throw new Error('Channel registration is unavailable.');
+      return transport.register(input);
+    },
+    async verifyAccount(input: { channelId: string; code: string; pin?: string }) {
+      if (closed || replacing) throw new Error('Channel configuration is unavailable.');
+      if (!transport.verifyAccount) throw new Error('Channel verification is unavailable.');
+      return transport.verifyAccount(input);
+    },
     async cancelPairing(pairingId: string, restart = false, channelId?: string) {
       if (closed || replacing) return false;
       return (await transport.cancelPairing?.(pairingId, restart, channelId)) ?? false;

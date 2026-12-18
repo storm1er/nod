@@ -112,6 +112,17 @@ export interface MessagingTransport {
   pairing?(channelId?: string): Promise<ChannelLinkStatus>;
   cancelPairing?(pairingId: string, restart?: boolean, channelId?: string): Promise<boolean>;
   unlink?(channelId: string): Promise<void>;
+  register?(input: {
+    channelId: string;
+    number: string;
+    voice?: boolean;
+    captcha?: string;
+  }): Promise<ChannelLinkStatus>;
+  verifyAccount?(input: {
+    channelId: string;
+    code: string;
+    pin?: string;
+  }): Promise<ChannelLinkStatus>;
   poll?(
     accept: (message: InboundMessage) => Promise<void>,
     pair?: (request: ChannelPairingRequest) => Promise<void>,

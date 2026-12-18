@@ -576,6 +576,8 @@ export const analyticsRoutes = new Map<
   ],
   ['POST /api/channel-settings/telegram/pairing', channel('connect_started')],
   ['POST /api/channel-settings/signal/pairing', channel('connect_started')],
+  ['POST /api/channel-settings/signal/registration', channel('connect_started')],
+  ['POST /api/channel-settings/signal/verification', channel('connect_started')],
   ['POST /api/channel-settings/whatsapp/phone', channel('connect_started')],
   ['POST /api/channel-settings/whatsapp/pairing', channel('connect_started')],
   ['POST /api/channel-settings/:provider/reconnect', channel('connect_started')],
