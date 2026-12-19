@@ -3000,6 +3000,7 @@ window.fetch=globalThis.fetch=async(url,options={})=>{
 };
 const {sessionStore}=await import('./src/web/lib/session.ts');
 await sessionStore.refresh();restore();
+await import('./src/web/lib/i18n.ts');
 const {BrowserNotificationSettings}=await import('./src/web/components/browser-notifications.tsx');
 const {Notifications}=await import('./src/web/pages/onboarding/steps/notifications.tsx');
 const notice=()=>document.querySelector('[role="switch"][aria-label="Notifications"]');

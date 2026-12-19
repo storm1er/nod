@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { KeepOutList } from './keep-out-list';
 import { Switch } from './check-controls';
 import { SettingRow } from './setting-row';
@@ -20,18 +21,10 @@ type Status = {
   };
 };
 const path = '/api/computer-use';
-const permissionText = {
-  accessibility: {
-    label: 'Accessibility',
-    hint: 'Lets Nod read app windows and press their controls.',
-  },
-  screen: {
-    label: 'Screen Recording',
-    hint: 'Lets Nod take a picture of one app window when its controls aren’t enough.',
-  },
-} as const;
+const permissionKeys = { accessibility: 'accessibility', screen: 'screen' } as const;
 
 export function ComputerUseSettings() {
+  const { t } = useTranslation('settings');
   const { data, error: loadError, update, refresh } = usePageData<Status>(path);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -40,14 +33,14 @@ export function ComputerUseSettings() {
       <section className="account-region">
         <Notice>{loadError}</Notice>
         <Button variant="secondary" size="sm" onClick={() => void refresh()}>
-          Try again
+          {t('dialog.tryAgain')}
         </Button>
       </section>
     ) : null;
   if (!data.available)
     return (
       <section className="account-region">
-        <p className="field-hint">Computer use works in the Nod desktop app.</p>
+        <p className="field-hint">{t('computerUse.desktopOnly')}</p>
       </section>
     );
 
@@ -65,12 +58,12 @@ export function ComputerUseSettings() {
   }
 
   const mac = data.platform === 'darwin';
-  const label = mac ? 'Let Nod use apps on this Mac' : 'Let Nod use apps on this computer';
+  const label = mac ? t('computerUse.allowMac') : t('computerUse.allowOther');
   const fileManager = mac
-    ? 'Finder'
+    ? t('computerUse.fileManagerMac')
     : data.platform === 'win32'
-      ? 'File Explorer'
-      : 'file managers';
+      ? t('computerUse.fileManagerWindows')
+      : t('computerUse.fileManagerOther');
   const permissions = (['accessibility', 'screen'] as const).filter(
     (which) => data.permissions[which] !== 'not_required' && (mac || which === 'accessibility'),
   );
@@ -78,10 +71,7 @@ export function ComputerUseSettings() {
   return (
     <>
       <section className="account-region">
-        <SettingRow
-          label={label}
-          description={`Experimental. Nod opens an app only when your request names it or needs it, and asks before a step that sends, saves over, deletes or buys anything. Browsers and code editors stay view-only; known terminals, system settings, ${fileManager} and password managers are never used. To keep Nod out of any other app, tell Nod.`}
-        >
+        <SettingRow label={label} description={t('computerUse.description', { fileManager })}>
           <Switch
             checked={data.enabled}
             disabled={busy}
@@ -98,8 +88,8 @@ export function ComputerUseSettings() {
         <section className="account-region">
           <p className="field-hint">
             {data.permissions.sandboxed
-              ? 'Computer use doesn’t work in the Flatpak app yet: its sandbox can’t reach other apps.'
-              : 'Nod can’t reach the accessibility service on this computer. On Linux, install at-spi2-core, turn on assistive technologies in your desktop’s accessibility settings, then sign out and back in.'}
+              ? t('computerUse.flatpak')
+              : t('computerUse.linuxAccessibility')}
           </p>
         </section>
       )}
@@ -107,26 +97,23 @@ export function ComputerUseSettings() {
         permissions.map((which) => (
           <section key={which} className="account-region">
             <SettingRow
-              label={permissionText[which].label}
+              label={t(`computerUse.${permissionKeys[which]}`)}
               description={
                 <>
-                  {permissionText[which].hint}
+                  {t(`computerUse.${permissionKeys[which]}Hint`)}
                   {mac && data.permissions[which] !== 'granted' && (
                     <>
-                      {
-                        ' macOS opens System Settings, Privacy & Security; turn on Nod there, then come back.'
-                      }
-                      {which === 'screen' &&
-                        ' If you already turned it on, quit and reopen Nod; macOS applies it only after a restart.'}
+                      {t('computerUse.macOpens')}
+                      {which === 'screen' && t('computerUse.macRestart')}
                     </>
                   )}
                 </>
               }
             >
               {data.permissions[which] === 'granted' ? (
-                <span className="field-hint">Allowed</span>
+                <span className="field-hint">{t('computerUse.allowed')}</span>
               ) : !mac ? (
-                <span className="field-hint">Not available</span>
+                <span className="field-hint">{t('computerUse.notAvailable')}</span>
               ) : (
                 <Button
                   variant="secondary"
@@ -134,7 +121,7 @@ export function ComputerUseSettings() {
                   disabled={busy}
                   onClick={() => void save(() => post<Status>(`${path}/permission`, { which }))}
                 >
-                  Allow
+                  {t('computerUse.allow')}
                 </Button>
               )}
             </SettingRow>
@@ -143,10 +130,10 @@ export function ComputerUseSettings() {
       {data.keptOut.length > 0 && (
         <section className="account-region">
           <KeepOutList
-            title="Kept out of computer use"
-            hint="Nod never uses these apps. Tell Nod to add one; only you can remove it here."
+            title={t('computerUse.keptOut')}
+            hint={t('computerUse.keptOutHint')}
             items={data.keptOut}
-            removeLabel={(bundle) => `Let Nod use ${bundle} again`}
+            removeLabel={(bundle) => t('computerUse.useAgain', { app: bundle })}
             disabled={busy}
             onRemove={(bundle) =>
               void save(() =>
