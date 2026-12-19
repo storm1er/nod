@@ -7830,6 +7830,128 @@ test('register-mode Signal never starts a QR link and keeps or asks again for it
   );
 });
 
+test('Signal adds a sender only after it proves possession with the code shown in setup', async (t) => {
+  const friend = '0f9e2d4c-1b3a-4c5d-8e6f-7a8b9c0d1e2f';
+  const fake = fakeSignalProcess((method) => {
+    if (method === 'listAccounts') return [{ number: '+15550000002' }];
+    if (method === 'send') return { timestamp: 1_800_000_000_321, results: [{ type: 'SUCCESS' }] };
+    if (method === 'updateGroup') return { groupId: 'group.bm9k' };
+    return {};
+  });
+  const transport = combineMessagingTransports(
+    createSignalTransport(
+      { SIGNAL_ENABLED: 'true', SIGNAL_MODE: 'managed', SIGNAL_REGISTER: 'true' },
+      { connection: createSignalProcessConnection(() => fake.child), retryMs: () => 10 },
+    ),
+  );
+  t.after(() => transport.close());
+  const until = async (check: () => Promise<boolean> | boolean) => {
+    const deadline = Date.now() + 5000;
+    while (!(await check())) {
+      assert.ok(Date.now() < deadline, 'Signal fixture timed out');
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+  };
+  const messages: InboundMessage[] = [];
+  const drain = () =>
+    transport.poll!(async (message) => {
+      messages.push(message);
+    });
+  await until(async () => (await transport.pairing!('signal')).state === 'connected');
+  const direct = (timestamp: number, message: string, source: Record<string, string>) => ({
+    account: '+15550000002',
+    envelope: { ...source, dataMessage: { timestamp, message } },
+  });
+
+  fake.notify(direct(1, 'NOD-AAAA before any window', { sourceUuid: friend }));
+  assert.equal((await transport.claim!({ channelId: 'signal', action: 'read' })).state, 'closed');
+  const waiting = await transport.claim!({ channelId: 'signal', action: 'start' });
+  assert.equal(waiting.state, 'waiting');
+  assert.equal(waiting.address, '+15550000002');
+  assert.match(waiting.token!, /^NOD-[A-Z0-9]{4}$/);
+  fake.notify(direct(2, 'hello without the code', { sourceUuid: friend }));
+  fake.notify(
+    direct(3, `c'est moi ${waiting.token!.toLowerCase()}`, {
+      sourceUuid: friend.toUpperCase(),
+      sourceName: 'Synthetic Friend',
+    }),
+  );
+  fake.notify(direct(4, `me too ${waiting.token}`, { sourceNumber: '+15550000007' }));
+  await until(
+    async () =>
+      (await transport.claim!({ channelId: 'signal', action: 'read' })).state === 'received',
+  );
+  await settled();
+  const received = await transport.claim!({ channelId: 'signal', action: 'read' });
+  assert.equal(received.sender, friend);
+  assert.equal(received.senderName, 'Synthetic Friend');
+  assert.equal(received.group, false);
+  assert.equal(received.text, `c'est moi ${waiting.token!.toLowerCase()}`);
+  await drain();
+  assert.deepEqual(messages, []);
+  assert.equal((await transport.claim!({ channelId: 'signal', action: 'close' })).state, 'closed');
+
+  const group = await transport.claim!({ channelId: 'signal', action: 'start' });
+  fake.notify({
+    account: '+15550000002',
+    envelope: {
+      sourceNumber: '+15550000007',
+      dataMessage: {
+        timestamp: 5,
+        message: group.token,
+        groupInfo: { groupId: 'group.c3ludGhldGlj' },
+      },
+    },
+  });
+  await until(
+    async () =>
+      (await transport.claim!({ channelId: 'signal', action: 'read' })).state === 'received',
+  );
+  const groupClaim = await transport.claim!({ channelId: 'signal', action: 'read' });
+  assert.equal(groupClaim.sender, 'group.c3ludGhldGlj');
+  assert.equal(groupClaim.group, true);
+
+  const allowed = combineMessagingTransports(
+    createSignalTransport(
+      {
+        SIGNAL_ENABLED: 'true',
+        SIGNAL_MODE: 'managed',
+        SIGNAL_REGISTER: 'true',
+        SIGNAL_ALLOWED_SENDERS: friend,
+      },
+      { connection: createSignalProcessConnection(() => fake.child), retryMs: () => 10 },
+    ),
+  );
+  t.after(() => allowed.close());
+  await until(async () => (await allowed.pairing!('signal')).state === 'connected');
+  fake.notify(direct(6, 'Numberless hello', { sourceUuid: friend }));
+  const accepted: InboundMessage[] = [];
+  await until(async () => {
+    await allowed.poll!(async (message) => {
+      accepted.push(message);
+    });
+    return accepted.length > 0;
+  });
+  assert.equal(accepted[0].senderId, friend);
+  assert.equal(accepted[0].threadId, friend);
+  await allowed.post({
+    channelId: 'signal',
+    accountId: '+15550000002',
+    threadId: friend,
+    text: 'Reply',
+  });
+  assert.deepEqual(fake.calls.filter((call) => call.method === 'send').at(-1)?.params.recipient, [
+    friend,
+  ]);
+  assert.deepEqual(
+    await allowed.createGroup!({ channelId: 'signal', name: 'Theo', members: [friend] }),
+    { groupId: 'group.bm9k' },
+  );
+  assert.deepEqual(fake.calls.find((call) => call.method === 'updateGroup')?.params.members, [
+    friend,
+  ]);
+});
+
 test('Signal registration takes over a QR link in progress instead of leaving the QR on screen', async (t) => {
   const starts: Array<{ resolve(value: unknown): void }> = [];
   const finishes: Array<{ resolve(value: unknown): void }> = [];

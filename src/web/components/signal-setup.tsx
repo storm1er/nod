@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import type { ChannelLinkStatus, ChannelSetupSummary } from '../../shared/contracts';
+import type {
+  ChannelLinkStatus,
+  ChannelSenderClaim,
+  ChannelSetupSummary,
+} from '../../shared/contracts';
 import { api, errorMessage } from '../lib/api';
 import { Button, Field, Input, Notice } from './controls';
 import { Checkbox } from './check-controls';
@@ -9,6 +13,7 @@ const pairingPath = '/api/channel-settings/signal/pairing';
 const registrationPath = '/api/channel-settings/signal/registration';
 const verificationPath = '/api/channel-settings/signal/verification';
 const allowedSendersPath = '/api/channel-settings/signal/allowed-senders';
+const claimPath = '/api/channel-settings/signal/claim';
 const methodPath = 'nod:signal-method';
 const signalNumber = /^\+[1-9]\d{6,14}$/;
 
@@ -54,8 +59,6 @@ export function SignalSetup({
   const [pollFailure, setPollFailure] = useState('');
   const [changing, setChanging] = useState(false);
   const [restarting, setRestarting] = useState(false);
-  const [senders, setSenders] = useState(() => (setup?.allowedSenders ?? []).join('\n'));
-  const [savingSenders, setSavingSenders] = useState(false);
   const currentLink = useRef<ChannelLinkStatus | undefined>(undefined);
   const visible = useRef(false);
   const restartPending = useRef(false);
@@ -68,28 +71,6 @@ export function SignalSetup({
     try {
       localStorage.setItem(methodPath, next);
     } catch {}
-  }
-
-  async function saveSenders() {
-    if (savingSenders) return;
-    setSavingSenders(true);
-    setFailure('');
-    try {
-      const entries = senders
-        .split('\n')
-        .map((value) => value.trim())
-        .filter(Boolean);
-      const result = await api<{ channel?: ChannelSetupSummary }>(allowedSendersPath, {
-        method: 'PUT',
-        body: JSON.stringify({ allowedSenders: entries }),
-      });
-      setSenders((result.channel?.allowedSenders ?? []).join('\n'));
-      await onRefresh();
-    } catch (cause) {
-      setFailure(errorMessage(cause));
-    } finally {
-      setSavingSenders(false);
-    }
   }
 
   async function cancel(status?: ChannelLinkStatus) {
@@ -401,8 +382,8 @@ export function SignalSetup({
                 <p>
                   {method === 'register' ? (
                     <>
-                      Message that number from your own Signal account and Nod replies there. You
-                      can also allow more senders below.
+                      Nod answers the Signal accounts and groups listed below and ignores everyone
+                      else.
                     </>
                   ) : (
                     <>
@@ -531,33 +512,12 @@ export function SignalSetup({
             <p className="whatsapp-setup-hint">Closing this window cancels setup.</p>
           )}
           {state === 'connected' && !setup?.managed && (
-            <Field
-              label="Allowed senders"
-              hint="Phone numbers and Signal group ids Nod answers besides you, one per line. Nod ignores everyone else."
-            >
-              <textarea
-                rows={3}
-                spellCheck={false}
-                autoComplete="off"
-                placeholder={'+33612345678\ngroup.0m1x…'}
-                value={senders}
-                disabled={busy || savingSenders}
-                data-analytics-private
-                onChange={(event) => setSenders(event.currentTarget.value)}
-              />
-            </Field>
-          )}
-          {state === 'connected' && !setup?.managed && (
-            <div className="channel-wizard-actions">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={busy || savingSenders}
-                onClick={() => void saveSenders()}
-              >
-                {savingSenders ? 'Saving…' : 'Save senders'}
-              </Button>
-            </div>
+            <SignalSenders
+              entries={setup?.allowedSenders ?? []}
+              owner={method === 'register'}
+              busy={busy}
+              onChanged={onRefresh}
+            />
           )}
           {(state === 'connected' || canRestart || !setup?.managed) && (
             <div className="channel-wizard-actions">
@@ -598,6 +558,158 @@ export function SignalSetup({
             </div>
           )}
         </>
+      )}
+    </div>
+  );
+}
+
+function SignalSenders({
+  entries,
+  owner,
+  busy,
+  onChanged,
+}: {
+  entries: string[];
+  owner: boolean;
+  busy: boolean;
+  onChanged(): Promise<unknown>;
+}) {
+  const [claim, setClaim] = useState<ChannelSenderClaim>();
+  const [working, setWorking] = useState(false);
+  const [failure, setFailure] = useState('');
+  const open = useRef(false);
+  const prompted = useRef(false);
+  const first = owner && entries.length === 0;
+
+  function show(next: ChannelSenderClaim) {
+    open.current = next.state !== 'closed';
+    setClaim(next.state === 'closed' ? undefined : next);
+  }
+
+  async function act(action: () => Promise<void>) {
+    if (working) return;
+    setWorking(true);
+    setFailure('');
+    try {
+      await action();
+    } catch (cause) {
+      setFailure(errorMessage(cause));
+    } finally {
+      setWorking(false);
+    }
+  }
+
+  const start = () =>
+    act(async () => show(await api<ChannelSenderClaim>(claimPath, { method: 'POST', body: '{}' })));
+
+  useEffect(() => {
+    if (!first || prompted.current) return;
+    prompted.current = true;
+    void start();
+  }, [first]);
+
+  useEffect(() => {
+    if (claim?.state !== 'waiting') return;
+    const timer = setInterval(() => {
+      void api<ChannelSenderClaim>(claimPath, { cache: 'no-store' })
+        .then(show)
+        .catch((cause) => setFailure(errorMessage(cause)));
+    }, 2000);
+    return () => clearInterval(timer);
+  }, [claim?.state]);
+
+  useEffect(
+    () => () => {
+      if (open.current) void api(claimPath, { method: 'DELETE' }).catch(() => {});
+    },
+    [],
+  );
+
+  const accept = () =>
+    act(async () => {
+      await api(`${claimPath}/accept`, {
+        method: 'POST',
+        body: JSON.stringify({ token: claim!.token, sender: claim!.sender }),
+      });
+      open.current = false;
+      setClaim(undefined);
+      await onChanged();
+    });
+  const decline = () =>
+    act(async () => show(await api<ChannelSenderClaim>(claimPath, { method: 'DELETE' })));
+  const remove = (entry: string) =>
+    act(async () => {
+      await api(allowedSendersPath, {
+        method: 'PUT',
+        body: JSON.stringify({ allowedSenders: entries.filter((item) => item !== entry) }),
+      });
+      await onChanged();
+    });
+
+  return (
+    <div className="signal-senders" data-analytics-private>
+      <strong>Who Nod answers</strong>
+      {failure && <Notice>{failure}</Notice>}
+      {entries.length ? (
+        <ul>
+          {entries.map((entry) => (
+            <li key={entry}>
+              <span>{entry}</span>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={busy || working}
+                onClick={() => void remove(entry)}
+              >
+                Remove
+              </Button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>
+          {owner ? 'Nobody yet. Nod ignores every message until you add yourself.' : 'Only you.'}
+        </p>
+      )}
+      {claim?.state === 'waiting' ? (
+        <p>
+          From the Signal account to add, send <strong>{claim.token}</strong> to{' '}
+          <strong>{claim.address}</strong>. To add a group, send it in that group with Nod. The code
+          works for five minutes.
+        </p>
+      ) : claim?.state === 'received' ? (
+        <>
+          <p>
+            Nod received “{claim.text}” from{' '}
+            <strong>
+              {claim.senderName ? `${claim.senderName} · ` : ''}
+              {claim.sender}
+            </strong>
+            {claim.group ? ', in a group' : ''}.{' '}
+            {claim.group ? 'Answer this group?' : first ? 'Is this you?' : 'Answer this account?'}
+          </p>
+          <div className="channel-wizard-actions">
+            <Button type="button" variant="ghost" disabled={working} onClick={() => void decline()}>
+              No
+            </Button>
+            <Button type="button" disabled={working} onClick={() => void accept()}>
+              {working ? 'Adding…' : 'Yes, add it'}
+            </Button>
+          </div>
+        </>
+      ) : (
+        <div className="channel-wizard-actions">
+          {claim?.state === 'expired' && <p>The code expired.</p>}
+          <Button
+            type="button"
+            variant="outline"
+            disabled={busy || working}
+            onClick={() => void start()}
+          >
+            {claim?.state === 'expired' ? 'Get a new code' : 'Add someone'}
+          </Button>
+        </div>
       )}
     </div>
   );

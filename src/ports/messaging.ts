@@ -1,4 +1,4 @@
-import type { ChannelLinkStatus } from '../shared/contracts.ts';
+import type { ChannelLinkStatus, ChannelSenderClaim } from '../shared/contracts.ts';
 
 export class MessagingConnectionError extends Error {}
 
@@ -174,5 +174,9 @@ export interface MessagingTransport {
     members: string[];
   }): Promise<{ groupId: string }>;
   adoptGroups?(input: { channelId: string; groupIds: string[] }): void;
+  claim?(input: {
+    channelId: string;
+    action: 'start' | 'read' | 'close';
+  }): Promise<ChannelSenderClaim>;
   close(): Promise<void>;
 }

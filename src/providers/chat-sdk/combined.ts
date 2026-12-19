@@ -70,6 +70,19 @@ export function combineMessagingTransports(
       if (!transport?.verifyAccount) throw new Error('Channel verification is unavailable.');
       return transport.verifyAccount(input);
     },
+    async claim(input) {
+      const transport = forChannel(input.channelId);
+      if (!transport?.claim) throw new Error('Sender confirmation is unavailable.');
+      return transport.claim(input);
+    },
+    async createGroup(input) {
+      const transport = forChannel(input.channelId);
+      if (!transport?.createGroup) throw new Error('Group creation is unavailable.');
+      return transport.createGroup(input);
+    },
+    adoptGroups(input) {
+      forChannel(input.channelId)?.adoptGroups?.(input);
+    },
     async cancelPairing(pairingId, restart, channelId = 'whatsapp') {
       return (await forChannel(channelId)?.cancelPairing?.(pairingId, restart, channelId)) ?? false;
     },

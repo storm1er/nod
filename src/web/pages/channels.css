@@ -289,6 +289,33 @@
   margin-top: 4px;
 }
 
+.signal-senders {
+  display: grid;
+  gap: 8px;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-control);
+}
+
+.signal-senders > strong {
+  color: var(--color-text);
+}
+
+.signal-senders ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.signal-senders li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
 .channel-policy {
   display: flex;
   align-items: flex-start;

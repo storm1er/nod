@@ -1281,7 +1281,6 @@ async function initializeApplication(
   });
   const writingStyle = createWritingStyleLearning({ memory, curator });
   let channels: Awaited<ReturnType<typeof createChannels>> | undefined;
-  let signalTransport: MessagingTransport | undefined;
   const phoneOffer = createPhoneOffer({
     pool,
     ownerId,
@@ -1525,16 +1524,7 @@ async function initializeApplication(
     offerThemes: (id) => {
       void admission.run(() => botThemes.offer(id));
     },
-    createSignalGroup: async ({ name }) => {
-      const transport = signalTransport;
-      if (!transport?.createGroup) return undefined;
-      const channel = transport.channels.find((candidate) => candidate.id === 'signal');
-      if (channel?.status !== 'configured') return undefined;
-      const members = channel.allowedSenderIds.filter((sender) => !sender.startsWith('group.'));
-      const { groupId } = await transport.createGroup({ channelId: 'signal', name, members });
-      await channels?.groupSource(groupId);
-      return groupId;
-    },
+    createSignalGroup: async ({ name }) => channels?.createSignalGroup(name),
     nodModel: () => adapters.models?.view().selection ?? null,
     clearBrowser: (id) => adapters.computer.clear(id),
     removeSchedule: (id) => personal.removeSchedule(id),
@@ -3611,6 +3601,10 @@ async function initializeApplication(
           if (!channels) throw new Error('Messaging is not ready.');
           return channels.verifyAccount(input);
         },
+        claim: async (action) => {
+          if (!channels) throw new Error('Messaging is not ready.');
+          return channels.claim(action);
+        },
         cancelPairing: async (pairingId, restart, provider) =>
           (await channels?.cancelPairing(pairingId, restart, provider)) ?? false,
         apply: async (environment) => {
@@ -3646,7 +3640,6 @@ async function initializeApplication(
     const messaging = setup
       ? await setup.create(await channelSettings!.environment())
       : adapters.messaging!;
-    signalTransport = messaging;
     const relayBot = (channel: string, id?: string, client: Pick<typeof pool, 'query'> = pool) =>
       channelReplyBot(client, ownerId, channel, id);
     const groupBot = async (

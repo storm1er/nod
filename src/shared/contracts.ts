@@ -460,6 +460,16 @@ export interface ChannelLinkStatus {
   accountName?: string;
   error?: string;
 }
+export interface ChannelSenderClaim {
+  state: 'closed' | 'waiting' | 'received' | 'expired';
+  token?: string;
+  address?: string;
+  expiresAt?: string;
+  sender?: string;
+  senderName?: string;
+  group?: boolean;
+  text?: string;
+}
 export interface ChannelSetupSummary {
   provider: ChannelProvider;
   enabled: boolean;

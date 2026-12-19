@@ -2354,9 +2354,6 @@ export async function createChannels(pool: Pool, options: ChannelOptions) {
     ownerChannel,
     status,
     react,
-    groupSource(groupId: string) {
-      return signalGroupSource(groupId);
-    },
     async pairing(channelId?: string) {
       await replacingSettled;
       if (closed || replacing || !transport.pairing) throw new Error('QR pairing is unavailable.');
@@ -2380,6 +2377,21 @@ export async function createChannels(pool: Pool, options: ChannelOptions) {
       if (closed || replacing) throw new Error('Channel configuration is unavailable.');
       if (!transport.verifyAccount) throw new Error('Channel verification is unavailable.');
       return transport.verifyAccount(input);
+    },
+    async claim(action: 'start' | 'read' | 'close') {
+      await replacingSettled;
+      if (closed || replacing || !transport.claim)
+        throw new Error('Sender confirmation is unavailable.');
+      return transport.claim({ channelId: 'signal', action });
+    },
+    async createSignalGroup(name: string) {
+      const channel = channels.find((candidate) => candidate.id === 'signal');
+      if (closed || replacing || !transport.createGroup || channel?.status !== 'configured')
+        return undefined;
+      const members = channel.allowedSenderIds.filter((sender) => !sender.startsWith('group.'));
+      const { groupId } = await transport.createGroup({ channelId: 'signal', name, members });
+      await signalGroupSource(groupId);
+      return groupId;
     },
     async cancelPairing(pairingId: string, restart = false, channelId?: string) {
       if (closed || replacing) return false;

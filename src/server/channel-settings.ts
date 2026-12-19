@@ -16,6 +16,7 @@ import type {
   ChannelProvider,
   ChannelSetupSummary,
   ChannelLinkStatus,
+  ChannelSenderClaim,
 } from '../shared/contracts.ts';
 import type { CredentialKeyStore } from '../ports/key-store.ts';
 import type { ChannelPairingRequest } from '../ports/messaging.ts';
@@ -387,6 +388,7 @@ export async function createChannelSettings(
       provider?: ChannelProvider,
     ): Promise<boolean>;
     unlink?(provider: ChannelProvider): Promise<void>;
+    claim?(action: 'start' | 'read' | 'close'): Promise<ChannelSenderClaim>;
     register?(input: {
       channelId: 'signal';
       number: string;
@@ -644,6 +646,36 @@ export async function createChannelSettings(
     return row?.ciphertext
       ? { row, configured: openChannelSettings(await encryptionKey(), owner, row) }
       : undefined;
+  }
+  async function saveSenders(next: (current: string[]) => string[]) {
+    const current = await savedRow('signal');
+    if (!current) throw new ChannelSetupFailure('pairing_unavailable');
+    const entries: string[] = [];
+    for (const value of next(
+      signalAllowlist(current.configured.SIGNAL_ALLOWED_SENDERS?.split('\n') ?? []),
+    )) {
+      const entry = value && signalAllowedSender(value);
+      if (!entry) throw new ChannelSetupFailure('invalid_input');
+      if (!entries.includes(entry)) entries.push(entry);
+    }
+    if (entries.length > 20)
+      throw new ChannelSetupFailure(
+        'invalid_input',
+        'Nod answers at most 20 allowed senders. Remove one before adding another.',
+      );
+    const { SIGNAL_ALLOWED_SENDERS: _previous, ...settings } = current.configured;
+    await replaceRow(
+      current.row,
+      {
+        ...settings,
+        ...(entries.length ? { SIGNAL_ALLOWED_SENDERS: entries.join('\n') } : {}),
+      },
+      summarySchema.parse(current.row.summary),
+    );
+    await options.apply(await environment());
+    const channel = (await status()).channels.find((item) => item.provider === 'signal');
+    if (!channel) throw new ChannelSetupFailure('pairing_unavailable');
+    return { ok: true, channel };
   }
   function withoutPairing(configured: Record<string, string>) {
     return Object.fromEntries(
@@ -913,27 +945,51 @@ export async function createChannelSettings(
             .object({ allowedSenders: z.array(z.string().trim().max(120)).max(20) })
             .strict()
             .parse(request.body);
-          const current = await savedRow('signal');
-          if (!current) throw new ChannelSetupFailure('pairing_unavailable');
-          const entries: string[] = [];
-          for (const value of input.allowedSenders) {
-            const entry = value && signalAllowedSender(value);
-            if (!entry) throw new ChannelSetupFailure('invalid_input');
-            if (!entries.includes(entry)) entries.push(entry);
-          }
-          const { SIGNAL_ALLOWED_SENDERS: _previous, ...settings } = current.configured;
-          await replaceRow(
-            current.row,
-            {
-              ...settings,
-              ...(entries.length ? { SIGNAL_ALLOWED_SENDERS: entries.join('\n') } : {}),
-            },
-            summarySchema.parse(current.row.summary),
-          );
-          await options.apply(await environment());
-          const channel = (await status()).channels.find((item) => item.provider === 'signal');
-          if (!channel) throw new ChannelSetupFailure('pairing_unavailable');
-          return { ok: true, channel };
+          return exclusive(() => saveSenders(() => input.allowedSenders));
+        },
+      );
+      scope.post(
+        '/api/channel-settings/signal/claim',
+        { bodyLimit: 1024 },
+        async (_request, reply) => {
+          reply.header('Cache-Control', 'no-store');
+          if (!(await savedRow('signal')) || !options.claim)
+            throw new ChannelSetupFailure('pairing_unavailable');
+          return options.claim('start');
+        },
+      );
+      scope.get('/api/channel-settings/signal/claim', async (_request, reply) => {
+        reply.header('Cache-Control', 'no-store');
+        if (!options.claim) throw new ChannelSetupFailure('pairing_unavailable');
+        return options.claim('read');
+      });
+      scope.delete('/api/channel-settings/signal/claim', async () => {
+        if (!options.claim) throw new ChannelSetupFailure('pairing_unavailable');
+        return options.claim('close');
+      });
+      scope.post(
+        '/api/channel-settings/signal/claim/accept',
+        { bodyLimit: 1024 },
+        async (request) => {
+          const input = z
+            .object({ token: z.string().regex(/^NOD-[A-Z0-9]{4}$/), sender: z.string().max(120) })
+            .strict()
+            .parse(request.body);
+          if (!options.claim) throw new ChannelSetupFailure('pairing_unavailable');
+          return exclusive(async () => {
+            const claim = await options.claim!('read');
+            if (
+              claim.state !== 'received' ||
+              claim.token !== input.token ||
+              claim.sender !== input.sender
+            )
+              throw new ChannelSetupFailure(
+                'pairing_unavailable',
+                'This confirmation is no longer waiting. Start again and send the new code.',
+              );
+            await options.claim!('close');
+            return saveSenders((current) => [...current, input.sender]);
+          });
         },
       );
       scope.post('/api/channel-settings/whatsapp/phone', { bodyLimit: 1024 }, () =>

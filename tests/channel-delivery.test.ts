@@ -5135,6 +5135,7 @@ test(
     const registrations: Array<Record<string, unknown>> = [];
     const verifications: Array<Record<string, unknown>> = [];
     const cancelled: Array<[string, boolean | undefined, string | undefined]> = [];
+    let claim: import('../src/shared/contracts.ts').ChannelSenderClaim = { state: 'closed' };
     let signal: import('../src/shared/contracts.ts').ChannelLinkStatus & { pairingId: string } = {
       state: 'awaiting_scan',
       pairingId: randomUUID(),
@@ -5163,6 +5164,12 @@ test(
         cancelPairing: async (id, restart, provider) => {
           cancelled.push([id, restart, provider]);
           return id === signal.pairingId;
+        },
+        claim: async (action) => {
+          if (action === 'start')
+            claim = { state: 'waiting', token: 'NOD-AB12', address: '+15550000002' };
+          if (action === 'close') claim = { state: 'closed' };
+          return claim;
         },
         register: async (input) => {
           registrations.push({ ...input });
@@ -5305,6 +5312,29 @@ test(
       const cleared = await allowlist({ allowedSenders: [] });
       assert.equal(cleared.statusCode, 200);
       assert.equal(cleared.json().channel.allowedSenders, undefined);
+
+      const friend = '0f9e2d4c-1b3a-4c5d-8e6f-7a8b9c0d1e2f';
+      const started = await app.inject({
+        method: 'POST',
+        url: '/api/channel-settings/signal/claim',
+      });
+      assert.equal(started.json().state, 'waiting');
+      claim = { ...claim, state: 'received', sender: friend, text: 'NOD-AB12' };
+      const accept = (sender: string) =>
+        app.inject({
+          method: 'POST',
+          url: '/api/channel-settings/signal/claim/accept',
+          payload: { token: 'NOD-AB12', sender },
+        });
+      assert.equal((await accept('+15550000007')).statusCode, 400);
+      assert.equal(applied.SIGNAL_ALLOWED_SENDERS, undefined);
+      const added = await accept(friend);
+      assert.equal(added.statusCode, 200);
+      assert.deepEqual(added.json().channel.allowedSenders, [friend]);
+      assert.equal(applied.SIGNAL_ALLOWED_SENDERS, friend);
+      assert.equal(claim.state, 'closed');
+      assert.equal((await accept(friend)).statusCode, 400);
+      assert.equal((await allowlist({ allowedSenders: [] })).statusCode, 200);
 
       signal = { state: 'connected', pairingId: signal.pairingId, accountHandle: '+15550000001' };
       const connected = (await settings.status()).channels.find(
