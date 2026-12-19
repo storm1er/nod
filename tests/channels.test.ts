@@ -7042,7 +7042,7 @@ async function fakeSignalCli(t: test.TestContext) {
   const streams = new Set<import('node:http').ServerResponse>();
   let nextTimestamp = 1_800_000_000_000;
   let failSend: string | undefined;
-  let groupId = 'group.0m1xNEW';
+  let groupId = 'TmV3L0dyb3VwK0lkMDEyMzQ1Njc4OWFiY2RlZg==';
   const server = createServer((request, response) => {
     const url = new URL(request.url ?? '/', 'http://localhost');
     if (url.pathname === '/api/v1/check') return response.end('{"versions":{}}');
@@ -7297,7 +7297,7 @@ test('Signal answers an allowed number and only the groups Nod created', async (
       dataMessage: {
         timestamp: 2,
         message: 'Listed group',
-        groupInfo: { groupId: 'group.0m1xEXAMPLE' },
+        groupInfo: { groupId: 'Ex/am+pleGroupId0123456789abcdefghijklmnopq=' },
       },
     },
     { sourceNumber: '+15550000002', dataMessage: { timestamp: 3, message: 'Private' } },
@@ -7306,19 +7306,22 @@ test('Signal answers an allowed number and only the groups Nod created', async (
     (await first).messages.map(({ threadId, text }) => ({ threadId, text })),
     [{ threadId: '+15550000002', text: 'Private' }],
   );
-  transport.adoptGroups!({ channelId: 'signal', groupIds: ['group.0m1xEXAMPLE'] });
+  transport.adoptGroups!({
+    channelId: 'signal',
+    groupIds: ['group.Ex/am+pleGroupId0123456789abcdefghijklmnopq='],
+  });
   const pending = drainSignal(transport, ({ messages }) => messages.length === 1);
   await cli.emit(
     {
       sourceNumber: '+15550000002',
-      dataMessage: { timestamp: 3, message: 'Other group', groupInfo: { groupId: 'group.OTHER' } },
+      dataMessage: { timestamp: 3, message: 'Other group', groupInfo: { groupId: 'T3RoZXI=' } },
     },
     {
       sourceNumber: '+15550000002',
       dataMessage: {
         timestamp: 4,
         message: 'Group hello',
-        groupInfo: { groupId: 'group.0m1xEXAMPLE' },
+        groupInfo: { groupId: 'Ex/am+pleGroupId0123456789abcdefghijklmnopq=' },
       },
     },
   );
@@ -7333,7 +7336,7 @@ test('Signal answers an allowed number and only the groups Nod created', async (
     [
       {
         senderId: '+15550000002',
-        threadId: 'group.0m1xEXAMPLE',
+        threadId: 'group.Ex/am+pleGroupId0123456789abcdefghijklmnopq=',
         messageId: '4',
         text: 'Group hello',
       },
@@ -7343,29 +7346,29 @@ test('Signal answers an allowed number and only the groups Nod created', async (
   const group = {
     channelId: 'signal',
     accountId: '+15550000001',
-    threadId: 'group.0m1xEXAMPLE',
+    threadId: 'group.Ex/am+pleGroupId0123456789abcdefghijklmnopq=',
   };
   await transport.post({ ...group, text: 'Hi everyone' });
   assert.deepEqual(cli.calls.at(-1)?.params, {
     account: '+15550000001',
-    groupId: 'group.0m1xEXAMPLE',
+    groupId: 'Ex/am+pleGroupId0123456789abcdefghijklmnopq=',
     message: 'Hi everyone',
   });
   await transport.presence!({ ...group, messageId: '4' });
   assert.deepEqual(cli.calls.at(-1)?.params, {
     account: '+15550000001',
-    groupId: 'group.0m1xEXAMPLE',
+    groupId: 'Ex/am+pleGroupId0123456789abcdefghijklmnopq=',
   });
   assert.equal(await transport.react!({ ...group, messageId: '4', reaction: '👍' }), 'sent');
   assert.deepEqual(cli.calls.at(-1)?.params, {
     account: '+15550000001',
-    groupId: 'group.0m1xEXAMPLE',
+    groupId: 'Ex/am+pleGroupId0123456789abcdefghijklmnopq=',
     emoji: '👍',
     targetAuthor: '+15550000002',
     targetTimestamp: 4,
   });
   await assert.rejects(
-    transport.post({ ...group, threadId: 'group.OTHER', text: 'Elsewhere' }),
+    transport.post({ ...group, threadId: 'group.T3RoZXI=', text: 'Elsewhere' }),
     /The Signal target is unavailable/,
   );
 });
@@ -7385,7 +7388,7 @@ test('Signal creates the group of a new nod, adopts existing groups and rejects 
     name: 'Atlas',
     members: ['+15550000002', '+15550000002', 'not-a-number'],
   });
-  assert.match(created.groupId, /^group\./);
+  assert.equal(created.groupId, 'group.TmV3L0dyb3VwK0lkMDEyMzQ1Njc4OWFiY2RlZg==');
   assert.deepEqual(cli.calls.at(-1), {
     method: 'updateGroup',
     params: { account: '+15550000001', name: 'Atlas', members: ['+15550000002'] },
@@ -7398,7 +7401,7 @@ test('Signal creates the group of a new nod, adopts existing groups and rejects 
     dataMessage: {
       timestamp: 4,
       message: 'Group hello',
-      groupInfo: { groupId: created.groupId },
+      groupInfo: { groupId: 'TmV3L0dyb3VwK0lkMDEyMzQ1Njc4OWFiY2RlZg==' },
     },
   });
   const { messages } = await pending;
@@ -7410,29 +7413,29 @@ test('Signal creates the group of a new nod, adopts existing groups and rejects 
   await transport.post({ ...group, text: 'Hi everyone' });
   assert.deepEqual(cli.calls.at(-1)?.params, {
     account: '+15550000001',
-    groupId: created.groupId,
+    groupId: 'TmV3L0dyb3VwK0lkMDEyMzQ1Njc4OWFiY2RlZg==',
     message: 'Hi everyone',
   });
 
-  transport.adoptGroups!({ channelId: 'signal', groupIds: ['group.ADOPTED0'] });
+  transport.adoptGroups!({ channelId: 'signal', groupIds: ['group.QWRvcHRlZDA='] });
   const adopted = drainSignal(transport, ({ messages }) => messages.length === 1);
   await cli.emit({
     sourceNumber: '+15550000002',
-    dataMessage: { timestamp: 5, message: 'Old group', groupInfo: { groupId: 'group.ADOPTED0' } },
+    dataMessage: { timestamp: 5, message: 'Old group', groupInfo: { groupId: 'QWRvcHRlZDA=' } },
   });
-  assert.equal((await adopted).messages[0].threadId, 'group.ADOPTED0');
+  assert.equal((await adopted).messages[0].threadId, 'group.QWRvcHRlZDA=');
 
-  cli.setGroupId('group.0m1xSECOND');
+  cli.setGroupId('U2Vjb25k');
   assert.equal(
     (await transport.createGroup!({ channelId: 'signal', name: 'Bell', members: [] })).groupId,
-    'group.0m1xSECOND',
+    'group.U2Vjb25k',
   );
   cli.setGroupId('not-an-id');
   await assert.rejects(
     transport.createGroup!({ channelId: 'signal', name: 'Bad', members: [] }),
     /no group id was returned/,
   );
-  cli.setGroupId('group.0m1xLATER');
+  cli.setGroupId('TGF0ZXI=');
 });
 
 test('Signal Note to Self chats with the linked account and ignores its own echoes', async (t) => {
@@ -7850,7 +7853,7 @@ test('Signal adds a sender only after it proves possession with the code shown i
   const fake = fakeSignalProcess((method) => {
     if (method === 'listAccounts') return [{ number: '+15550000002' }];
     if (method === 'send') return { timestamp: 1_800_000_000_321, results: [{ type: 'SUCCESS' }] };
-    if (method === 'updateGroup') return { groupId: 'group.bm9k' };
+    if (method === 'updateGroup') return { groupId: 'bm9k' };
     return {};
   });
   const transport = combineMessagingTransports(
@@ -7913,7 +7916,7 @@ test('Signal adds a sender only after it proves possession with the code shown i
       dataMessage: {
         timestamp: 5,
         message: group.token,
-        groupInfo: { groupId: 'group.c3ludGhldGlj' },
+        groupInfo: { groupId: 'c3ludGhldGlj' },
       },
     },
   });
@@ -7994,12 +7997,10 @@ test('Signal adds a sender only after it proves possession with the code shown i
     },
   });
   accepted.length = 0;
-  fake.notify(inGroup(8, 'group.c3ludGhldGlj', { sourceNumber: '+15550000009' }));
+  fake.notify(inGroup(8, 'c3ludGhldGlj', { sourceNumber: '+15550000009' }));
+  fake.notify(inGroup(9, 'bm9k', { sourceNumber: '+15550000077', sourceName: 'Added Later' }));
   fake.notify(
-    inGroup(9, 'group.bm9k', { sourceNumber: '+15550000077', sourceName: 'Added Later' }),
-  );
-  fake.notify(
-    inGroup(10, 'group.bm9k', {
+    inGroup(10, 'bm9k', {
       sourceNumber: '+15550000009',
       sourceUuid: '1f9e2d4c-1b3a-4c5d-8e6f-7a8b9c0d1e2f',
     }),
@@ -8066,7 +8067,7 @@ test('Signal adds a sender only after it proves possession with the code shown i
     account: '+15550000003',
     envelope: {
       sourceNumber: '+15550000009',
-      dataMessage: { timestamp: 12, message: 'In a group', groupInfo: { groupId: 'group.bm9k' } },
+      dataMessage: { timestamp: 12, message: 'In a group', groupInfo: { groupId: 'bm9k' } },
     },
   });
   await settled();

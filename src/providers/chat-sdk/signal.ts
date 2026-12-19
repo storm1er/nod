@@ -71,10 +71,15 @@ const envelope = z.object({
 
 export type SignalEnvironment = Record<string, string | undefined>;
 
+const cliGroupId = /^[A-Za-z0-9+/]{4,96}={0,2}$/;
+
+function nodGroupId(id: unknown) {
+  return typeof id === 'string' && cliGroupId.test(id) ? `group.${id}` : undefined;
+}
+
 function inboundGroupId(value: unknown) {
   if (typeof value !== 'object' || value === null) return undefined;
-  const id = (value as { groupId?: unknown }).groupId ?? (value as { id?: unknown }).id;
-  return typeof id === 'string' && signalGroupId.test(id) ? id : undefined;
+  return nodGroupId((value as { groupId?: unknown }).groupId ?? (value as { id?: unknown }).id);
 }
 
 export interface SignalConnection {
@@ -481,7 +486,7 @@ export function createSignalTransport(
       input.accountId !== account
     )
       throw new Error('The Signal target is unavailable.');
-    if (groups.has(input.threadId)) return { groupId: input.threadId };
+    if (groups.has(input.threadId)) return { groupId: input.threadId.slice('group.'.length) };
     if (input.threadId !== owner() && !allowed(input.threadId))
       throw new Error('The Signal target is unavailable.');
     return input.threadId === owner() && noteToSelf()
@@ -1001,11 +1006,12 @@ export function createSignalTransport(
       const result = z
         .object({ groupId: z.string() })
         .parse(await rpc('updateGroup', { name: input.name, members }));
-      if (!signalGroupId.test(result.groupId))
+      const groupId = nodGroupId(result.groupId);
+      if (!groupId)
         throw new SignalRpcError('Signal group creation failed: no group id was returned.');
-      groups.add(result.groupId);
+      groups.add(groupId);
       channel.groupIds = [...groups];
-      return { groupId: result.groupId };
+      return { groupId };
     },
     async claim(input) {
       if (input.channelId !== 'signal') throw new Error('Sender confirmation is unavailable.');
