@@ -400,7 +400,13 @@ export function createSignalTransport(
     | {
         token: string;
         expiresAt: number;
-        candidate?: { sender: string; senderName?: string; group: boolean; text: string };
+        candidate?: {
+          sender: string;
+          senderIds: string[];
+          senderName?: string;
+          group: boolean;
+          text: string;
+        };
       }
     | undefined;
   const registering = mode === 'managed' && env.SIGNAL_REGISTER === 'true';
@@ -425,7 +431,7 @@ export function createSignalTransport(
   const reactions: InboundReaction[] = [];
   const sent = new Map<number, number>();
   const reacted = new Map<string, string>();
-  const groupAuthors = new Map<string, string>();
+  const authors = new Map<string, string>();
   let state: ChannelLinkStatus = { state: 'connecting' };
   let pairingId = randomUUID();
   let linking: string | undefined;
@@ -531,6 +537,7 @@ export function createSignalTransport(
     let sender: string | undefined;
     let message: z.infer<typeof dataMessage> | undefined;
     let self = false;
+    let ids: string[] = [];
     if (value.syncMessage) {
       const synced = value.syncMessage.sentMessage;
       if (!synced || !noteToSelf()) return;
@@ -542,7 +549,7 @@ export function createSignalTransport(
       self = true;
     } else {
       const uuid = value.sourceUuid?.toLowerCase();
-      const ids = [
+      ids = [
         value.sourceNumber ?? (signalNumber.test(value.source ?? '') ? value.source! : undefined),
         uuid && signalAccountId.test(uuid) ? uuid : undefined,
       ].filter((id): id is string => Boolean(id));
@@ -556,7 +563,12 @@ export function createSignalTransport(
     if (!message) return;
     if (
       !self &&
-      propose(groupMessage ? group : sender, groupMessage, value.sourceName, message.message ?? '')
+      propose(
+        groupMessage ? (group ? [group] : []) : ids,
+        groupMessage,
+        value.sourceName,
+        message.message ?? '',
+      )
     )
       return;
     if (groupMessage) {
@@ -581,7 +593,10 @@ export function createSignalTransport(
     ].slice(0, 10);
     const text = (message.message ?? '').trim();
     if (!text && !files.length) return;
-    if (group && sender) groupAuthors.set(String(message.timestamp), sender);
+    if (sender) {
+      authors.set(String(message.timestamp), sender);
+      if (authors.size > 500) authors.delete(authors.keys().next().value!);
+    }
     incoming.push({
       channelId: 'signal',
       accountId: account,
@@ -597,15 +612,16 @@ export function createSignalTransport(
   }
 
   function propose(
-    entry: string | undefined,
+    entries: string[],
     group: boolean,
     name: string | null | undefined,
     text: string,
   ) {
-    if (!claim || claim.candidate || !entry || Date.now() > claim.expiresAt) return false;
+    if (!claim || claim.candidate || !entries.length || Date.now() > claim.expiresAt) return false;
     if (!text.toUpperCase().includes(claim.token)) return false;
     claim.candidate = {
-      sender: entry,
+      sender: entries[0],
+      senderIds: entries,
       group,
       text: text.trim().slice(0, 500),
       ...(name?.trim() ? { senderName: name.trim().slice(0, 120) } : {}),
@@ -898,9 +914,8 @@ export function createSignalTransport(
       const destination = target(input);
       const ids: string[] = [];
       const quoteAuthor =
-        'groupId' in destination
-          ? (groupAuthors.get(input.replyToMessageId ?? '') ?? account)
-          : account;
+        authors.get(input.replyToMessageId ?? '') ??
+        ('recipient' in destination ? (destination.recipient?.[0] ?? account) : account);
       const quote =
         input.replyToMessageId && /^\d{1,16}$/.test(input.replyToMessageId)
           ? { quoteTimestamp: Number(input.replyToMessageId), quoteAuthor }
@@ -959,11 +974,8 @@ export function createSignalTransport(
           ...destination,
           emoji: input.reaction ?? previous,
           targetAuthor:
-            'groupId' in destination
-              ? (groupAuthors.get(input.messageId) ?? account)
-              : 'noteToSelf' in destination
-                ? account
-                : destination.recipient[0],
+            authors.get(input.messageId) ??
+            ('recipient' in destination ? (destination.recipient?.[0] ?? account) : account),
           targetTimestamp: Number(input.messageId),
           ...(input.reaction ? {} : { remove: true }),
         },
@@ -978,7 +990,7 @@ export function createSignalTransport(
       const destination = target(input);
       if (
         'noteToSelf' in destination ||
-        ('groupId' in destination && !groupAuthors.has(input.messageId)) ||
+        ('groupId' in destination && !authors.has(input.messageId)) ||
         !channel.available
       )
         return;

@@ -5147,7 +5147,7 @@ test(
 async function createFixtureTables(pool: pg.Pool, owner: string) {
   await pool.query(`${locksTable};
     CREATE TABLE threads(id uuid PRIMARY KEY,owner_id text NOT NULL,status text NOT NULL DEFAULT 'idle',created_at timestamptz NOT NULL DEFAULT now(),archived_at timestamptz);
-    CREATE TABLE bots(id uuid PRIMARY KEY,owner_id text NOT NULL,name text NOT NULL DEFAULT '',job text NOT NULL DEFAULT '',instructions text NOT NULL DEFAULT '',created_at timestamptz NOT NULL DEFAULT now(),archived_at timestamptz);
+    CREATE TABLE bots(id uuid PRIMARY KEY,owner_id text NOT NULL,name text NOT NULL DEFAULT '',job text NOT NULL DEFAULT '',instructions text NOT NULL DEFAULT '',created_at timestamptz NOT NULL DEFAULT now(),group_id text,archived_at timestamptz);
     CREATE TABLE turns(id uuid PRIMARY KEY,parent_turn_id uuid,bot_id uuid,owner_id text NOT NULL,thread_id uuid NOT NULL REFERENCES threads(id),message_id uuid,source text NOT NULL DEFAULT 'user',source_id text UNIQUE,channel text NOT NULL DEFAULT 'web',channel_source_id text,status text NOT NULL DEFAULT 'queued',waiting_reason text,handoff_browser_id text,background boolean NOT NULL DEFAULT false,withdrawn boolean NOT NULL DEFAULT false,created_at timestamptz NOT NULL DEFAULT now(),started_at timestamptz,finished_at timestamptz,session_id uuid GENERATED ALWAYS AS (CASE WHEN background THEN id ELSE thread_id END) STORED);
     CREATE TABLE messages(id uuid PRIMARY KEY,owner_id text NOT NULL,role text NOT NULL,text text NOT NULL,thread_id uuid REFERENCES threads(id),turn_id uuid REFERENCES turns(id),attachments jsonb NOT NULL DEFAULT '[]',presentation jsonb,answer_choices jsonb,reply_to_message_id uuid,delivered_channel text,approval_answer boolean,assistant_reaction text,assistant_reacted_at timestamptz,hidden_at timestamptz,bot_id uuid,created_at timestamptz NOT NULL DEFAULT now())`);
   await pool.query(`ALTER TABLE messages ADD COLUMN speaker_bot_id uuid, ADD COLUMN quiet boolean DEFAULT false;
@@ -7235,7 +7235,7 @@ test('Signal accepts only the allowed number in private chats and replies throug
       textStyle: ['0:4:BOLD', '10:10:MONOSPACE'],
       attachments: [`data:text/plain;filename=report_one.txt;base64,${bytes.toString('base64')}`],
       quoteTimestamp: 5,
-      quoteAuthor: '+15550000001',
+      quoteAuthor: '+15550000002',
     },
   });
 
@@ -7910,6 +7910,16 @@ test('Signal adds a sender only after it proves possession with the code shown i
   const groupClaim = await transport.claim!({ channelId: 'signal', action: 'read' });
   assert.equal(groupClaim.sender, 'group.c3ludGhldGlj');
   assert.equal(groupClaim.group, true);
+  await transport.claim!({ channelId: 'signal', action: 'close' });
+  const both = await transport.claim!({ channelId: 'signal', action: 'start' });
+  fake.notify(direct(7, both.token!, { sourceNumber: '+15550000008', sourceUuid: friend }));
+  await until(
+    async () =>
+      (await transport.claim!({ channelId: 'signal', action: 'read' })).state === 'received',
+  );
+  const bothClaim = await transport.claim!({ channelId: 'signal', action: 'read' });
+  assert.equal(bothClaim.sender, '+15550000008');
+  assert.deepEqual(bothClaim.senderIds, ['+15550000008', friend]);
 
   const allowed = combineMessagingTransports(
     createSignalTransport(
@@ -7939,10 +7949,23 @@ test('Signal adds a sender only after it proves possession with the code shown i
     accountId: '+15550000002',
     threadId: friend,
     text: 'Reply',
+    replyToMessageId: '6',
   });
-  assert.deepEqual(fake.calls.filter((call) => call.method === 'send').at(-1)?.params.recipient, [
+  const reply = fake.calls.filter((call) => call.method === 'send').at(-1)?.params;
+  assert.deepEqual(reply?.recipient, [friend]);
+  assert.equal(reply?.quoteAuthor, friend);
+  await allowed.react!({
+    channelId: 'signal',
+    accountId: '+15550000002',
+    threadId: friend,
+    messageId: '6',
+    reaction: '👍',
+    signal: new AbortController().signal,
+  });
+  assert.equal(
+    fake.calls.filter((call) => call.method === 'sendReaction').at(-1)?.params.targetAuthor,
     friend,
-  ]);
+  );
   assert.deepEqual(
     await allowed.createGroup!({ channelId: 'signal', name: 'Theo', members: [friend] }),
     { groupId: 'group.bm9k' },

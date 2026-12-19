@@ -74,6 +74,10 @@ export async function channelGroupBot(
     )
   ).rows[0]?.bot_id;
 }
+const ownGroupSql = (message: string, inbox: string) =>
+  `EXISTS (SELECT 1 FROM bots gb WHERE gb.id=${message}.bot_id AND gb.owner_id=${message}.owner_id
+    AND gb.archived_at IS NULL AND ${inbox}.provider='signal' AND gb.group_id=${inbox}.thread_id
+    AND ${inbox}.turn_id=${message}.turn_id)`;
 const activeRelaySql = `m.bot_id=t.bot_id AND t.state='open' AND NOT ${laterSupersedingTurnSql}
   AND (t.report_main OR EXISTS (SELECT 1 FROM tasks parent
     WHERE parent.owner_id=t.owner_id AND parent.id=t.coordinator_id AND parent.state='open'))`;
@@ -1349,7 +1353,14 @@ export async function createChannels(pool: Pool, options: ChannelOptions) {
         : undefined;
       if (
         !permitted(row) ||
-        (row.conversation_thread_id && currentThread?.id !== row.conversation_thread_id)
+        (row.conversation_thread_id && currentThread?.id !== row.conversation_thread_id) ||
+        (row.provider === 'signal' &&
+          (
+            await client.query(
+              'SELECT 1 FROM bots WHERE owner_id=$1 AND group_id=$2 AND archived_at IS NOT NULL',
+              [ownerId, row.thread_id],
+            )
+          ).rowCount)
       ) {
         await client.query(
           "UPDATE channel_inbox SET state='discarded' WHERE source_id=$1 AND owner_id=$2",
@@ -1488,7 +1499,8 @@ export async function createChannels(pool: Pool, options: ChannelOptions) {
       JOIN channel_inbox i ON i.channel=u.channel AND i.owner_id=m.owner_id AND i.created_at<=m.created_at
         AND (u.channel_source_id IS NULL OR i.source_id=u.channel_source_id)
       WHERE m.role='assistant' AND m.owner_id=$1 AND m.hidden_at IS NULL AND i.state<>'pending' AND u.channel<>'web'
-        AND m.bot_id IS NULL AND m.speaker_bot_id IS NULL AND NOT EXISTS (SELECT 1 FROM channel_outbox q WHERE q.message_id=m.id)
+        AND (m.bot_id IS NULL OR ${ownGroupSql('m', 'i')}) AND m.speaker_bot_id IS NULL
+        AND NOT EXISTS (SELECT 1 FROM channel_outbox q WHERE q.message_id=m.id)
       ORDER BY m.id,(i.turn_id IS NOT DISTINCT FROM m.turn_id) DESC,i.received_at DESC,i.source_id
       ON CONFLICT(message_id) DO NOTHING`,
       [ownerId],
@@ -1535,8 +1547,8 @@ export async function createChannels(pool: Pool, options: ChannelOptions) {
           WHERE i.owner_id=m.owner_id AND i.channel='signal' AND i.thread_id=b.group_id
           ORDER BY (i.state='discarded'),i.received_at DESC,i.source_id LIMIT 1) a
       WHERE m.owner_id=$1 AND m.role='assistant' AND m.hidden_at IS NULL
-        AND (m.speaker_bot_id=t.bot_id OR (${activeRelaySql} AND NOT m.quiet AND u.status IN ('waiting','failed')
-          AND m.id=(SELECT q.id FROM messages q WHERE q.turn_id=u.id AND q.owner_id=u.owner_id AND q.role='assistant' ORDER BY q.created_at DESC,q.id DESC LIMIT 1)))
+        AND ${activeRelaySql} AND NOT m.quiet AND u.status IN ('waiting','failed')
+        AND m.id=(SELECT q.id FROM messages q WHERE q.turn_id=u.id AND q.owner_id=u.owner_id AND q.role='assistant' ORDER BY q.created_at DESC,q.id DESC LIMIT 1)
         AND NOT EXISTS(SELECT 1 FROM channel_outbox o WHERE o.message_id=m.id)
       ON CONFLICT(message_id) DO NOTHING`,
       [ownerId],
@@ -1556,7 +1568,9 @@ export async function createChannels(pool: Pool, options: ChannelOptions) {
        AND (m.bot_id IS NULL OR EXISTS (
          SELECT 1 FROM turns u JOIN tasks t ON t.id=u.task_id AND t.owner_id=u.owner_id
          WHERE u.id=m.turn_id AND u.owner_id=m.owner_id
-           AND u.status IN ('waiting','failed') AND ${activeRelaySql}))
+           AND u.status IN ('waiting','failed') AND ${activeRelaySql})
+         OR EXISTS (SELECT 1 FROM channel_inbox i WHERE i.source_id=o.source_id AND i.owner_id=m.owner_id
+           AND ${ownGroupSql('m', 'i')}))
        AND (m.answer_choices IS NULL OR ${pendingAnswerChoicesSql})
        AND (m.thread_id IS NULL OR EXISTS (
          SELECT 1 FROM threads th WHERE th.id=m.thread_id AND th.owner_id=$2 AND th.archived_at IS NULL FOR SHARE))`,
@@ -1578,7 +1592,8 @@ export async function createChannels(pool: Pool, options: ChannelOptions) {
         SELECT o.message_id FROM channel_outbox o JOIN channel_inbox i ON i.source_id=o.source_id JOIN messages m ON m.id=o.message_id WHERE o.state='pending' AND i.owner_id=$1 AND m.owner_id=$1 AND NOT(i.provider=ANY($3::text[])) ORDER BY m.created_at,m.id FOR UPDATE OF o SKIP LOCKED LIMIT 1
       ) RETURNING message_id,source_id,presentation
     ) SELECT c.message_id,m.owner_id,m.thread_id AS message_thread_id,i.provider,i.account_id,i.sender_id,i.thread_id,m.text,m.attachments,m.reply_to_message_id,c.presentation,m.presentation AS message_presentation,m.answer_choices,(${pendingAnswerChoicesSql}) AS answer_choices_pending,
-      (SELECT b.name FROM bots b WHERE b.id=COALESCE(m.speaker_bot_id,m.bot_id) AND b.owner_id=m.owner_id) AS speaker,
+      (SELECT b.name FROM bots b WHERE b.id=COALESCE(m.speaker_bot_id,m.bot_id) AND b.owner_id=m.owner_id
+        AND b.group_id IS DISTINCT FROM i.thread_id) AS speaker,
       EXISTS (SELECT 1 FROM turns u WHERE u.id=m.turn_id AND u.owner_id=m.owner_id AND u.handoff_browser_id IS NOT NULL
         AND m.id=(SELECT id FROM messages WHERE turn_id=u.id AND owner_id=u.owner_id AND role='assistant' ORDER BY created_at DESC,id DESC LIMIT 1)) AS browser_handoff
       FROM claimed c JOIN channel_inbox i ON i.source_id=c.source_id JOIN messages m ON m.id=c.message_id`,

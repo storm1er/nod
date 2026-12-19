@@ -988,7 +988,7 @@ export async function createChannelSettings(
                 'This confirmation is no longer waiting. Start again and send the new code.',
               );
             await options.claim!('close');
-            return saveSenders((current) => [...current, input.sender]);
+            return saveSenders((current) => [...current, ...(claim.senderIds ?? [input.sender])]);
           });
         },
       );

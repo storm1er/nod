@@ -466,6 +466,7 @@ export interface ChannelSenderClaim {
   address?: string;
   expiresAt?: string;
   sender?: string;
+  senderIds?: string[];
   senderName?: string;
   group?: boolean;
   text?: string;

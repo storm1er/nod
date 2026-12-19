@@ -1754,7 +1754,7 @@ test(
 );
 
 test(
-  'Signal groups adopt the bot group, route group messages to the bot and deliver bot replies with the From speaker prefix',
+  'Signal groups adopt the bot group, deliver its replies there without a speaker prefix and drop an archived bot group',
   { skip: !process.env.TEST_DATABASE_URL },
   async (t) => {
     const { pool, threadId, posts, receive, create, transport } = await outboxFixture(
@@ -1797,28 +1797,53 @@ test(
         botId,
       );
 
-      const turnId = randomUUID();
+      const answer = randomUUID();
+      await pool.query(
+        "INSERT INTO messages(id,owner_id,role,text,thread_id,turn_id,bot_id,created_at) VALUES($1,'local-development','assistant','All done',$2,$3,$4,now()+interval '1 second')",
+        [answer, threadId, submitted.turn_id, botId],
+      );
+      await channels.drain();
+      await until(() => posts.length === 1);
+      assert.deepEqual(posts[0], { threadId: 'group.ATLAS0', text: 'All done' });
+
       const taskId = randomUUID();
-      const messageId = randomUUID();
+      const working = randomUUID();
+      const question = randomUUID();
       await pool.query(
         "INSERT INTO tasks(id,owner_id,bot_id,state,report_main) VALUES($1,'local-development',$2,'open',true)",
         [taskId, botId],
       );
       await pool.query(
-        "INSERT INTO turns(id,owner_id,thread_id,task_id,channel,status,channel_source_id) VALUES($1,'local-development',$2,$3,'signal','waiting',$4)",
-        [turnId, threadId, taskId, 'channel:signal:bot:100'],
+        "INSERT INTO turns(id,owner_id,thread_id,task_id,channel,status,waiting_reason) VALUES($1,'local-development',$2,$3,'web','waiting','question')",
+        [working, threadId, taskId],
       );
       await pool.query(
-        "INSERT INTO messages(id,owner_id,role,text,thread_id,turn_id,bot_id,speaker_bot_id,created_at) VALUES($1,'local-development','assistant','All done',$2,$3,$4,$4,now()+interval '1 second')",
-        [messageId, threadId, turnId, botId],
+        "INSERT INTO messages(id,owner_id,role,text,thread_id,turn_id,bot_id,created_at) VALUES($1,'local-development','assistant','Which date?',$2,$3,$4,now()+interval '2 seconds')",
+        [question, threadId, working, botId],
       );
       await channels.drain();
-      await until(() => posts.length === 1);
-      assert.deepEqual(posts[0], { threadId: 'group.ATLAS0', text: 'From Atlas - All done' });
+      await until(() => posts.length === 2);
+      assert.deepEqual(posts[1], { threadId: 'group.ATLAS0', text: 'Which date?' });
       assert.deepEqual(
-        (await pool.query('SELECT state FROM channel_outbox WHERE message_id=$1', [messageId]))
-          .rows,
-        [{ state: 'sent' }],
+        (
+          await pool.query(
+            'SELECT state FROM channel_outbox WHERE message_id=ANY($1::uuid[]) ORDER BY state',
+            [[answer, question]],
+          )
+        ).rows,
+        [{ state: 'sent' }, { state: 'sent' }],
+      );
+
+      await pool.query('UPDATE bots SET archived_at=now() WHERE id=$1', [botId]);
+      receive('111', '101', 'group.ATLAS0', 'Anyone there?');
+      await channels.drain();
+      assert.deepEqual(
+        (
+          await pool.query(
+            "SELECT state FROM channel_inbox WHERE source_id='channel:signal:bot:101'",
+          )
+        ).rows,
+        [{ state: 'discarded' }],
       );
     } finally {
       await channels.close();
@@ -5319,21 +5344,27 @@ test(
         url: '/api/channel-settings/signal/claim',
       });
       assert.equal(started.json().state, 'waiting');
-      claim = { ...claim, state: 'received', sender: friend, text: 'NOD-AB12' };
+      claim = {
+        ...claim,
+        state: 'received',
+        sender: '+15550000009',
+        senderIds: ['+15550000009', friend],
+        text: 'NOD-AB12',
+      };
       const accept = (sender: string) =>
         app.inject({
           method: 'POST',
           url: '/api/channel-settings/signal/claim/accept',
           payload: { token: 'NOD-AB12', sender },
         });
-      assert.equal((await accept('+15550000007')).statusCode, 400);
-      assert.equal(applied.SIGNAL_ALLOWED_SENDERS, undefined);
-      const added = await accept(friend);
-      assert.equal(added.statusCode, 200);
-      assert.deepEqual(added.json().channel.allowedSenders, [friend]);
-      assert.equal(applied.SIGNAL_ALLOWED_SENDERS, friend);
-      assert.equal(claim.state, 'closed');
       assert.equal((await accept(friend)).statusCode, 400);
+      assert.equal(applied.SIGNAL_ALLOWED_SENDERS, undefined);
+      const added = await accept('+15550000009');
+      assert.equal(added.statusCode, 200);
+      assert.deepEqual(added.json().channel.allowedSenders, ['+15550000009', friend]);
+      assert.equal(applied.SIGNAL_ALLOWED_SENDERS, `+15550000009\n${friend}`);
+      assert.equal(claim.state, 'closed');
+      assert.equal((await accept('+15550000009')).statusCode, 400);
       assert.equal((await allowlist({ allowedSenders: [] })).statusCode, 200);
 
       signal = { state: 'connected', pairingId: signal.pairingId, accountHandle: '+15550000001' };
