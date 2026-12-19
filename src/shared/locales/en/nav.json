@@ -5,5 +5,21 @@
   "apps": "Apps",
   "channels": "Channels",
   "usage": "Usage",
-  "vault": "Vault"
+  "vault": "Vault",
+  "tasksSubtitle": "Every schedule in one place.",
+  "chats": "Chats",
+  "newNod": "New nod",
+  "askMeAnything": "Ask me anything",
+  "working": "Working",
+  "unread": "Unread",
+  "needsYou": "Needs you",
+  "needsYouCount": "{count, plural, one {Needs you} other {# need you}}",
+  "needsYouDetail": "Needs you: {question}",
+  "runningCount": "{count, plural, one {# running} other {# running}}",
+  "noMessages": "No messages yet",
+  "youPreview": "You: {text}",
+  "noJobYet": "No job yet",
+  "mainAssistant": "Your main assistant",
+  "closeSettings": "Close settings",
+  "settingsFor": "{name} settings"
 }

@@ -5,5 +5,21 @@
   "apps": "Apps",
   "channels": "Canaux",
   "usage": "Utilisation",
-  "vault": "Coffre-fort"
+  "vault": "Coffre-fort",
+  "tasksSubtitle": "Toutes vos tâches planifiées au même endroit.",
+  "chats": "Discussions",
+  "newNod": "Nouveau nod",
+  "askMeAnything": "Demandez-moi tout",
+  "working": "En cours",
+  "unread": "Non lu",
+  "needsYou": "Attend votre réponse",
+  "needsYouCount": "{count, plural, one {Attend votre réponse} other {# attendent votre réponse}}",
+  "needsYouDetail": "Attend votre réponse : {question}",
+  "runningCount": "{count, plural, one {# en cours} other {# en cours}}",
+  "noMessages": "Pas encore de messages",
+  "youPreview": "Vous : {text}",
+  "noJobYet": "Pas encore de tâche",
+  "mainAssistant": "Votre assistant principal",
+  "closeSettings": "Fermer les réglages",
+  "settingsFor": "Réglages de {name}"
 }

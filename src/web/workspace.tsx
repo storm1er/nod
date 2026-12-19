@@ -1,4 +1,5 @@
 import { plainText } from '../shared/plain-text';
+import { useTranslation } from 'react-i18next';
 import { lazy, Suspense, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft } from './components/common-icons';
 import { ChatTop, BotNav, PanelProvider, NewBotDialog, Toasts, newBot } from './components/bots';
@@ -139,6 +140,7 @@ export default function WorkspaceView({
   covered = false,
   onReturnToMemory,
 }: WorkspaceProps & { appState: ReturnType<typeof useAppState> }) {
+  const { t } = useTranslation('common');
   const { state, streams, error, connected, refresh, resetConversation, persistBotStreams } =
     appState;
   const unread = useChatUnread(session.user!.id, state);
@@ -326,7 +328,7 @@ export default function WorkspaceView({
         onAsk={(text) => askInChat(text, path === '/' ? undefined : openBot?.id)}
       >
         <a href="#workspace" className="skip-link">
-          Skip to content
+          {t('skipToContent')}
         </a>
         <Sidebar
           nav={
@@ -341,7 +343,7 @@ export default function WorkspaceView({
               path={path}
               unread={(bot) => chatUnread(bot, chatCursors)}
               onNavigate={navigate}
-              onSettings={(trigger) => account.onSettings('General', trigger)}
+              onSettings={(trigger) => account.onSettings('general', trigger)}
               rail={panelHidden}
             />
           }
@@ -451,16 +453,16 @@ export default function WorkspaceView({
                   !(openBotId && (openBot || !state || botRemoved)) &&
                   !sidebarItems.some((item) => item.path === path) && (
                     <div className="empty-state">
-                      <h1>This page isn’t here.</h1>
+                      <h1>{t('pageNotFound')}</h1>
                       <Button variant="outline" onClick={() => navigate('/')}>
                         <ArrowLeft size={16} />
-                        Back to chat
+                        {t('backToChat')}
                       </Button>
                     </div>
                   )}
                 {state && (error || !connected) && (
                   <div className="connection-notice">
-                    <Notice kind={error ? 'error' : 'info'}>{error || 'Reconnecting…'}</Notice>
+                    <Notice kind={error ? 'error' : 'info'}>{error || t('reconnecting')}</Notice>
                   </div>
                 )}
               </main>

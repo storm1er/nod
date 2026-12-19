@@ -1,4 +1,5 @@
 import { plainText } from '../../shared/plain-text';
+import { useTranslation } from 'react-i18next';
 import {
   useEffect,
   useId,
@@ -56,6 +57,7 @@ export default function ChatSearch({
   >;
   onChoose(action: () => void): void;
 }) {
+  const { t } = useTranslation('common');
   const author = bots.find((bot) => bot.id === botId)?.name ?? 'Nod';
   const drawer = useArtifactDrawer();
   const dateFormat = useDateFormat();
@@ -115,7 +117,7 @@ export default function ChatSearch({
       ? [
           {
             id: 'reuse',
-            label: 'Use selected file in message',
+            label: t('useSelectedFile'),
             action: (capture: ReturnType<typeof analyticsForCurrentSession>) =>
               reuseFile(selectedFile, 'commands', capture),
           },
@@ -123,31 +125,31 @@ export default function ChatSearch({
       : []),
     {
       id: 'new-bot',
-      label: 'New nod',
+      label: t('nav:newNod'),
       action: () => newBot('commands'),
     },
     ...bots
       .filter((bot) => bot.id !== botId)
       .map((bot) => ({
         id: `bot:${bot.id}`,
-        label: `Open ${bot.name}`,
+        label: t('openPage', { name: bot.name }),
         action: () => navigate(botPath(bot.id)),
       })),
     ...sidebarItems.map((item) => ({
       id: item.path,
-      label: `Open ${item.label}`,
+      label: t('openPage', { name: t(`nav:${item.labelKey}`) }),
       action: () => navigate(item.path),
     })),
     ...files.map((file) => ({
       id: file.id,
-      label: `Preview ${file.name}`,
+      label: t('previewFile', { name: file.name }),
       action: () => drawer.open(file.id),
     })),
     ...tasks
       .filter((task) => task.messageId)
       .map((task) => ({
         id: task.id,
-        label: `Go to ${task.title}`,
+        label: t('goTo', { name: task.title }),
         action: () => focusMessage(task.messageId!, botId),
       })),
   ]
@@ -206,7 +208,7 @@ export default function ChatSearch({
           }}
         />
         <div className="chat-tool-results" aria-busy={loading}>
-          <Autocomplete.List aria-label={mode === 'find' ? 'Search results' : 'Commands'}>
+          <Autocomplete.List aria-label={mode === 'find' ? t('searchResults') : t('commands')}>
             {entries.map((entry, index) => {
               const message = 'message' in entry ? entry.message : undefined;
               let snippet = '';
@@ -219,7 +221,8 @@ export default function ChatSearch({
                     ? plainText(message.snippet)
                     : text
                       ? `${start > 0 ? '…' : ''}${text.slice(start, start + 220)}${text.length > start + 220 ? '…' : ''}`
-                      : message.attachments.map((item) => item.name).join(', ') || 'Audio message';
+                      : message.attachments.map((item) => item.name).join(', ') ||
+                        t('audioMessage');
               }
               return (
                 <Autocomplete.Item
@@ -233,7 +236,7 @@ export default function ChatSearch({
                   {message ? (
                     <>
                       <span className="chat-search-meta">
-                        <strong>{message.role === 'user' ? 'You' : author}</strong>
+                        <strong>{message.role === 'user' ? t('you') : author}</strong>
                         <time dateTime={message.createdAt}>
                           {formatDateTime(message.createdAt, dateFormat)}
                         </time>
@@ -251,7 +254,7 @@ export default function ChatSearch({
             })}
           </Autocomplete.List>
           {loading ? (
-            <div className="chat-search-loading" role="status" aria-label="Searching messages">
+            <div className="chat-search-loading" role="status" aria-label={t('searchingMessages')}>
               {[0, 1, 2].map((item) => (
                 <div className="chat-search-skeleton" key={item} aria-hidden="true">
                   <Skeleton style={{ width: '28%' }} />
@@ -264,20 +267,20 @@ export default function ChatSearch({
             <div className="chat-search-state">
               <p role="alert">{error}</p>
               <Button variant="outline" size="sm" onClick={() => setAttempt((value) => value + 1)}>
-                Try again
+                {t('tryAgain')}
               </Button>
             </div>
           ) : !entries.length ? (
             <div className="chat-search-state" role={trimmedQuery ? 'status' : undefined}>
               {mode === 'commands' ? (
-                <p>No commands found.</p>
+                <p>{t('noCommands')}</p>
               ) : trimmedQuery ? (
                 <>
-                  <strong>No matching messages</strong>
-                  <p>Try another word or phrase.</p>
+                  <strong>{t('noMessagesFound')}</strong>
+                  <p>{t('tryAnotherPhrase')}</p>
                 </>
               ) : (
-                <p>Search by word, name, or phrase.</p>
+                <p>{t('searchHint')}</p>
               )}
             </div>
           ) : null}
@@ -286,20 +289,22 @@ export default function ChatSearch({
       <footer className="chat-search-help">
         <span className="chat-search-count" role="status">
           {loading
-            ? 'Searching…'
+            ? t('searching')
             : error
               ? ''
               : entries.length
-                ? `${entries.length} ${mode === 'find' ? (entries.length === 1 ? 'message' : 'messages') : 'commands'}`
+                ? mode === 'find'
+                  ? t('messagesCount', { count: entries.length })
+                  : t('commandsCount', { count: entries.length })
                 : ''}
         </span>
         <span className="chat-search-keys" aria-hidden="true">
-          <span>↑ ↓ Navigate</span>
-          <span>↵ Open</span>
+          <span>{t('navigateKeys')}</span>
+          <span>{t('openKey')}</span>
         </span>
       </footer>
       <span id={`${id}-keys`} className="sr-only">
-        Use up and down arrows to choose a result, Enter to open, and Escape to close.
+        {t('searchKeysHelp')}
       </span>
     </>
   );

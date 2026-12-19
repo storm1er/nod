@@ -1,4 +1,18 @@
 {
+  "sections": {
+    "general": "General",
+    "notifications": "Notifications",
+    "models": "Models",
+    "voice": "Voice & audio",
+    "memory": "Memory",
+    "skills": "Skills",
+    "computer": "Computer use",
+    "privacy": "Privacy & data",
+    "usage": "Usage",
+    "vault": "Vault"
+  },
+  "sectionsAria": "Settings sections",
+  "needsAttention": "Needs attention",
   "appearance": {
     "heading": "Appearance",
     "theme": "Theme",

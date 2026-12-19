@@ -1,4 +1,18 @@
 {
+  "sections": {
+    "general": "Général",
+    "notifications": "Notifications",
+    "models": "Modèles",
+    "voice": "Voix et audio",
+    "memory": "Mémoire",
+    "skills": "Skills",
+    "computer": "Utilisation de l'ordinateur",
+    "privacy": "Confidentialité et données",
+    "usage": "Utilisation",
+    "vault": "Coffre-fort"
+  },
+  "sectionsAria": "Sections des réglages",
+  "needsAttention": "Nécessite votre attention",
   "appearance": {
     "heading": "Apparence",
     "theme": "Thème",
