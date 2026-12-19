@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { VaultActivity } from '../../shared/contracts';
 import { api, errorMessage } from '../lib/api';
 import { VaultActivityPages } from './vault-activity';
 import { Notice } from './ui';
 
 export function VaultCardPayments({ cardId }: { cardId: string }) {
+  const { t } = useTranslation('vault');
   const [activity, setActivity] = useState<VaultActivity | null>(null);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -22,13 +24,13 @@ export function VaultCardPayments({ cardId }: { cardId: string }) {
   return (
     <>
       {error && <Notice>{error}</Notice>}
-      <section className="vault-site-activity" aria-label="Payments">
+      <section className="vault-site-activity" aria-label={t('payments')}>
         {!activity ? null : activity.entries.length ? (
           <div className="statement">
             <VaultActivityPages activity={activity} item={cardId} />
           </div>
         ) : (
-          <p className="statement-empty">Nod hasn’t used this card yet.</p>
+          <p className="statement-empty">{t('neverUsedCard')}</p>
         )}
       </section>
     </>
