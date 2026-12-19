@@ -135,18 +135,26 @@ test('every catalog message parses and every value is non-empty', () => {
 test('the language registry answers code, direction and browser detection', () => {
   assert.ok(isLanguageCode('en'));
   assert.ok(isLanguageCode('fr'));
+  assert.ok(isLanguageCode('nl'));
+  assert.ok(isLanguageCode('he'));
   assert.ok(!isLanguageCode('xx'));
   assert.ok(!isLanguageCode(42));
   assert.equal(fallbackLanguage, 'en');
   assert.equal(languageDir('fr'), languages.fr.dir);
+  assert.equal(languageDir('he'), 'rtl');
+  assert.equal(languageDir('nl'), 'ltr');
   assert.equal(languageDir('xx'), 'ltr');
   assert.equal(languageDir(null), 'ltr');
   assert.equal(resolveLanguage(['fr-FR', 'fr', 'en']), 'fr');
   assert.equal(resolveLanguage(['de', 'fr']), 'fr');
   assert.equal(resolveLanguage(['fr', 'de']), 'fr');
+  assert.equal(resolveLanguage(['he-IL']), 'he');
+  assert.equal(resolveLanguage(['nl-BE']), 'nl');
   assert.equal(resolveLanguage([]), null);
   assert.equal(languages.en.name, 'English');
   assert.equal(languages.fr.name, 'Français');
+  assert.equal(languages.nl.name, 'Nederlands');
+  assert.equal(languages.he.name, 'עברית');
 });
 
 test('preferences accept only registered interface languages', async () => {

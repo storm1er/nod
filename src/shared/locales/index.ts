@@ -1,7 +1,9 @@
 import enResources from './en';
 import frResources from './fr';
+import heResources from './he';
+import nlResources from './nl';
 
-export type LanguageCode = 'en' | 'fr';
+export type LanguageCode = 'en' | 'fr' | 'he' | 'nl';
 export type LanguageDirection = 'ltr' | 'rtl';
 
 export interface Language {
@@ -15,11 +17,15 @@ export const fallbackLanguage: LanguageCode = 'en';
 export const languages: Record<LanguageCode, Language> = {
   en: { code: 'en', name: 'English', dir: 'ltr' },
   fr: { code: 'fr', name: 'Français', dir: 'ltr' },
+  he: { code: 'he', name: 'עברית', dir: 'rtl' },
+  nl: { code: 'nl', name: 'Nederlands', dir: 'ltr' },
 };
 
 export const translations: Record<LanguageCode, Record<string, object>> = {
   en: enResources,
   fr: frResources,
+  he: heResources,
+  nl: nlResources,
 };
 
 export function isLanguageCode(value: unknown): value is LanguageCode {
