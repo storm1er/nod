@@ -1,3 +1,4 @@
+import './lib/i18n';
 import { accessReady } from './bootstrap';
 import { configureAnalytics } from './lib/analytics';
 import { sessionStore } from './lib/session';
@@ -12,6 +13,7 @@ import './components/model-failure.css';
 import './components/private-entry.css';
 import './theme.css';
 import './tones.css';
+import './rtl.css';
 import './pages/secondary-pages.css';
 import './components/desktop-update-toast.css';
 import './components/connect-row.css';

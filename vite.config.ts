@@ -126,25 +126,25 @@ function startupAssets(): Plugin {
       input.add(entryChunk(/[\\/]web[\\/]lib[\\/]composer-editor\.ts$/));
       await measure('chat input', input, 500_000, 140_000);
       const files = entryFiles('index.html');
-      await measure('web entry', files, 550_000, 150_000);
+      await measure('web entry', files, 660_000, 178_000);
       files.add(entryChunk(/[\\/]web[\\/]workspace\.tsx$/));
-      await measure('workspace', files, 1_000_000, 275_000);
+      await measure('workspace', files, 1_100_000, 290_000);
       files.add(entryChunk(/[\\/]web[\\/]pages[\\/]chat\.tsx$/));
       for (const file of input) files.add(file);
       files.add(entryChunk(/[\\/]clay[\\/]surface\.js$/));
       for (const key of Object.keys(bundle))
         if (/^assets\/clay(?:-worker)?-[\w-]+\.js$/.test(key)) files.add(key);
-      await measure('chat', files, 1_790_000, 485_000);
+      await measure('chat', files, 1_900_000, 525_000);
       const analytics = chunks.find((chunk) =>
         /[\\/]web[\\/]lib[\\/]analytics-client\.ts$/.test(chunk.facadeModuleId ?? ''),
       );
       if (!analytics) this.error('The web build has no analytics client.');
       files.add(analytics.fileName);
-      await measure('chat with usage sharing', files, 2_200_000, 590_000);
+      await measure('chat with usage sharing', files, 2_310_000, 630_000);
       for (const file of analytics.dynamicImports) files.add(file);
       for (const file of Object.keys(bundle))
         if (/^assets\/survey-card-/.test(file)) files.add(file);
-      await measure('chat with surveys', files, 2_350_000, 640_000);
+      await measure('chat with surveys', files, 2_500_000, 685_000);
     },
   };
 }

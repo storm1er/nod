@@ -1,0 +1,67 @@
+{
+  "appearance": {
+    "heading": "Appearance",
+    "theme": "Theme",
+    "themeDescription": "Use light or dark colors, or follow your system setting.",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "language": "Language",
+    "languageDescription": "Language for menus, buttons and messages. Nod keeps answering in the language you write to it.",
+    "languageAutomatic": "Automatic ({language})",
+    "languageChoose": "Choose language",
+    "languageSearch": "Search languages",
+    "languageClear": "Clear language search",
+    "languageList": "Languages",
+    "languageEmpty": "No languages found.",
+    "fontSize": "Font size",
+    "fontDecrease": "Decrease font size",
+    "fontIncrease": "Increase font size",
+    "fontReset": "Reset font size to 100%",
+    "fontResetAction": "Reset"
+  },
+  "dateTime": {
+    "heading": "Date & time",
+    "exampleAria": "Date and time example",
+    "loadFailed": "Date and time settings could not be loaded.",
+    "region": "Region",
+    "regionDescription": "Date and number formatting.",
+    "regionChoose": "Choose region",
+    "regionSearch": "Search regions",
+    "regionPlaceholder": "Search country or region",
+    "regionClear": "Clear region search",
+    "regionList": "Regions",
+    "regionEmpty": "No regions found.",
+    "clock": "Clock",
+    "clock24": "24-hour",
+    "clock12": "12-hour",
+    "timeZone": "Time zone",
+    "timeZoneDescription": "Used for schedules and quiet hours."
+  },
+  "desktopApp": {
+    "heading": "Desktop app",
+    "openAtLogin": "Open at login",
+    "openAtLoginDescription": "Starts Nod in the background when you sign in.",
+    "keepAwake": "Keep this computer awake when plugged in",
+    "keepAwakeDescription": "Schedules and phone messages keep working. The screen still turns off, and closing the lid still sleeps."
+  },
+  "about": {
+    "heading": "About",
+    "community": "Community",
+    "communityDescription": "Talk with other Nod users on <0>Discord</0> or share ideas in the <1>n8n Labs forum</1>.",
+    "legal": "Legal",
+    "legalDescription": "<0>Terms of Use</0> · <1>Privacy policy</1>"
+  },
+  "preparation": {
+    "label": "Automatic preparation",
+    "description": "Prepare useful work from app changes. Spends from a $5 monthly allowance by default. Change it in Usage. Turning this off also pauses automatic email checks.",
+    "unpricedNotice": "{model} has no price, so automatic preparation can't stay within its allowance and doesn't run. In Models, choose a priced model or set a price for an OpenAI-compatible connection."
+  },
+  "quietHours": {
+    "label": "Quiet hours",
+    "description": "Pause routine preparation and notifications during these hours.",
+    "from": "From",
+    "until": "Until",
+    "loadFailed": "Quiet hours could not be loaded."
+  }
+}

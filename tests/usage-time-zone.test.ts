@@ -55,7 +55,12 @@ test('Usage uses the computer time zone for activity and opened logs', async (t)
   });
 
   const at = '2026-11-13T00:30:00.000Z';
-  const saved = { locale: 'en-GB', hourCycle: 'h23' as const, timeZone: 'America/Los_Angeles' };
+  const saved = {
+    locale: 'en-GB',
+    language: 'en',
+    hourCycle: 'h23' as const,
+    timeZone: 'America/Los_Angeles',
+  };
   setDateFormat(saved);
   const local = browserDateFormat(saved);
   assert.equal(local.timeZone, 'Europe/Lisbon');

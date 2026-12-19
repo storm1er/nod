@@ -1,0 +1,67 @@
+{
+  "appearance": {
+    "heading": "Apparence",
+    "theme": "Thème",
+    "themeDescription": "Choisissez un thème clair ou sombre, ou suivez les préférences du système.",
+    "light": "Clair",
+    "dark": "Sombre",
+    "system": "Système",
+    "language": "Langue",
+    "languageDescription": "Langue des menus, des boutons et des messages. Nod continue de répondre dans la langue où vous lui écrivez.",
+    "languageAutomatic": "Automatique ({language})",
+    "languageChoose": "Choisir la langue",
+    "languageSearch": "Rechercher des langues",
+    "languageClear": "Effacer la recherche de langue",
+    "languageList": "Langues",
+    "languageEmpty": "Aucune langue trouvée.",
+    "fontSize": "Taille du texte",
+    "fontDecrease": "Réduire la taille du texte",
+    "fontIncrease": "Agrandir la taille du texte",
+    "fontReset": "Réinitialiser la taille du texte à 100 %",
+    "fontResetAction": "Réinitialiser"
+  },
+  "dateTime": {
+    "heading": "Date et heure",
+    "exampleAria": "Exemple de date et d'heure",
+    "loadFailed": "Les réglages de date et d'heure n'ont pas pu être chargés.",
+    "region": "Région",
+    "regionDescription": "Format des dates et des nombres.",
+    "regionChoose": "Choisir la région",
+    "regionSearch": "Rechercher des régions",
+    "regionPlaceholder": "Rechercher un pays ou une région",
+    "regionClear": "Effacer la recherche de région",
+    "regionList": "Régions",
+    "regionEmpty": "Aucune région trouvée.",
+    "clock": "Horloge",
+    "clock24": "24 heures",
+    "clock12": "12 heures",
+    "timeZone": "Fuseau horaire",
+    "timeZoneDescription": "Utilisé pour les tâches planifiées et les heures de silence."
+  },
+  "desktopApp": {
+    "heading": "Application de bureau",
+    "openAtLogin": "Ouvrir à l'ouverture de session",
+    "openAtLoginDescription": "Démarre Nod en arrière-plan à la connexion.",
+    "keepAwake": "Empêcher la veille de cet ordinateur quand il est branché",
+    "keepAwakeDescription": "Les tâches planifiées et les messages reçus du téléphone continuent de fonctionner. L'écran s'éteint toujours, et la fermeture du capot met toujours l'ordinateur en veille."
+  },
+  "about": {
+    "heading": "À propos",
+    "community": "Communauté",
+    "communityDescription": "Échangez avec les autres utilisateurs de Nod sur <0>Discord</0> ou partagez vos idées sur le <1>forum n8n Labs</1>.",
+    "legal": "Mentions légales",
+    "legalDescription": "<0>Conditions d'utilisation</0> · <1>Politique de confidentialité</1>"
+  },
+  "preparation": {
+    "label": "Préparation automatique",
+    "description": "Prépare un travail utile à partir des changements dans vos apps. Puise par défaut dans une enveloppe mensuelle de 5 $. Modifiable dans Utilisation. Désactiver met aussi en pause les vérifications automatiques des e-mails.",
+    "unpricedNotice": "{model} n'a pas de prix défini : la préparation automatique ne peut pas tenir dans son enveloppe et ne s'exécute pas. Dans Modèles, choisissez un modèle tarifé ou définissez un prix pour une connexion compatible OpenAI."
+  },
+  "quietHours": {
+    "label": "Heures de silence",
+    "description": "Suspendez la préparation de routine et les notifications pendant ces heures.",
+    "from": "De",
+    "until": "Jusqu'à",
+    "loadFailed": "Les heures de silence n'ont pas pu être chargés."
+  }
+}

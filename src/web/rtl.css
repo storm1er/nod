@@ -1,0 +1,49 @@
+html[dir='rtl'] body {
+  direction: rtl;
+}
+
+html[dir='rtl'] pre,
+html[dir='rtl'] code,
+html[dir='rtl'] kbd,
+html[dir='rtl'] samp,
+html[dir='rtl'] .cm-editor,
+html[dir='rtl'] .monaco-editor {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: left;
+}
+
+html[dir='rtl'] input,
+html[dir='rtl'] textarea,
+html[dir='rtl'] [contenteditable] {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+html[dir='rtl'] .message-body,
+html[dir='rtl'] .message-body :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th),
+html[dir='rtl'] :is(.memory-text, .memory-row-text, .memory-skill-body, .memory-skill-body *) {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+html[dir='rtl'] .composer-editor p.is-editor-empty:first-child::before {
+  float: right;
+}
+
+html[dir='rtl'] .settings-time-control {
+  direction: ltr;
+}
+
+html[dir='rtl'] .settings-time-control > :last-child {
+  order: -1;
+  margin: 0 auto 0 0;
+}
+
+html[dir='rtl'] .settings-time-control .settings-time-toggle {
+  margin: 0;
+}
+
+html[dir='rtl'] .icon-flip {
+  transform: scaleX(-1);
+}
