@@ -142,12 +142,20 @@ export function createChatSdkSetupVerifier(
       try {
         if (provider === 'signal') {
           const parsed = z
-            .object({ mode: z.literal('managed'), policyConfirmed: z.literal(true) })
+            .object({
+              mode: z.literal('managed'),
+              policyConfirmed: z.literal(true),
+              register: z.boolean().optional(),
+            })
             .strict()
             .safeParse(input);
           if (!parsed.success) throw new ChannelSetupFailure('invalid_input');
           return {
-            environment: { SIGNAL_ENABLED: 'true', SIGNAL_MODE: 'managed' },
+            environment: {
+              SIGNAL_ENABLED: 'true',
+              SIGNAL_MODE: 'managed',
+              ...(parsed.data.register ? { SIGNAL_REGISTER: 'true' } : {}),
+            },
             summary: { provider, enabled: true, mode: 'linked' },
           };
         }

@@ -30,7 +30,7 @@ export function SignalSetup({
   busy: boolean;
   ready: boolean;
   error: string;
-  onSave(input: { mode: 'managed'; policyConfirmed: true }): Promise<boolean>;
+  onSave(input: { mode: 'managed'; policyConfirmed: true; register?: true }): Promise<boolean>;
   onRefresh(): Promise<unknown>;
   onDone(): void;
   onDisconnect?(): void;
@@ -51,6 +51,8 @@ export function SignalSetup({
   const [working, setWorking] = useState(false);
   const [link, setLink] = useState<ChannelLinkStatus>();
   const [failure, setFailure] = useState('');
+  const [pollFailure, setPollFailure] = useState('');
+  const [changing, setChanging] = useState(false);
   const [restarting, setRestarting] = useState(false);
   const [senders, setSenders] = useState(() => (setup?.allowedSenders ?? []).join('\n'));
   const [savingSenders, setSavingSenders] = useState(false);
@@ -59,6 +61,7 @@ export function SignalSetup({
   const restartPending = useRef(false);
   const revision = useRef(0);
   const saved = Boolean(setup?.enabled && setup.mode === 'linked');
+  const polling = saved && !changing;
 
   function chooseMethod(next: 'qr' | 'register') {
     setMethod(next);
@@ -100,7 +103,7 @@ export function SignalSetup({
   }
 
   useEffect(() => {
-    if (!saved) return;
+    if (!polling) return;
     visible.current = true;
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout>;
@@ -115,14 +118,14 @@ export function SignalSetup({
         if (controller.signal.aborted || restartPending.current || version !== revision.current)
           return;
         setLink(next);
-        setFailure('');
+        setPollFailure('');
         if (next.state === 'connected' && currentLink.current?.state !== 'connected')
           void onRefresh();
         currentLink.current = next;
       } catch (cause) {
         if (!controller.signal.aborted && !restartPending.current && version === revision.current) {
           setLink((current) => (current ? { ...current, qr: undefined } : current));
-          setFailure(errorMessage(cause));
+          setPollFailure(errorMessage(cause));
         }
       } finally {
         if (!controller.signal.aborted) timer = setTimeout(() => void poll(), 2000);
@@ -135,7 +138,7 @@ export function SignalSetup({
       clearTimeout(timer);
       void cancel(currentLink.current);
     };
-  }, [saved]);
+  }, [polling]);
 
   function apply(next: ChannelLinkStatus) {
     currentLink.current = next;
@@ -177,8 +180,14 @@ export function SignalSetup({
     restartPending.current = true;
     revision.current++;
     setWorking(true);
+    setFailure('');
     try {
-      const ok = await onSave({ mode: 'managed', policyConfirmed: true });
+      const ok = await onSave({
+        mode: 'managed',
+        policyConfirmed: true,
+        ...(method === 'register' ? { register: true as const } : {}),
+      });
+      if (ok) setChanging(false);
       if (ok && method === 'register') {
         const next = await api<ChannelLinkStatus>(registrationPath, {
           method: 'POST',
@@ -243,11 +252,12 @@ export function SignalSetup({
   const state = state0(link, setup);
   const accountHandle = link?.accountHandle ?? setup?.accountHandle;
   const canRestart = state === 'failed' || state === 'expired' || state === 'logged_out';
+  const choosing = !saved || changing || state === 'awaiting_number';
   const qrVisible = Boolean(link?.qr && link.expiresAt && Date.parse(link.expiresAt) > Date.now());
   return (
     <div className="channel-wizard-step" data-analytics-private>
-      {(error || failure) && <Notice>{error || failure}</Notice>}
-      {!saved ? (
+      {(error || failure || pollFailure) && <Notice>{error || failure || pollFailure}</Notice>}
+      {choosing ? (
         <form onSubmit={submit}>
           <p>
             {method === 'register' ? (
@@ -517,7 +527,7 @@ export function SignalSetup({
               </Notice>
             )}
           </div>
-          {state !== 'connected' && !setup?.managed && link?.pairingId && !canRestart && (
+          {state === 'awaiting_scan' && !setup?.managed && link?.pairingId && (
             <p className="whatsapp-setup-hint">Closing this window cancels setup.</p>
           )}
           {state === 'connected' && !setup?.managed && (
@@ -549,8 +559,18 @@ export function SignalSetup({
               </Button>
             </div>
           )}
-          {(state === 'connected' || canRestart) && (
+          {(state === 'connected' || canRestart || !setup?.managed) && (
             <div className="channel-wizard-actions">
+              {state !== 'connected' && !setup?.managed && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  disabled={busy || restarting || working}
+                  onClick={() => setChanging(true)}
+                >
+                  Change connection
+                </Button>
+              )}
               {state === 'connected' && onDisconnect && (
                 <Button
                   type="button"

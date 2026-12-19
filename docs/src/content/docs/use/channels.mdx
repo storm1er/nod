@@ -127,7 +127,7 @@ Nod uses [signal-cli](https://github.com/AsamK/signal-cli), an unofficial Signal
 
 </Steps>
 
-Registering creates a full Signal account that Nod owns, for a number that isn't on Signal yet or one you register just for Nod: signal-cli is the account's primary device, not a linked one. Message that number from your own Signal account and Nod replies there. Closing the setup panel while registration is waiting for its captcha or code keeps the number saved; reopening the setup resumes at the same step, and **Disconnect** removes the channel. The account's keys stay in the Signal container's storage like the device keys. Signal rate-limits registrations, so if a number refuses to register, wait before trying again.
+Registering creates a full Signal account that Nod owns, for a number that isn't on Signal yet or one you register just for Nod: signal-cli is the account's primary device, not a linked one. Message that number from your own Signal account and Nod replies there. A number registration never falls back to a QR code. Closing the setup panel while registration is waiting for its captcha or code keeps that step; reopening the setup resumes there. If no registration is running, for example after Nod restarts or Signal refused the request, the setup asks for the number again. Before Nod connects, **Change connection** goes back to the choice between a QR code and a registered number, and **Disconnect** removes the channel. The account's keys stay in the Signal container's storage like the device keys. Signal rate-limits registrations, so if a number refuses to register, wait before trying again.
 
 ### Who may talk to Nod
 

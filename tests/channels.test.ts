@@ -7773,6 +7773,63 @@ test('managed Signal registers a new number, solves the captcha and verifies by 
   assert.equal((await transport.pairing!('signal')).state, 'logged_out');
 });
 
+test('register-mode Signal never starts a QR link and keeps or asks again for its number', async (t) => {
+  const fake = fakeSignalProcess((method, params) => {
+    if (method === 'listAccounts') return [];
+    if (method === 'register' && !params.captcha)
+      return Promise.reject(new Error('Captcha required for verification, use --captcha CAPTCHA'));
+    return {};
+  });
+  const environment = { SIGNAL_ENABLED: 'true', SIGNAL_MODE: 'managed', SIGNAL_REGISTER: 'true' };
+  const transport = createSignalTransport(environment, {
+    connection: createSignalProcessConnection(() => fake.child),
+    retryMs: () => 10,
+  });
+  t.after(() => transport.close());
+  const until = async (check: () => Promise<boolean> | boolean) => {
+    const deadline = Date.now() + 5000;
+    while (!(await check())) {
+      assert.ok(Date.now() < deadline, 'Signal fixture timed out');
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+  };
+  await until(async () => (await transport.pairing!('signal')).state === 'awaiting_number');
+
+  const captcha = await transport.register!({ channelId: 'signal', number: '+15550000002' });
+  assert.equal(captcha.state, 'captcha_required');
+  assert.equal(await transport.cancelPairing!(captcha.pairingId!, false, 'signal'), true);
+  const reopened = await transport.pairing!('signal');
+  assert.equal(reopened.state, 'captcha_required');
+  assert.equal(reopened.accountHandle, '+15550000002');
+  const token = `signalcaptcha://signal-hcaptcha.synthetic.registration.P1_${'x'.repeat(3600)}`;
+  const code = await transport.register!({
+    channelId: 'signal',
+    number: '+15550000002',
+    captcha: token,
+  });
+  assert.equal(code.state, 'awaiting_code');
+  assert.equal(
+    fake.calls.filter((call) => call.method === 'register').at(-1)?.params.captcha,
+    token,
+  );
+
+  const replaced = fakeSignalProcess(() => []);
+  const next = createSignalTransport(environment, {
+    connection: createSignalProcessConnection(() => replaced.child),
+    retryMs: () => 10,
+  });
+  t.after(() => next.close());
+  await until(async () => (await next.pairing!('signal')).state === 'awaiting_number');
+  const restarted = await next.pairing!('signal');
+  assert.equal(await next.cancelPairing!(restarted.pairingId!, true, 'signal'), true);
+  await settled();
+  assert.equal((await next.pairing!('signal')).state, 'awaiting_number');
+  assert.equal(
+    [...fake.calls, ...replaced.calls].filter((call) => /Link$/.test(call.method)).length,
+    0,
+  );
+});
+
 test('Signal registration takes over a QR link in progress instead of leaving the QR on screen', async (t) => {
   const starts: Array<{ resolve(value: unknown): void }> = [];
   const finishes: Array<{ resolve(value: unknown): void }> = [];

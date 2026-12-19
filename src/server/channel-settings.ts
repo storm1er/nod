@@ -100,6 +100,7 @@ const summarySchema = z.object({
     .enum([
       'connecting',
       'awaiting_scan',
+      'awaiting_number',
       'awaiting_code',
       'captcha_required',
       'connected',
@@ -165,6 +166,7 @@ const fields: Record<ChannelProvider, Set<string>> = {
   signal: new Set([
     'SIGNAL_ENABLED',
     'SIGNAL_MODE',
+    'SIGNAL_REGISTER',
     'SIGNAL_HTTP_URL',
     'SIGNAL_ACCOUNT',
     'SIGNAL_ALLOWED_NUMBER',
@@ -186,7 +188,12 @@ export function managedChannelEnvironment(environment: Record<string, string | u
   for (const provider of providers) {
     const values = Object.fromEntries(
       [...fields[provider]]
-        .filter((name) => !name.includes('_PAIRING_') && name !== 'WHATSAPP_ALLOWED_LID')
+        .filter(
+          (name) =>
+            !name.includes('_PAIRING_') &&
+            name !== 'WHATSAPP_ALLOWED_LID' &&
+            name !== 'SIGNAL_REGISTER',
+        )
         .map((name) => [name, environment[name]] as const)
         .filter((entry): entry is [string, string] => Boolean(entry[1])),
     );
@@ -770,13 +777,33 @@ export async function createChannelSettings(
           pairing_unavailable:
             'This channel setup step is no longer available. Refresh Channels and try again.',
         };
+        const request = z
+          .object({
+            code: z.string().startsWith('FST_'),
+            statusCode: z.number().int().min(400).max(499),
+            message: z.string(),
+          })
+          .safeParse(error);
+        if (
+          !(error instanceof ChannelSetupFailure) &&
+          (error instanceof z.ZodError || request.success)
+        )
+          return reply.code(request.success ? request.data.statusCode : 400).send({
+            error: `The channel request was refused: ${
+              error instanceof z.ZodError
+                ? error.issues
+                    .map((issue) => `${issue.path.join('.') || 'body'}: ${issue.message}`)
+                    .join('; ')
+                : request.data!.message
+            }`,
+          });
         reply
           .code(
             error instanceof ChannelSetupFailure && error.reason === 'server_managed'
               ? 409
               : error instanceof ChannelSetupFailure && error.reason === 'activation_pending'
                 ? 503
-                : error instanceof ChannelSetupFailure || error instanceof z.ZodError
+                : error instanceof ChannelSetupFailure
                   ? 400
                   : 503,
           )
@@ -847,7 +874,7 @@ export async function createChannelSettings(
         );
       scope.post(
         '/api/channel-settings/signal/registration',
-        { bodyLimit: 4096 },
+        { bodyLimit: 32_768 },
         async (request) => {
           const input = z
             .object({
@@ -856,7 +883,7 @@ export async function createChannelSettings(
                 .regex(/^\+[1-9]\d{6,14}$/)
                 .max(16),
               voice: z.boolean().optional(),
-              captcha: z.string().max(2048).optional(),
+              captcha: z.string().trim().max(16_384).optional(),
             })
             .strict()
             .parse(request.body);

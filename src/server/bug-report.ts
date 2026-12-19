@@ -705,6 +705,7 @@ export async function buildFeedbackReport(options: FeedbackReportOptions) {
           connectionState: choice(summary.connectionState, [
             'connecting',
             'awaiting_scan',
+            'awaiting_number',
             'awaiting_code',
             'captcha_required',
             'connected',

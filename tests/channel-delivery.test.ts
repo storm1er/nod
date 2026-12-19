@@ -5201,6 +5201,14 @@ test(
       assert.deepEqual(saved.json().channel, { provider: 'signal', enabled: true, mode: 'linked' });
       assert.equal(applied.SIGNAL_ENABLED, 'true');
       assert.equal(applied.SIGNAL_MODE, 'managed');
+      assert.equal(applied.SIGNAL_REGISTER, undefined);
+      assert.equal(
+        (await save({ mode: 'managed', policyConfirmed: true, register: true })).statusCode,
+        200,
+      );
+      assert.equal(applied.SIGNAL_REGISTER, 'true');
+      await save({ mode: 'managed', policyConfirmed: true });
+      assert.equal(applied.SIGNAL_REGISTER, undefined);
 
       const qr = await app.inject('/api/channel-settings/signal/pairing');
       assert.equal(qr.headers['cache-control'], 'no-store');
@@ -5227,11 +5235,14 @@ test(
       assert.equal(captcha.statusCode, 200);
       assert.equal(captcha.json().state, 'captcha_required');
       assert.deepEqual(registrations.at(-1), { channelId: 'signal', number: '+15550000002' });
-      const registered = await register({
-        number: '+15550000002',
-        captcha: 'signalcaptcha://synthetic',
-      });
+      const refused = await register({ number: '+15550000002', captcha: 'x'.repeat(16_385) });
+      assert.equal(refused.statusCode, 400);
+      assert.match(refused.json().error, /captcha/);
+      const token = `signalcaptcha://signal-hcaptcha.synthetic.registration.P1_${'x'.repeat(3600)}`;
+      const registered = await register({ number: '+15550000002', captcha: token });
+      assert.equal(registered.statusCode, 200);
       assert.equal(registered.json().state, 'awaiting_code');
+      assert.equal(registrations.at(-1)?.captcha, token);
       assert.equal(registered.json().accountHandle, '+15550000002');
       const polled = await app.inject('/api/channel-settings/signal/pairing');
       assert.equal(polled.json().state, 'awaiting_code');

@@ -392,6 +392,8 @@ export function createSignalTransport(
   const groups = new Set(allowedSenders.filter((value) => value.startsWith('group.')));
   let account = mode === 'external' ? (env.SIGNAL_ACCOUNT ?? '') : '';
   let registration: { number: string } | undefined;
+  const registering = mode === 'managed' && env.SIGNAL_REGISTER === 'true';
+  let discovered = false;
   const connection = missing.length
     ? undefined
     : (options.connection ??
@@ -586,7 +588,8 @@ export function createSignalTransport(
   }
 
   async function link() {
-    if (linking === pairingId || account || registration || !channel.available) return;
+    if (linking === pairingId || account || registration || registering || !channel.available)
+      return;
     const id = (linking = pairingId);
     const generation = unlinks;
     const abort = new AbortController();
@@ -742,7 +745,10 @@ export function createSignalTransport(
               if (mode === 'managed')
                 void discover()
                   .catch(() => {})
-                  .finally(() => listener?.());
+                  .finally(() => {
+                    discovered = true;
+                    listener?.();
+                  });
               listener?.();
             },
             event: handle,
@@ -797,20 +803,24 @@ export function createSignalTransport(
     },
     async pairing() {
       start();
-      if (
-        mode === 'managed' &&
-        !account &&
-        !registration &&
-        !['expired', 'failed'].includes(state.state)
-      )
-        void link();
+      if (mode === 'managed' && !account && !registration) {
+        if (!registering && !['expired', 'failed'].includes(state.state)) void link();
+        if (
+          registering &&
+          discovered &&
+          channel.available &&
+          ['connecting', 'disconnected', 'logged_out'].includes(state.state)
+        )
+          state = { state: 'awaiting_number' };
+      }
       return { ...state, pairingId, ...(account ? { accountHandle: account } : {}) };
     },
     async cancelPairing(expected, restart = false) {
       if (expected !== pairingId || account) return false;
-      pairingId = randomUUID();
       const pending = registration?.number;
-      state = { state: 'connecting' };
+      if (pending && !restart) return true;
+      pairingId = randomUUID();
+      state = { state: registering && !pending ? 'awaiting_number' : 'connecting' };
       if (restart) {
         if (pending) void registerAccount({ number: pending }).catch(() => {});
         else void link();
