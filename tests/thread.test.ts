@@ -7467,6 +7467,55 @@ test(
         },
       );
       await t.test(
+        'a Nod without a Signal group gets one with its next message, once, and an archived Nod never does',
+        async () => {
+          const { createBots } = await import('../src/server/bots.ts');
+          const theo = randomUUID();
+          const gone = randomUUID();
+          const created: string[] = [];
+          let groupId: string | undefined;
+          let release!: () => void;
+          const held = new Promise<void>((resolve) => {
+            release = resolve;
+          });
+          const bots = createBots({
+            pool: db.pool,
+            ownerId,
+            createSignalGroup: async ({ name }) => {
+              created.push(name);
+              await held;
+              return groupId;
+            },
+          });
+          try {
+            await db.pool.query(
+              `INSERT INTO bots(id,owner_id,name,job,model,uid,archived_at) VALUES
+               ($1,$3,'GroupTheo','Job','{}',100151,NULL),($2,$3,'GroupGone','Job','{}',100152,now())`,
+              [theo, gone, ownerId],
+            );
+            const groupOf = async () =>
+              (await db.pool.query('SELECT group_id FROM bots WHERE id=$1', [theo])).rows[0]
+                .group_id as string | null;
+            bots.ensureSignalGroup(gone);
+            bots.ensureSignalGroup(theo);
+            bots.ensureSignalGroup(theo);
+            release();
+            await waitFor(async () => created.length === 1);
+            await new Promise((resolve) => setTimeout(resolve, 50));
+            assert.deepEqual(created, ['GroupTheo']);
+            assert.equal(await groupOf(), null);
+            groupId = 'group.VGhlbw';
+            bots.ensureSignalGroup(theo);
+            await waitFor(async () => (await groupOf()) === 'group.VGhlbw');
+            bots.ensureSignalGroup(theo);
+            await new Promise((resolve) => setTimeout(resolve, 50));
+            assert.deepEqual(created, ['GroupTheo', 'GroupTheo']);
+          } finally {
+            await db.pool.query('DELETE FROM bots WHERE id=ANY($1::uuid[])', [[theo, gone]]);
+          }
+        },
+      );
+      await t.test(
         'handoff 4B: bot deletion mid-delegation and mid-mention wakes coordinator and rejects stale mention/reply',
         async () => {
           await waitFor(settledThread);
@@ -16407,7 +16456,7 @@ const memoryFixture = async (tables: string[] = []) => {
   url.searchParams.set('options', `-c search_path=${schema}`);
   const pool = new pg.Pool({ connectionString: url.href });
   await pool.query(
-    "CREATE TABLE threads (id uuid PRIMARY KEY, owner_id text NOT NULL, archived_at timestamptz); CREATE TABLE messages (id uuid PRIMARY KEY, owner_id text NOT NULL, role text NOT NULL, text text NOT NULL, turn_id uuid, thread_id uuid, suggestions jsonb, approval_answer boolean, attachments jsonb NOT NULL DEFAULT '[]', bot_id uuid, created_at timestamptz NOT NULL DEFAULT now()); CREATE TABLE turns (id uuid PRIMARY KEY, owner_id text NOT NULL, channel text, message_id uuid, withdrawn boolean NOT NULL DEFAULT false); CREATE TABLE preferences (owner_id text PRIMARY KEY, time_zone text); CREATE TABLE bots (id uuid PRIMARY KEY, owner_id text NOT NULL, name text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), archived_at timestamptz)",
+    "CREATE TABLE threads (id uuid PRIMARY KEY, owner_id text NOT NULL, archived_at timestamptz); CREATE TABLE messages (id uuid PRIMARY KEY, owner_id text NOT NULL, role text NOT NULL, text text NOT NULL, turn_id uuid, thread_id uuid, suggestions jsonb, approval_answer boolean, delegate jsonb, attachments jsonb NOT NULL DEFAULT '[]', bot_id uuid, created_at timestamptz NOT NULL DEFAULT now()); CREATE TABLE turns (id uuid PRIMARY KEY, owner_id text NOT NULL, channel text, message_id uuid, withdrawn boolean NOT NULL DEFAULT false); CREATE TABLE preferences (owner_id text PRIMARY KEY, time_zone text); CREATE TABLE bots (id uuid PRIMARY KEY, owner_id text NOT NULL, name text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), archived_at timestamptz)",
   );
   for (const table of tables) await pool.query(table);
   const ownerId = 'memory-fixture-owner';

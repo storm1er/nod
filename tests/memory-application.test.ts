@@ -2243,7 +2243,7 @@ test(
 
     await pool.query(
       `CREATE TABLE turns(id uuid, owner_id text, thread_id uuid, source text, channel text);
-       CREATE TABLE messages(owner_id text, thread_id uuid, turn_id uuid, role text, text text, hidden_at timestamptz, created_at timestamptz DEFAULT now())`,
+       CREATE TABLE messages(owner_id text, thread_id uuid, turn_id uuid, role text, text text, delegate jsonb, hidden_at timestamptz, created_at timestamptz DEFAULT now())`,
     );
     const thread = randomUUID();
     const chatTurn = async (channel: string, said = text('Telegram flow')) => {
@@ -3105,7 +3105,7 @@ test(
       await admin.end();
     });
     await pool.query(`CREATE TABLE threads(id uuid PRIMARY KEY,owner_id text,archived_at timestamptz);
-      CREATE TABLE messages(id uuid PRIMARY KEY,owner_id text,thread_id uuid,turn_id uuid,role text,text text,hidden_at timestamptz,bot_id uuid,created_at timestamptz);
+      CREATE TABLE messages(id uuid PRIMARY KEY,owner_id text,thread_id uuid,turn_id uuid,role text,text text,delegate jsonb,hidden_at timestamptz,bot_id uuid,created_at timestamptz);
       CREATE TABLE turns(id uuid PRIMARY KEY,owner_id text,thread_id uuid,message_id uuid,prompt text,status text,source text,channel text,withdrawn boolean NOT NULL DEFAULT false,created_at timestamptz);
       CREATE TABLE bots(id uuid PRIMARY KEY,owner_id text,name text,archived_at timestamptz);
       CREATE TABLE preferences(owner_id text,time_zone text);`);

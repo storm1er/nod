@@ -2584,9 +2584,11 @@ async function initializeApplication(
   });
   const userMessages = {
     ...submittedMessages,
-    submit: (...args: Parameters<typeof submittedMessages.submit>) => {
+    submit: async (...args: Parameters<typeof submittedMessages.submit>) => {
       onboardingSuggestions.cancel();
-      return submittedMessages.submit(...args);
+      const result = await submittedMessages.submit(...args);
+      if (args[2]?.botId) bots.ensureSignalGroup(args[2].botId);
+      return result;
     },
   };
   const reactToMessage = (
@@ -3727,9 +3729,11 @@ async function initializeApplication(
         attachments,
         onInserted,
         stopSignal,
+        delegate,
       ) =>
         (
           await userMessages.submit(text, attachments, {
+            ...(delegate ? { delegate } : {}),
             botId:
               (await relayBot(channel, replyToMessageId, client)) ??
               (await groupBot(client, sourceId, channel)),

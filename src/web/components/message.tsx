@@ -1170,6 +1170,8 @@ export const MessageBubble = memo(function MessageBubble({
         </div>
       </article>
     );
+  const delegate =
+    message.delegate && `Delegate · ${message.delegate.name ?? message.delegate.sender}`;
   return (
     <article
       ref={articleElement}
@@ -1178,7 +1180,7 @@ export const MessageBubble = memo(function MessageBubble({
         streaming
           ? `${speakerName} is responding`
           : message.role === 'user'
-            ? 'You'
+            ? delegate || 'You'
             : (message.speakerName ?? speakerName)
       }
       data-message-id={streaming ? undefined : message.id}
@@ -1201,6 +1203,11 @@ export const MessageBubble = memo(function MessageBubble({
           ) : (
             <strong>{message.speakerName}</strong>
           ))}
+        {delegate && (
+          <strong className="delegated-speaker" data-analytics-private>
+            {delegate}
+          </strong>
+        )}
         {work && <WorkLabel work={work} />}
         {run && (
           <Suspense fallback={null}>

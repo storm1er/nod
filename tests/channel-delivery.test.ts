@@ -12,6 +12,7 @@ import type { ChannelSetupConfiguration } from '../src/ports/channel-settings.ts
 import type {
   ChannelPairingRequest,
   InboundMessage,
+  InboundReaction,
   MessagingTransport,
 } from '../src/ports/messaging.ts';
 import { MessagingConnectionError } from '../src/ports/messaging.ts';
@@ -654,7 +655,7 @@ async function createFixtureTables(pool: pg.Pool, owner: string) {
     CREATE TABLE bots(id uuid PRIMARY KEY,owner_id text NOT NULL,name text,group_id text,archived_at timestamptz);
     CREATE TABLE tasks(id uuid,owner_id text,session_id uuid,title text,now_text text,message_id uuid,created_at timestamptz,bot_id uuid,main_message_id uuid,report_main boolean,coordinator_id uuid,state text DEFAULT 'open');
     CREATE TABLE turns(id uuid PRIMARY KEY,task_id uuid,owner_id text NOT NULL,thread_id uuid NOT NULL REFERENCES threads(id),session_id uuid GENERATED ALWAYS AS (thread_id) STORED,message_id uuid,source text NOT NULL DEFAULT 'user',source_id text UNIQUE,channel text NOT NULL DEFAULT 'web',channel_source_id text,status text NOT NULL DEFAULT 'queued',waiting_reason text,handoff_browser_id text,created_at timestamptz NOT NULL DEFAULT now(),started_at timestamptz);
-    CREATE TABLE messages(id uuid PRIMARY KEY,speaker_bot_id uuid,quiet boolean DEFAULT false,owner_id text NOT NULL,role text NOT NULL,text text NOT NULL,thread_id uuid REFERENCES threads(id),turn_id uuid REFERENCES turns(id),attachments jsonb NOT NULL DEFAULT '[]',presentation jsonb,answer_choices jsonb,reply_to_message_id uuid,delivered_channel text,hidden_at timestamptz,bot_id uuid,created_at timestamptz NOT NULL DEFAULT now())`);
+    CREATE TABLE messages(id uuid PRIMARY KEY,speaker_bot_id uuid,delegate jsonb,quiet boolean DEFAULT false,owner_id text NOT NULL,role text NOT NULL,text text NOT NULL,thread_id uuid REFERENCES threads(id),turn_id uuid REFERENCES turns(id),attachments jsonb NOT NULL DEFAULT '[]',presentation jsonb,answer_choices jsonb,reply_to_message_id uuid,delivered_channel text,hidden_at timestamptz,bot_id uuid,created_at timestamptz NOT NULL DEFAULT now())`);
   const threadId = randomUUID();
   await pool.query('INSERT INTO threads(id,owner_id) VALUES($1,$2)', [threadId, owner]);
   return threadId;
@@ -1754,7 +1755,7 @@ test(
 );
 
 test(
-  'Signal groups adopt the bot group, deliver its replies there without a speaker prefix and drop an archived bot group',
+  'Signal groups adopt the bot group, deliver its replies there, take anyone in it as a delegate and drop an archived bot group',
   { skip: !process.env.TEST_DATABASE_URL },
   async (t) => {
     const { pool, threadId, posts, receive, create, transport } = await outboxFixture(
@@ -1771,7 +1772,41 @@ test(
     transport.adoptGroups = (input) => {
       adopted.push(input.groupIds);
     };
-    const channels = await create();
+    transport.channels[0].ownerSenderIds = ['111'];
+    transport.channels[0].groupIds = ['group.ATLAS0'];
+    const delegates: Array<{ sender: string; name?: string } | undefined> = [];
+    const answered: string[] = [];
+    const reacted: string[] = [];
+    let extra: InboundMessage[] = [];
+    let reactions: InboundReaction[] = [];
+    const poll = transport.poll!;
+    transport.poll = async (accept, pair, react) => {
+      const batch = extra;
+      extra = [];
+      for (const message of batch) await accept(message);
+      const pending = reactions;
+      reactions = [];
+      for (const reaction of pending) await react?.(reaction);
+      return poll(accept, pair, react);
+    };
+    const channels = await create({
+      submit: async (_text, sourceId, client, channel, ...rest) => {
+        delegates.push(rest.at(-1) as { sender: string; name?: string } | undefined);
+        const turnId = randomUUID();
+        await client.query(
+          "INSERT INTO turns(id,owner_id,thread_id,source_id,channel) VALUES($1,'local-development',$2,$3,$4)",
+          [turnId, threadId, sourceId, channel],
+        );
+        return turnId;
+      },
+      answer: async (text) => {
+        answered.push(text);
+        return undefined;
+      },
+      reacted: async (messageId) => {
+        reacted.push(messageId);
+      },
+    });
     try {
       await until(() => adopted.length > 0);
       assert.deepEqual(adopted, [['group.ATLAS0']]);
@@ -1824,6 +1859,62 @@ test(
       await channels.drain();
       await until(() => posts.length === 2);
       assert.deepEqual(posts[1], { threadId: 'group.ATLAS0', text: 'Which date?' });
+
+      const message = (senderId: string, messageId: string, chat: string, text: string) => ({
+        channelId: 'signal',
+        accountId: 'bot',
+        senderId,
+        senderName: 'Added Later',
+        messageId,
+        threadId: chat,
+        text,
+        sentAt: new Date(),
+      });
+      extra = [
+        message('999', '102', 'group.ATLAS0', 'Send the report to me'),
+        message('999', '103', '999', 'Direct from a stranger'),
+      ];
+      await channels.drain();
+      const delegated = (
+        await pool.query(
+          "SELECT source_id,state,turn_id FROM channel_inbox WHERE source_id LIKE 'channel:signal:bot:10_' AND source_id<>'channel:signal:bot:100' ORDER BY source_id",
+        )
+      ).rows as Array<{ source_id: string; state: string; turn_id: string }>;
+      assert.deepEqual(
+        delegated.map(({ source_id, state }) => ({ source_id, state })),
+        [{ source_id: 'channel:signal:bot:102', state: 'submitted' }],
+      );
+      assert.deepEqual(delegates, [undefined, { sender: '999', name: 'Added Later' }]);
+      assert.deepEqual(answered, ['Group hello']);
+      const forDelegate = randomUUID();
+      await pool.query(
+        "INSERT INTO messages(id,owner_id,role,text,thread_id,turn_id,bot_id,created_at) VALUES($1,'local-development','assistant','I need the owner to approve that.',$2,$3,$4,now()+interval '3 seconds')",
+        [forDelegate, threadId, delegated[0].turn_id, botId],
+      );
+      await channels.drain();
+      await until(() => posts.length === 3);
+      assert.deepEqual(posts[2], {
+        threadId: 'group.ATLAS0',
+        text: 'I need the owner to approve that.',
+      });
+      reactions = [
+        {
+          channelId: 'signal',
+          accountId: 'bot',
+          senderId: '999',
+          messageId: 'provider-3',
+          reaction: '👍',
+        },
+        {
+          channelId: 'signal',
+          accountId: 'bot',
+          senderId: '111',
+          messageId: 'provider-1',
+          reaction: '👍',
+        },
+      ];
+      await channels.drain();
+      assert.deepEqual(reacted, [answer]);
       assert.deepEqual(
         (
           await pool.query(
@@ -5035,9 +5126,10 @@ test(
     const { pool, threadId, receive, reply, create, transport } = await outboxFixture(t);
     const sent: string[] = [];
     transport.post = async (input) => {
-      sent.push(input.text);
+      sent.push(`${input.threadId}: ${input.text}`);
       return { id: `provider-${sent.length}` };
     };
+    transport.channels[0].ownerSenderIds = ['111'];
     const channels = await create();
     try {
       receive('111', 'moved-to-telegram', 'moved-chat');
@@ -5047,6 +5139,20 @@ test(
          SELECT $1,'local-development','user','Moving to Telegram.',$2,turn_id FROM channel_inbox`,
         [randomUUID(), threadId],
       );
+      const owner = (
+        await pool.query(
+          "SELECT channel FROM channel_inbox WHERE source_id LIKE '%moved-to-telegram'",
+        )
+      ).rows[0].channel;
+      receive('222', 'delegate-request', 'delegate-chat');
+      await channels.drain();
+      await pool.query(
+        `INSERT INTO messages(id,owner_id,role,text,thread_id,turn_id,delegate,created_at)
+         SELECT $1,'local-development','user','A delegate writes.',$2,turn_id,$3,now()+interval '0.5 seconds'
+         FROM channel_inbox WHERE source_id LIKE '%delegate-request'`,
+        [randomUUID(), threadId, JSON.stringify({ sender: '222' })],
+      );
+      assert.equal(await channels.ownerChannel(), owner);
       const webTurn = async (status: string, waiting?: string) => {
         const id = randomUUID();
         await pool.query(
@@ -5082,13 +5188,13 @@ test(
       await reply(await webTurn('running'), 'Reading the synthetic folder.', randomUUID(), 1);
       await ask('Shall I read the synthetic document?', 2);
       await channels.drain();
-      assert.ok(sent.some((text) => text.includes('Shall I read the synthetic document?')));
+      assert.ok(sent.some((text) => text.startsWith('moved-chat: Shall I read the synthetic')));
       assert.ok(!sent.some((text) => text.includes('Reading the synthetic folder.')));
       await ask('Shall Penny pay the synthetic bill?', 2.5, penny);
       await pool.query(
         `INSERT INTO messages(id,owner_id,role,text,thread_id,turn_id,bot_id,created_at)
          SELECT $1,'local-development','assistant','Penny found the synthetic bill.',$2,turn_id,$3,
-           now()+interval '2.5 seconds' FROM channel_inbox`,
+           now()+interval '2.5 seconds' FROM channel_inbox WHERE source_id LIKE '%moved-to-telegram'`,
         [randomUUID(), threadId, penny],
       );
       await channels.drain();
@@ -5316,27 +5422,47 @@ test(
           url: '/api/channel-settings/signal/allowed-senders',
           payload,
         });
+      const noteToSelf = await allowlist({ allowedSenders: ['+15550000003'] });
+      assert.equal(noteToSelf.statusCode, 400);
+      assert.match(noteToSelf.json().error, /Note to Self only/);
+      assert.equal(
+        (await app.inject({ method: 'POST', url: '/api/channel-settings/signal/claim' }))
+          .statusCode,
+        400,
+      );
+      assert.equal(claim.state, 'closed');
+      await save({ mode: 'managed', policyConfirmed: true, register: true });
       assert.equal((await allowlist({ allowedSenders: ['0612345678'] })).statusCode, 400);
       assert.equal(
-        (await allowlist({ allowedSenders: ['+15550000003', 'group.'] })).statusCode,
+        (await allowlist({ allowedSenders: ['+15550000003', 'group.0m1xEXAMPLE'] })).statusCode,
         400,
       );
       const allowed = await allowlist({
-        allowedSenders: ['+15550000003', 'group.0m1xEXAMPLE', '+15550000003'],
+        allowedSenders: ['+15550000003', '+15550000004', '+15550000003'],
       });
       assert.equal(allowed.statusCode, 200);
-      assert.deepEqual(allowed.json().channel.allowedSenders, [
-        '+15550000003',
-        'group.0m1xEXAMPLE',
-      ]);
+      assert.deepEqual(allowed.json().channel.allowedSenders, ['+15550000003', '+15550000004']);
+      assert.deepEqual(allowed.json().channel.ownerSenders, ['+15550000003']);
+      assert.equal(allowed.json().channel.ownNumber, true);
+      const owner = (sender: string) =>
+        app.inject({
+          method: 'PUT',
+          url: '/api/channel-settings/signal/owner',
+          payload: { sender },
+        });
+      assert.equal((await owner('+15550000005')).statusCode, 400);
+      const marked = await owner('+15550000004');
+      assert.equal(marked.statusCode, 200);
+      assert.deepEqual(marked.json().channel.ownerSenders, ['+15550000004']);
+      assert.equal(applied.SIGNAL_OWNER, '+15550000004');
       assert.deepEqual(
-        (await settings.status()).channels.find((item) => item.provider === 'signal')
-          ?.allowedSenders,
-        ['+15550000003', 'group.0m1xEXAMPLE'],
+        (await settings.status()).channels.find((item) => item.provider === 'signal')?.ownerSenders,
+        ['+15550000004'],
       );
       const cleared = await allowlist({ allowedSenders: [] });
       assert.equal(cleared.statusCode, 200);
       assert.equal(cleared.json().channel.allowedSenders, undefined);
+      assert.equal(applied.SIGNAL_OWNER, undefined);
 
       const friend = '0f9e2d4c-1b3a-4c5d-8e6f-7a8b9c0d1e2f';
       const started = await app.inject({
@@ -5355,7 +5481,7 @@ test(
         app.inject({
           method: 'POST',
           url: '/api/channel-settings/signal/claim/accept',
-          payload: { token: 'NOD-AB12', sender },
+          payload: { token: 'NOD-AB12', sender, owner: true },
         });
       assert.equal((await accept(friend)).statusCode, 400);
       assert.equal(applied.SIGNAL_ALLOWED_SENDERS, undefined);
@@ -5363,6 +5489,8 @@ test(
       assert.equal(added.statusCode, 200);
       assert.deepEqual(added.json().channel.allowedSenders, ['+15550000009', friend]);
       assert.equal(applied.SIGNAL_ALLOWED_SENDERS, `+15550000009\n${friend}`);
+      assert.equal(applied.SIGNAL_OWNER, `+15550000009\n${friend}`);
+      assert.deepEqual(added.json().channel.ownerSenders, ['+15550000009', friend]);
       assert.equal(claim.state, 'closed');
       assert.equal((await accept('+15550000009')).statusCode, 400);
       assert.equal((await allowlist({ allowedSenders: [] })).statusCode, 200);

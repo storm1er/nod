@@ -208,7 +208,7 @@ export function createMemoryService(options: {
     client: Pick<Pool, 'query'> = options.pool,
   ) {
     const source = await client.query(
-      "SELECT text FROM messages WHERE id=$1 AND owner_id=$2 AND role='user' AND turn_id=$3",
+      "SELECT text FROM messages WHERE id=$1 AND owner_id=$2 AND role='user' AND delegate IS NULL AND turn_id=$3",
       [id.parse(provenance.sourceMessageId), options.ownerId, id.parse(provenance.turnId)],
     );
     if (!source.rowCount || flat(String(source.rows[0].text)) !== flat(quote))

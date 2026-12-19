@@ -694,7 +694,7 @@ export async function createAddedSkills(
     const said = (
       await pool.query<{ text: string }>(
         `SELECT m.text FROM messages m JOIN turns t ON t.id=m.turn_id AND t.owner_id=m.owner_id AND t.source='user'
-         WHERE m.owner_id=$1 AND m.thread_id=$2 AND m.role='user' AND m.hidden_at IS NULL
+         WHERE m.owner_id=$1 AND m.thread_id=$2 AND m.role='user' AND m.delegate IS NULL AND m.hidden_at IS NULL
          ORDER BY m.created_at DESC LIMIT 10`,
         [owner, turn.threadId],
       )

@@ -12,9 +12,10 @@ import type { ChannelLinkStatus } from '../../shared/contracts.ts';
 import { errorCode } from '../../shared/error-code.ts';
 import {
   signalAccountId,
-  signalAllowedSender,
   signalAllowlist,
+  signalAllowlistInvalid,
   signalGroupId,
+  signalOwners,
   signalNumber,
 } from '../../shared/signal-allowlist.ts';
 import { signalText } from './format.ts';
@@ -125,12 +126,7 @@ function signalMissing(env: SignalEnvironment) {
   }
   if (env.SIGNAL_ALLOWED_NUMBER && !signalNumber.test(env.SIGNAL_ALLOWED_NUMBER))
     missing.push('SIGNAL_ALLOWED_NUMBER');
-  if (
-    (env.SIGNAL_ALLOWED_SENDERS ?? '')
-      .split('\n')
-      .some((value) => value.trim() && !signalAllowedSender(value))
-  )
-    missing.push('SIGNAL_ALLOWED_SENDERS');
+  if (signalAllowlistInvalid(env.SIGNAL_ALLOWED_SENDERS)) missing.push('SIGNAL_ALLOWED_SENDERS');
   return missing;
 }
 
@@ -391,9 +387,12 @@ export function createSignalTransport(
     ((attempt: number) => Math.min(2000 * 2 ** attempt, 60_000) * (1 + Math.random() * 0.2));
   const mode = signalMode(env);
   const missing = signalMissing(env);
-  const allowedSenders = signalAllowlistSenders(env);
+  const registering = mode === 'managed' && env.SIGNAL_REGISTER === 'true';
+  const linkedDevice = mode === 'managed' && !registering;
+  const allowedSenders = linkedDevice ? [] : signalAllowlistSenders(env);
+  const owners = signalOwners(allowedSenders, env.SIGNAL_OWNER);
   const senders = new Set(allowedSenders);
-  const groups = new Set(allowedSenders.filter((value) => value.startsWith('group.')));
+  const groups = new Set<string>();
   let account = mode === 'external' ? (env.SIGNAL_ACCOUNT ?? '') : '';
   let registration: { number: string } | undefined;
   let claim:
@@ -404,12 +403,10 @@ export function createSignalTransport(
           sender: string;
           senderIds: string[];
           senderName?: string;
-          group: boolean;
           text: string;
         };
       }
     | undefined;
-  const registering = mode === 'managed' && env.SIGNAL_REGISTER === 'true';
   let discovered = false;
   const connection = missing.length
     ? undefined
@@ -422,6 +419,8 @@ export function createSignalTransport(
     status: 'setup_required',
     missing: connection || missing.length ? missing : ['SIGNAL_CONTAINER'],
     allowedSenderIds: [],
+    ownerSenderIds: [],
+    ...(linkedDevice ? {} : { groupIds: [] }),
     supportsAttachments: true,
     presenceMs: 10_000,
     available: false,
@@ -441,10 +440,10 @@ export function createSignalTransport(
   let loop: Promise<void> | undefined;
   let closed = false;
   const owner = () =>
-    env.SIGNAL_ALLOWED_NUMBER && signalNumber.test(env.SIGNAL_ALLOWED_NUMBER)
+    !linkedDevice && env.SIGNAL_ALLOWED_NUMBER && signalNumber.test(env.SIGNAL_ALLOWED_NUMBER)
       ? env.SIGNAL_ALLOWED_NUMBER
       : account;
-  const noteToSelf = () => owner() === account;
+  const noteToSelf = () => !registering && owner() === account;
   const allowed = (value: string | undefined) => Boolean(value && senders.has(value));
 
   function identify(next: string) {
@@ -453,6 +452,7 @@ export function createSignalTransport(
     channel.allowedSenderIds = noteToSelf()
       ? [...new Set([...senders, account])].filter(Boolean)
       : [...senders];
+    channel.ownerSenderIds = noteToSelf() ? [...new Set([...owners, account])] : owners;
     channel.status = 'configured';
     state = { state: 'connected', accountHandle: next };
   }
@@ -553,7 +553,7 @@ export function createSignalTransport(
         value.sourceNumber ?? (signalNumber.test(value.source ?? '') ? value.source! : undefined),
         uuid && signalAccountId.test(uuid) ? uuid : undefined,
       ].filter((id): id is string => Boolean(id));
-      sender = ids.find(allowed) ?? ids[0];
+      sender = ids.find((id) => owners.includes(id)) ?? ids.find(allowed) ?? ids[0];
       if (!sender || sender === account) return;
       message = value.dataMessage ?? undefined;
     }
@@ -561,16 +561,7 @@ export function createSignalTransport(
     const group = groupMessage ? inboundGroupId(message!.groupInfo ?? message!.groupV2) : undefined;
     const thread = group ?? sender;
     if (!message) return;
-    if (
-      !self &&
-      propose(
-        groupMessage ? (group ? [group] : []) : ids,
-        groupMessage,
-        value.sourceName,
-        message.message ?? '',
-      )
-    )
-      return;
+    if (!self && !groupMessage && propose(ids, value.sourceName, message.message ?? '')) return;
     if (groupMessage) {
       if (!group || !groups.has(group)) return;
     } else if (!self && !allowed(sender)) return;
@@ -597,10 +588,12 @@ export function createSignalTransport(
       authors.set(String(message.timestamp), sender);
       if (authors.size > 500) authors.delete(authors.keys().next().value!);
     }
+    const senderName = self ? undefined : value.sourceName?.trim().slice(0, 120);
     incoming.push({
       channelId: 'signal',
       accountId: account,
       senderId: sender,
+      ...(senderName ? { senderName } : {}),
       messageId: String(message.timestamp),
       threadId: thread!,
       text,
@@ -611,18 +604,12 @@ export function createSignalTransport(
     listener?.();
   }
 
-  function propose(
-    entries: string[],
-    group: boolean,
-    name: string | null | undefined,
-    text: string,
-  ) {
+  function propose(entries: string[], name: string | null | undefined, text: string) {
     if (!claim || claim.candidate || !entries.length || Date.now() > claim.expiresAt) return false;
     if (!text.toUpperCase().includes(claim.token)) return false;
     claim.candidate = {
       sender: entries[0],
       senderIds: entries,
-      group,
       text: text.trim().slice(0, 500),
       ...(name?.trim() ? { senderName: name.trim().slice(0, 120) } : {}),
     };
@@ -999,6 +986,10 @@ export function createSignalTransport(
     async createGroup(input) {
       if (input.channelId !== 'signal' || channel.status !== 'configured')
         throw new SignalRpcError('Signal group creation failed: the account is not configured.');
+      if (linkedDevice)
+        throw new SignalRpcError(
+          'Signal group creation failed: Nod linked to your own account answers in Note to Self only.',
+        );
       const members = [
         ...new Set(
           input.members.filter(
@@ -1013,6 +1004,7 @@ export function createSignalTransport(
       if (!signalGroupId.test(result.groupId))
         throw new SignalRpcError('Signal group creation failed: no group id was returned.');
       groups.add(result.groupId);
+      channel.groupIds = [...groups];
       return { groupId: result.groupId };
     },
     async claim(input) {
@@ -1024,6 +1016,10 @@ export function createSignalTransport(
       if (input.action === 'start') {
         if (channel.status !== 'configured' || !account)
           throw new SignalRpcError('Signal sender confirmation needs a connected Signal account.');
+        if (linkedDevice)
+          throw new SignalRpcError(
+            'Nod linked to your own Signal account answers in Note to Self only. Give Nod its own number to add people.',
+          );
         claim = {
           token: `NOD-${Array.from({ length: 4 }, () => claimAlphabet[randomInt(claimAlphabet.length)]).join('')}`,
           expiresAt: Date.now() + claimMs,
@@ -1041,8 +1037,9 @@ export function createSignalTransport(
         : { state: 'waiting', ...view };
     },
     adoptGroups(input) {
-      if (input.channelId !== 'signal') return;
+      if (input.channelId !== 'signal' || linkedDevice) return;
       for (const groupId of input.groupIds) if (signalGroupId.test(groupId)) groups.add(groupId);
+      channel.groupIds = [...groups];
     },
     async close() {
       if (closed) return;

@@ -23,13 +23,13 @@ Nod uses your conversation language for pairing notices and private-step guidanc
 
 ## Before you start
 
-|                     | Telegram                                | WhatsApp with a QR code                            | Signal with a QR code or a registered number |
-| ------------------- | --------------------------------------- | -------------------------------------------------- | -------------------------------------------- |
-| You need            | A Telegram bot, made with BotFather     | A registered WhatsApp account                      | A Signal account, or a number you register   |
-| Works on a laptop   | Yes                                     | Yes                                                | Yes                                          |
-| Who can message Nod | The Telegram account that pressed Start | Message yourself, and a phone you link with a code | Your own Signal number                       |
-| Files from Nod      | Images, documents, video and audio      | Images, documents, video and audio                 | Images, documents, video and audio           |
-| When Nod can write  | While Nod runs                          | While Nod runs and WhatsApp is connected           | While Nod runs and Signal is linked          |
+|                     | Telegram                                | WhatsApp with a QR code                            | Signal with a QR code or a registered number                                                      |
+| ------------------- | --------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| You need            | A Telegram bot, made with BotFather     | A registered WhatsApp account                      | A Signal account, or a number you register                                                        |
+| Works on a laptop   | Yes                                     | Yes                                                | Yes                                                                                               |
+| Who can message Nod | The Telegram account that pressed Start | Message yourself, and a phone you link with a code | QR code: you, in Note to Self. Registered number: the people you add, and anyone in a Nod's group |
+| Files from Nod      | Images, documents, video and audio      | Images, documents, video and audio                 | Images, documents, video and audio                                                                |
+| When Nod can write  | While Nod runs                          | While Nod runs and WhatsApp is connected           | While Nod runs and Signal is linked                                                               |
 
 The QR connection does not need a Meta developer account, an API token, or a public callback address. It uses Baileys, an unofficial WhatsApp client, so there's a small risk of account restrictions, and a WhatsApp update can break the connection for a while. Nod only messages you. A separate bot number keeps your own chats safe. Check the WhatsApp terms before you connect.
 
@@ -123,7 +123,7 @@ Nod uses [signal-cli](https://github.com/AsamK/signal-cli), an unofficial Signal
 
 4. With the QR code, open Signal on your phone, go to **Settings** > **Linked devices** > **Link new device**, and scan the code. The code works for five minutes. If it expires, select **Start again**. With a registered number, Signal sends a verification code by SMS, or by voice call if you chose that. Enter the code and, if the number is locked with a PIN, the PIN.
 
-5. With the QR code, open Signal, select **Note to Self**, and send Nod a message. With a registered number, the setup shows a short code such as `NOD-4F7K` and Nod's number. Send that code to Nod's number from your own Signal account. The setup then shows the message it received and the account it came from; select **Yes, add it** if that's you.
+5. With the QR code, open Signal, select **Note to Self**, and send Nod a message. With a registered number, the setup shows a short code such as `NOD-4F7K` and Nod's number. Send that code to Nod's number from your own Signal account. The setup then shows the message it received and the account it came from, and asks **Is this you?**; select **Yes, add it** if it is. Nod records that account as you, the owner.
 
 </Steps>
 
@@ -131,13 +131,23 @@ Registering creates a full Signal account that Nod owns, for a number that isn't
 
 ### Who may talk to Nod
 
-With a QR link, Nod answers you over Note to Self. Everyone else, and with a registered number you too, must be added under **Who Nod answers** on the Signal setup in **Channels**. Nod ignores everyone else.
+With a QR link, Nod is a device on your own account, so anything it sends comes from you. It answers only you, in Note to Self, like Nod on WhatsApp: it doesn't add people, create groups or answer anyone who writes to your account. To let other people talk to Nod, or to give each Nod a group, connect Nod with its own number instead.
 
-To add someone, select **Add someone**. The setup shows a code such as `NOD-4F7K` and Nod's number. Send the code to that number from the Signal account to add, or send it in a group that includes Nod to add the group. The setup shows the message Nod received and who sent it: their number, or their Signal account id when Signal doesn't share a number, as with accounts that only use a username. Select **Yes, add it** to add that account or group, or **No** to discard it. When Signal shares both, Nod adds the number and the account id, so Nod keeps answering if that person later hides their number. Nod only watches for the code while the setup shows it, for five minutes or until you answer, and only the first message with the code counts. A message with the code isn't passed on to Nod, and every other message follows the usual rules. Select **Remove** next to an entry to stop answering it. Nod also answers the groups it created for your Nods without listing them. A server install can set the list with `SIGNAL_ALLOWED_SENDERS` in [Configuration](/deploy/configuration/#channels); the setup then can't change it.
+With a registered number, or a signal-cli daemon with its own number, Nod answers only the people under **Who Nod answers** on the Signal setup in **Channels**, and anyone in a Nod's group. It ignores everyone else.
+
+To add someone, select **Add someone**. The setup shows a code such as `NOD-4F7K` and Nod's number. Send the code to that number from the Signal account to add. The setup shows the message Nod received and who sent it: their number, or their Signal account id when Signal doesn't share a number, as with accounts that only use a username. Select **Yes, add it** to add that account, or **No** to discard it. When Signal shares both, Nod adds the number and the account id, so Nod keeps answering if that person later hides their number. Nod only watches for the code while the setup shows it, for five minutes or until you answer, and only the first message with the code counts. A message with the code isn't passed on to Nod, and every other message follows the usual rules. A code sent in a group doesn't add anyone. Select **Remove** next to an entry to stop answering it. A server install can set the list with `SIGNAL_ALLOWED_SENDERS` and the owner with `SIGNAL_OWNER` in [Configuration](/deploy/configuration/#channels); the setup then can't change them.
+
+One entry in the list is you, the owner, marked **You**. The account you add when the setup asks **Is this you?** is the owner. Otherwise the first entry is, until you select **This is me** next to another one.
+
+### Delegates
+
+Everyone else who writes to Nod, someone you added or anyone in a Nod's group, is a delegate. Their messages show in the Nod app marked **Delegate** with their Signal name or number, and Nod answers them, but their words never count as yours. The [trust check](/trust/approvals/) reads a delegate's message as context and can't use it as permission, so an action a delegate asks for runs only when your own words, rules or schedule cover it. Otherwise Nod asks you, and only you can answer: a delegate's reply or reaction never approves or declines anything. A delegate's commands such as `/memory` or `/stop` reach Nod as ordinary text, and a code they send never counts as a sign-in verification code. Memory doesn't learn from their messages, a schedule can't take its instruction from them, and messages Nod starts on its own, such as schedule results and questions from work you started in the app, go to your own chat, never to a delegate's.
 
 ### A group per Nod
 
-Nod creates a Signal group for every Nod you add, between your account and Nod's Signal account. Each group is one Nod's own conversation, like a thread in the app: a message in a group is answered by that Nod, and its replies land back in the group without a name in front, since the group already says whose it is. A question that Nod asks while it works on a task you gave it in the app also lands in its group. Nod remembers its groups across restarts. After you archive a Nod, Nod ignores messages in its group.
+When you add a Nod, or with the next message in a Nod's chat that has no group yet, Nod creates a Signal group for that Nod with everyone under **Who Nod answers**. A Nod you added before groups existed gets its group the same way, with its next message. Nod needs its own number and at least one person in the list to create a group.
+
+Each group is one Nod's own conversation, like a thread in the app: a message in a group is answered by that Nod, and its replies land back in the group without a name in front, since the group already says whose it is. A question that Nod asks while it works on a task you gave it in the app also lands in its group. Every message in the group reaches that Nod, including from people someone adds to the group later in Signal, who don't need to be under **Who Nod answers**. Anyone other than you is a delegate there. Nod ignores every group it didn't create itself, and remembers its own across restarts. After you archive a Nod, Nod ignores messages in its group.
 
 Nods talk to each other inside the app, and that carries into Signal: when a Nod reports back on work that started in another Signal chat, its report arrives in that chat marked `From <nod name>` followed by the message, so you can follow Nod-to-Nod work from Signal.
 

@@ -120,6 +120,31 @@ export function createBots(options: {
 }) {
   const { pool, ownerId } = options;
 
+  const groupCreations = new Set<string>();
+  function ensureSignalGroup(id: string) {
+    const createSignalGroup = options.createSignalGroup;
+    if (!createSignalGroup || groupCreations.has(id)) return;
+    groupCreations.add(id);
+    void (async () => {
+      const bot = (
+        await pool.query<{ name: string }>(
+          'SELECT name FROM bots WHERE id=$1 AND owner_id=$2 AND group_id IS NULL AND archived_at IS NULL',
+          [id, ownerId],
+        )
+      ).rows[0];
+      if (!bot) return;
+      const groupId = await createSignalGroup({ name: bot.name });
+      if (!groupId) return;
+      await pool.query(
+        'UPDATE bots SET group_id=$2,updated_at=now() WHERE id=$1 AND owner_id=$3 AND group_id IS NULL',
+        [id, groupId, ownerId],
+      );
+      refresh();
+    })()
+      .catch((cause) => logFailure('bot_signal_group_failed', cause))
+      .finally(() => groupCreations.delete(id));
+  }
+
   async function list(db: Queryable = pool, id?: string): Promise<Bot[]> {
     const { rows } = await db.query<{
       id: string;
@@ -292,20 +317,7 @@ export function createBots(options: {
         },
       }),
     );
-    const createSignalGroup = options.createSignalGroup;
-    if (createSignalGroup)
-      afterCommit(client, () => {
-        createSignalGroup({ name })
-          .then(async (groupId) => {
-            if (!groupId) return;
-            await pool.query(
-              'UPDATE bots SET group_id=$2,updated_at=now() WHERE id=$1 AND owner_id=$3',
-              [id, groupId, ownerId],
-            );
-            refresh();
-          })
-          .catch((cause) => logFailure('bot_signal_group_failed', cause));
-      });
+    afterCommit(client, () => ensureSignalGroup(id));
     return id;
   }
 
@@ -467,5 +479,5 @@ export function createBots(options: {
     });
   }
 
-  return { list, get, create, update, remove, work, retire, registerRoutes };
+  return { list, get, create, update, remove, work, retire, registerRoutes, ensureSignalGroup };
 }

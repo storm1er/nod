@@ -14,6 +14,8 @@ export interface MessagingChannel {
   missing: string[];
   accountId?: string;
   allowedSenderIds: string[];
+  ownerSenderIds?: string[];
+  groupIds?: string[];
   replyWindowMs?: number;
   supportsAttachments?: boolean;
   available?: boolean;
@@ -34,6 +36,7 @@ export interface InboundMessage {
   channelId: string;
   accountId: string;
   senderId: string;
+  senderName?: string;
   messageId: string;
   threadId: string;
   text: string;

@@ -197,6 +197,7 @@ export async function recentOwnerWords(
     text: string;
     created_at: Date;
     answer: boolean;
+    delegate: boolean;
     reply_id: string | null;
     reply_text: string | null;
     reply_presentation: unknown;
@@ -235,7 +236,7 @@ export async function recentOwnerWords(
            WHERE tu.owner_id=$1 AND tu.task_id=$4::uuid AND tm.role='user'`
                : ''
            })
-     SELECT m.id,m.text,m.created_at,r.id AS reply_id,r.text AS reply_text,r.presentation AS reply_presentation,
+     SELECT m.id,m.text,m.created_at,m.delegate IS NOT NULL AS delegate,r.id AS reply_id,r.text AS reply_text,r.presentation AS reply_presentation,
        r.withdrawn AS reply_withdrawn,EXISTS (SELECT 1 FROM approvals p
          JOIN turns e ON e.id=p.execution_turn_id AND e.owner_id=p.owner_id
          WHERE p.owner_id=$1 AND e.message_id=m.id) AS answer
@@ -278,7 +279,7 @@ export async function recentOwnerWords(
       id: row.id,
       at: row.created_at.toISOString(),
       text: row.text,
-      answer: row.answer,
+      answer: row.answer || row.delegate,
       ...(row.reply_id && reply ? { replyTo: { id: row.reply_id, text: reply } } : {}),
     };
   });
@@ -381,7 +382,7 @@ export async function ownerChatRevision(
 ) {
   return (
     await pool.query<{ id: string }>(
-      `SELECT m.id FROM messages m WHERE m.owner_id=$1 AND m.thread_id=$2 AND m.role='user' AND m.hidden_at IS NULL
+      `SELECT m.id FROM messages m WHERE m.owner_id=$1 AND m.thread_id=$2 AND m.role='user' AND m.delegate IS NULL AND m.hidden_at IS NULL
     AND m.bot_id IS NOT DISTINCT FROM (SELECT x.bot_id FROM messages x WHERE x.id=$3::uuid AND x.owner_id=$1)
     AND EXISTS (SELECT 1 FROM turns s WHERE s.owner_id=$1 AND s.thread_id=m.thread_id AND s.source='user' AND (s.message_id=m.id OR s.id=m.turn_id))
     AND NOT EXISTS (SELECT 1 FROM turns u WHERE u.owner_id=$1 AND (u.message_id=m.id OR u.id=m.turn_id) AND to_jsonb(u)->>'task_id' IS NOT NULL)

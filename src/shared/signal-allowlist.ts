@@ -4,9 +4,17 @@ export const signalAccountId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}
 
 export function signalAllowedSender(value: string) {
   const entry = value.trim();
-  if (signalNumber.test(entry) || signalGroupId.test(entry)) return entry;
+  if (signalNumber.test(entry)) return entry;
   const id = entry.toLowerCase();
   return signalAccountId.test(id) ? id : undefined;
+}
+
+export function signalAllowlistInvalid(text: string | undefined) {
+  return (text ?? '')
+    .split('\n')
+    .some(
+      (value) => value.trim() && !signalAllowedSender(value) && !signalGroupId.test(value.trim()),
+    );
 }
 
 export function signalAllowlist(values: (string | undefined)[]) {
@@ -16,4 +24,11 @@ export function signalAllowlist(values: (string | undefined)[]) {
     if (entry && !entries.includes(entry)) entries.push(entry);
   }
   return entries;
+}
+
+export function signalOwners(allowlist: string[], marked: string | undefined) {
+  const owners = signalAllowlist((marked ?? '').split('\n')).filter((entry) =>
+    allowlist.includes(entry),
+  );
+  return owners.length ? owners : allowlist.slice(0, 1);
 }

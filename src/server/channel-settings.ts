@@ -2,7 +2,12 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import type { Pool } from 'pg';
 import { z } from 'zod';
-import { signalAllowedSender, signalAllowlist } from '../shared/signal-allowlist.ts';
+import {
+  signalAllowedSender,
+  signalAllowlist,
+  signalAllowlistInvalid,
+  signalOwners,
+} from '../shared/signal-allowlist.ts';
 import { openVaultValue, sealVaultValue } from './vault-crypto.ts';
 import { transaction } from './transaction.ts';
 import {
@@ -120,6 +125,8 @@ const summarySchema = z.object({
     .optional(),
   allowedUserId: z.string().regex(telegramUserId).optional(),
   allowedSenders: z.array(z.string().max(120)).max(20).optional(),
+  ownerSenders: z.array(z.string().max(120)).max(20).optional(),
+  ownNumber: z.boolean().optional(),
   pairingExpiresAt: z.iso.datetime().optional(),
 });
 const pairingSender: Partial<Record<ChannelProvider, z.ZodType>> = {
@@ -172,8 +179,15 @@ const fields: Record<ChannelProvider, Set<string>> = {
     'SIGNAL_ACCOUNT',
     'SIGNAL_ALLOWED_NUMBER',
     'SIGNAL_ALLOWED_SENDERS',
+    'SIGNAL_OWNER',
   ]),
 };
+function signalOwnNumber(values: Record<string, string>) {
+  return (
+    values.SIGNAL_REGISTER === 'true' ||
+    (values.SIGNAL_MODE || defaultModes.signal(values)) === 'external'
+  );
+}
 const defaultModes: Record<ChannelProvider, (values: Record<string, string>) => string> = {
   telegram: () => 'polling',
   whatsapp: () => 'cloud',
@@ -213,13 +227,9 @@ export function managedChannelEnvironment(environment: Record<string, string | u
           throw new Error(
             `${name} must be a number in international format, such as +15551234567.`,
           );
-      if (
-        (values.SIGNAL_ALLOWED_SENDERS ?? '')
-          .split('\n')
-          .some((value) => value.trim() && !signalAllowedSender(value))
-      )
+      if (signalAllowlistInvalid(values.SIGNAL_ALLOWED_SENDERS))
         throw new Error(
-          'SIGNAL_ALLOWED_SENDERS must list numbers in international format or group ids, one per line.',
+          'SIGNAL_ALLOWED_SENDERS must list numbers in international format or Signal account ids, one per line.',
         );
       if (values.SIGNAL_MODE === 'external' && !values.SIGNAL_HTTP_URL)
         throw new Error('Set SIGNAL_HTTP_URL to use an external signal-cli daemon.');
@@ -493,19 +503,24 @@ export async function createChannelSettings(
             row.provider === 'whatsapp' && saved?.WHATSAPP_ALLOWED_NUMBER
               ? `+${saved.WHATSAPP_ALLOWED_NUMBER}`
               : undefined;
-          const allowedSenders =
-            row.provider === 'signal' && saved
-              ? signalAllowlist([
-                  saved.SIGNAL_ALLOWED_NUMBER,
-                  ...(saved.SIGNAL_ALLOWED_SENDERS ?? '').split('\n'),
-                ])
-              : undefined;
+          const ownNumber = row.provider === 'signal' && saved ? signalOwnNumber(saved) : false;
+          const allowedSenders = ownNumber
+            ? signalAllowlist([
+                saved!.SIGNAL_ALLOWED_NUMBER,
+                ...(saved!.SIGNAL_ALLOWED_SENDERS ?? '').split('\n'),
+              ])
+            : undefined;
+          const ownerSenders = allowedSenders
+            ? signalOwners(allowedSenders, saved!.SIGNAL_OWNER)
+            : undefined;
           return summarySchema.parse({
             ...row.summary,
             provider: row.provider,
             enabled: row.enabled,
             ...(pairedUser ? { pairedUser } : {}),
+            ...(ownNumber ? { ownNumber } : {}),
             ...(allowedSenders?.length ? { allowedSenders } : {}),
+            ...(ownerSenders?.length ? { ownerSenders } : {}),
             ...(links[row.provider]
               ? {
                   connectionState: links[row.provider]!.state,
@@ -647,12 +662,27 @@ export async function createChannelSettings(
       ? { row, configured: openChannelSettings(await encryptionKey(), owner, row) }
       : undefined;
   }
-  async function saveSenders(next: (current: string[]) => string[]) {
+  async function signalSenders() {
     const current = await savedRow('signal');
     if (!current) throw new ChannelSetupFailure('pairing_unavailable');
+    if (!signalOwnNumber(current.configured))
+      throw new ChannelSetupFailure(
+        'pairing_unavailable',
+        'Nod linked to your own Signal account answers in Note to Self only. Give Nod its own number to add people.',
+      );
+    return current;
+  }
+  async function saveSenders(next: (current: string[]) => string[], owner?: string[]) {
+    const current = await signalSenders();
+    const {
+      SIGNAL_ALLOWED_NUMBER: number,
+      SIGNAL_ALLOWED_SENDERS: _previous,
+      SIGNAL_OWNER: marked,
+      ...settings
+    } = current.configured;
     const entries: string[] = [];
     for (const value of next(
-      signalAllowlist(current.configured.SIGNAL_ALLOWED_SENDERS?.split('\n') ?? []),
+      signalAllowlist([number, ...(current.configured.SIGNAL_ALLOWED_SENDERS?.split('\n') ?? [])]),
     )) {
       const entry = value && signalAllowedSender(value);
       if (!entry) throw new ChannelSetupFailure('invalid_input');
@@ -663,12 +693,16 @@ export async function createChannelSettings(
         'invalid_input',
         'Nod answers at most 20 allowed senders. Remove one before adding another.',
       );
-    const { SIGNAL_ALLOWED_SENDERS: _previous, ...settings } = current.configured;
+    const owners = (owner ?? marked?.split('\n') ?? []).filter((entry) => entries.includes(entry));
+    const kept = number && entries.includes(number) ? number : undefined;
+    const others = entries.filter((entry) => entry !== kept);
     await replaceRow(
       current.row,
       {
         ...settings,
-        ...(entries.length ? { SIGNAL_ALLOWED_SENDERS: entries.join('\n') } : {}),
+        ...(kept ? { SIGNAL_ALLOWED_NUMBER: kept } : {}),
+        ...(others.length ? { SIGNAL_ALLOWED_SENDERS: others.join('\n') } : {}),
+        ...(owners.length ? { SIGNAL_OWNER: owners.join('\n') } : {}),
       },
       summarySchema.parse(current.row.summary),
     );
@@ -953,8 +987,8 @@ export async function createChannelSettings(
         { bodyLimit: 1024 },
         async (_request, reply) => {
           reply.header('Cache-Control', 'no-store');
-          if (!(await savedRow('signal')) || !options.claim)
-            throw new ChannelSetupFailure('pairing_unavailable');
+          if (!options.claim) throw new ChannelSetupFailure('pairing_unavailable');
+          await signalSenders();
           return options.claim('start');
         },
       );
@@ -972,7 +1006,11 @@ export async function createChannelSettings(
         { bodyLimit: 1024 },
         async (request) => {
           const input = z
-            .object({ token: z.string().regex(/^NOD-[A-Z0-9]{4}$/), sender: z.string().max(120) })
+            .object({
+              token: z.string().regex(/^NOD-[A-Z0-9]{4}$/),
+              sender: z.string().max(120),
+              owner: z.boolean().optional(),
+            })
             .strict()
             .parse(request.body);
           if (!options.claim) throw new ChannelSetupFailure('pairing_unavailable');
@@ -988,10 +1026,33 @@ export async function createChannelSettings(
                 'This confirmation is no longer waiting. Start again and send the new code.',
               );
             await options.claim!('close');
-            return saveSenders((current) => [...current, ...(claim.senderIds ?? [input.sender])]);
+            const added = claim.senderIds ?? [input.sender];
+            return saveSenders(
+              (current) => [...current, ...added],
+              input.owner ? added : undefined,
+            );
           });
         },
       );
+      scope.put('/api/channel-settings/signal/owner', { bodyLimit: 1024 }, async (request) => {
+        const input = z
+          .object({ sender: z.string().trim().max(120) })
+          .strict()
+          .parse(request.body);
+        return exclusive(() =>
+          saveSenders(
+            (current) => {
+              if (!current.includes(input.sender))
+                throw new ChannelSetupFailure(
+                  'invalid_input',
+                  'Only someone Nod already answers can be marked as you.',
+                );
+              return current;
+            },
+            [input.sender],
+          ),
+        );
+      });
       scope.post('/api/channel-settings/whatsapp/phone', { bodyLimit: 1024 }, () =>
         restartPairing('whatsapp'),
       );

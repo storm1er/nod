@@ -5150,7 +5150,7 @@ async function createFixtureTables(pool: pg.Pool, owner: string) {
     CREATE TABLE bots(id uuid PRIMARY KEY,owner_id text NOT NULL,name text NOT NULL DEFAULT '',job text NOT NULL DEFAULT '',instructions text NOT NULL DEFAULT '',created_at timestamptz NOT NULL DEFAULT now(),group_id text,archived_at timestamptz);
     CREATE TABLE turns(id uuid PRIMARY KEY,parent_turn_id uuid,bot_id uuid,owner_id text NOT NULL,thread_id uuid NOT NULL REFERENCES threads(id),message_id uuid,source text NOT NULL DEFAULT 'user',source_id text UNIQUE,channel text NOT NULL DEFAULT 'web',channel_source_id text,status text NOT NULL DEFAULT 'queued',waiting_reason text,handoff_browser_id text,background boolean NOT NULL DEFAULT false,withdrawn boolean NOT NULL DEFAULT false,created_at timestamptz NOT NULL DEFAULT now(),started_at timestamptz,finished_at timestamptz,session_id uuid GENERATED ALWAYS AS (CASE WHEN background THEN id ELSE thread_id END) STORED);
     CREATE TABLE messages(id uuid PRIMARY KEY,owner_id text NOT NULL,role text NOT NULL,text text NOT NULL,thread_id uuid REFERENCES threads(id),turn_id uuid REFERENCES turns(id),attachments jsonb NOT NULL DEFAULT '[]',presentation jsonb,answer_choices jsonb,reply_to_message_id uuid,delivered_channel text,approval_answer boolean,assistant_reaction text,assistant_reacted_at timestamptz,hidden_at timestamptz,bot_id uuid,created_at timestamptz NOT NULL DEFAULT now())`);
-  await pool.query(`ALTER TABLE messages ADD COLUMN speaker_bot_id uuid, ADD COLUMN quiet boolean DEFAULT false;
+  await pool.query(`ALTER TABLE messages ADD COLUMN speaker_bot_id uuid, ADD COLUMN delegate jsonb, ADD COLUMN quiet boolean DEFAULT false;
     ALTER TABLE turns ADD COLUMN task_id uuid;
     CREATE TABLE tasks(id uuid PRIMARY KEY,owner_id text,bot_id uuid,main_message_id uuid,report_main boolean,coordinator_id uuid,state text DEFAULT 'open')`);
   const threadId = randomUUID();
@@ -7279,7 +7279,7 @@ test('Signal accepts only the allowed number in private chats and replies throug
   });
 });
 
-test('Signal answers an allowed number and an allowed group', async (t) => {
+test('Signal answers an allowed number and only the groups Nod created', async (t) => {
   const cli = await fakeSignalCli(t);
   const transport = createSignalTransport({
     SIGNAL_HTTP_URL: cli.url,
@@ -7288,11 +7288,27 @@ test('Signal answers an allowed number and an allowed group', async (t) => {
   });
   t.after(() => transport.close());
   const [channel] = transport.channels;
-  assert.deepEqual(channel.allowedSenderIds, ['+15550000002', 'group.0m1xEXAMPLE', '+15550000001']);
-  const pending = drainSignal(transport, ({ messages }) => messages.length === 2);
+  assert.deepEqual(channel.allowedSenderIds, ['+15550000002', '+15550000001']);
+  const first = drainSignal(transport, ({ messages }) => messages.length === 1);
   await cli.emit(
     { sourceNumber: '+15550000003', dataMessage: { timestamp: 1, message: 'Stranger' } },
-    { sourceNumber: '+15550000002', dataMessage: { timestamp: 2, message: 'Private' } },
+    {
+      sourceNumber: '+15550000002',
+      dataMessage: {
+        timestamp: 2,
+        message: 'Listed group',
+        groupInfo: { groupId: 'group.0m1xEXAMPLE' },
+      },
+    },
+    { sourceNumber: '+15550000002', dataMessage: { timestamp: 3, message: 'Private' } },
+  );
+  assert.deepEqual(
+    (await first).messages.map(({ threadId, text }) => ({ threadId, text })),
+    [{ threadId: '+15550000002', text: 'Private' }],
+  );
+  transport.adoptGroups!({ channelId: 'signal', groupIds: ['group.0m1xEXAMPLE'] });
+  const pending = drainSignal(transport, ({ messages }) => messages.length === 1);
+  await cli.emit(
     {
       sourceNumber: '+15550000002',
       dataMessage: { timestamp: 3, message: 'Other group', groupInfo: { groupId: 'group.OTHER' } },
@@ -7315,7 +7331,6 @@ test('Signal answers an allowed number and an allowed group', async (t) => {
       text,
     })),
     [
-      { senderId: '+15550000002', threadId: '+15550000002', messageId: '2', text: 'Private' },
       {
         senderId: '+15550000002',
         threadId: 'group.0m1xEXAMPLE',
@@ -7885,7 +7900,6 @@ test('Signal adds a sender only after it proves possession with the code shown i
   const received = await transport.claim!({ channelId: 'signal', action: 'read' });
   assert.equal(received.sender, friend);
   assert.equal(received.senderName, 'Synthetic Friend');
-  assert.equal(received.group, false);
   assert.equal(received.text, `c'est moi ${waiting.token!.toLowerCase()}`);
   await drain();
   assert.deepEqual(messages, []);
@@ -7903,13 +7917,10 @@ test('Signal adds a sender only after it proves possession with the code shown i
       },
     },
   });
-  await until(
-    async () =>
-      (await transport.claim!({ channelId: 'signal', action: 'read' })).state === 'received',
-  );
-  const groupClaim = await transport.claim!({ channelId: 'signal', action: 'read' });
-  assert.equal(groupClaim.sender, 'group.c3ludGhldGlj');
-  assert.equal(groupClaim.group, true);
+  await settled();
+  await drain();
+  assert.deepEqual(messages, []);
+  assert.equal((await transport.claim!({ channelId: 'signal', action: 'read' })).state, 'waiting');
   await transport.claim!({ channelId: 'signal', action: 'close' });
   const both = await transport.claim!({ channelId: 'signal', action: 'start' });
   fake.notify(direct(7, both.token!, { sourceNumber: '+15550000008', sourceUuid: friend }));
@@ -7927,7 +7938,7 @@ test('Signal adds a sender only after it proves possession with the code shown i
         SIGNAL_ENABLED: 'true',
         SIGNAL_MODE: 'managed',
         SIGNAL_REGISTER: 'true',
-        SIGNAL_ALLOWED_SENDERS: friend,
+        SIGNAL_ALLOWED_SENDERS: `+15550000009\n${friend}`,
       },
       { connection: createSignalProcessConnection(() => fake.child), retryMs: () => 10 },
     ),
@@ -7973,6 +7984,98 @@ test('Signal adds a sender only after it proves possession with the code shown i
   assert.deepEqual(fake.calls.find((call) => call.method === 'updateGroup')?.params.members, [
     friend,
   ]);
+  assert.deepEqual(allowed.channels[0].ownerSenderIds, ['+15550000009']);
+  assert.deepEqual(allowed.channels[0].groupIds, ['group.bm9k']);
+  const inGroup = (timestamp: number, groupId: string, source: Record<string, string>) => ({
+    account: '+15550000002',
+    envelope: {
+      ...source,
+      dataMessage: { timestamp, message: `Group ${timestamp}`, groupInfo: { groupId } },
+    },
+  });
+  accepted.length = 0;
+  fake.notify(inGroup(8, 'group.c3ludGhldGlj', { sourceNumber: '+15550000009' }));
+  fake.notify(
+    inGroup(9, 'group.bm9k', { sourceNumber: '+15550000077', sourceName: 'Added Later' }),
+  );
+  fake.notify(
+    inGroup(10, 'group.bm9k', {
+      sourceNumber: '+15550000009',
+      sourceUuid: '1f9e2d4c-1b3a-4c5d-8e6f-7a8b9c0d1e2f',
+    }),
+  );
+  await until(async () => {
+    await allowed.poll!(async (message) => {
+      accepted.push(message);
+    });
+    return accepted.length >= 2;
+  });
+  await settled();
+  assert.deepEqual(
+    accepted.map(({ senderId, senderName, threadId, text }) => ({
+      senderId,
+      senderName,
+      threadId,
+      text,
+    })),
+    [
+      {
+        senderId: '+15550000077',
+        senderName: 'Added Later',
+        threadId: 'group.bm9k',
+        text: 'Group 9',
+      },
+      { senderId: '+15550000009', senderName: undefined, threadId: 'group.bm9k', text: 'Group 10' },
+    ],
+  );
+
+  const linked = fakeSignalProcess((method) => {
+    if (method === 'listAccounts') return [{ number: '+15550000003' }];
+    return {};
+  });
+  const noteToSelf = combineMessagingTransports(
+    createSignalTransport(
+      {
+        SIGNAL_ENABLED: 'true',
+        SIGNAL_MODE: 'managed',
+        SIGNAL_ALLOWED_NUMBER: '+15550000009',
+        SIGNAL_ALLOWED_SENDERS: friend,
+      },
+      { connection: createSignalProcessConnection(() => linked.child), retryMs: () => 10 },
+    ),
+  );
+  t.after(() => noteToSelf.close());
+  await until(async () => (await noteToSelf.pairing!('signal')).state === 'connected');
+  assert.deepEqual(noteToSelf.channels[0].allowedSenderIds, ['+15550000003']);
+  assert.deepEqual(noteToSelf.channels[0].ownerSenderIds, ['+15550000003']);
+  assert.equal(noteToSelf.channels[0].groupIds, undefined);
+  await assert.rejects(
+    noteToSelf.claim!({ channelId: 'signal', action: 'start' }),
+    /Note to Self only/,
+  );
+  await assert.rejects(
+    noteToSelf.createGroup!({ channelId: 'signal', name: 'Theo', members: [friend] }),
+    /Note to Self only/,
+  );
+  noteToSelf.adoptGroups!({ channelId: 'signal', groupIds: ['group.bm9k'] });
+  linked.notify({
+    account: '+15550000003',
+    envelope: { sourceUuid: friend, dataMessage: { timestamp: 11, message: 'From a friend' } },
+  });
+  linked.notify({
+    account: '+15550000003',
+    envelope: {
+      sourceNumber: '+15550000009',
+      dataMessage: { timestamp: 12, message: 'In a group', groupInfo: { groupId: 'group.bm9k' } },
+    },
+  });
+  await settled();
+  const ignored: InboundMessage[] = [];
+  await noteToSelf.poll!(async (message) => {
+    ignored.push(message);
+  });
+  assert.deepEqual(ignored, []);
+  assert.equal(linked.calls.filter((call) => call.method === 'updateGroup').length, 0);
 });
 
 test('Signal registration takes over a QR link in progress instead of leaving the QR on screen', async (t) => {

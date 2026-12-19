@@ -1284,7 +1284,7 @@ export function createSchedules(dependencies: ScheduleDependencies) {
       await client.query<{ turn_id: string }>(
         `SELECT m.turn_id FROM turns u JOIN messages m ON m.thread_id=u.thread_id AND m.owner_id=u.owner_id
          JOIN threads th ON th.id=u.thread_id AND th.archived_at IS NULL
-         WHERE u.id=$1 AND u.owner_id=$2 AND m.id=$3 AND m.role='user' AND m.turn_id IS NOT NULL FOR SHARE OF u`,
+         WHERE u.id=$1 AND u.owner_id=$2 AND m.id=$3 AND m.role='user' AND m.delegate IS NULL AND m.turn_id IS NOT NULL FOR SHARE OF u`,
         [z.uuid().parse(provenance.turnId), ownerId, z.uuid().parse(provenance.sourceMessageId)],
       )
     ).rows[0];

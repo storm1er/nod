@@ -168,6 +168,7 @@ export async function initializeDatabase() {
     CREATE UNIQUE INDEX IF NOT EXISTS bots_uid ON bots(owner_id,uid);
     ALTER TABLE messages ADD COLUMN IF NOT EXISTS bot_id uuid;
     ALTER TABLE messages ADD COLUMN IF NOT EXISTS speaker_bot_id uuid;
+    ALTER TABLE messages ADD COLUMN IF NOT EXISTS delegate jsonb;
     ALTER TABLE bots ADD COLUMN IF NOT EXISTS group_id text;
     CREATE UNIQUE INDEX IF NOT EXISTS bots_group ON bots(owner_id,group_id) WHERE group_id IS NOT NULL;
     ALTER TABLE messages ADD COLUMN IF NOT EXISTS mentions jsonb;

@@ -14,6 +14,7 @@ const registrationPath = '/api/channel-settings/signal/registration';
 const verificationPath = '/api/channel-settings/signal/verification';
 const allowedSendersPath = '/api/channel-settings/signal/allowed-senders';
 const claimPath = '/api/channel-settings/signal/claim';
+const ownerPath = '/api/channel-settings/signal/owner';
 const methodPath = 'nod:signal-method';
 const signalNumber = /^\+[1-9]\d{6,14}$/;
 
@@ -511,14 +512,21 @@ export function SignalSetup({
           {state === 'awaiting_scan' && !setup?.managed && link?.pairingId && (
             <p className="whatsapp-setup-hint">Closing this window cancels setup.</p>
           )}
-          {state === 'connected' && !setup?.managed && (
-            <SignalSenders
-              entries={setup?.allowedSenders ?? []}
-              owner={method === 'register'}
-              busy={busy}
-              onChanged={onRefresh}
-            />
-          )}
+          {state === 'connected' &&
+            !setup?.managed &&
+            (setup?.ownNumber ? (
+              <SignalSenders
+                entries={setup.allowedSenders ?? []}
+                owners={setup.ownerSenders ?? []}
+                busy={busy}
+                onChanged={onRefresh}
+              />
+            ) : (
+              <p>
+                Nod answers you in Note to Self. To give each Nod a group and let others talk to
+                Nod, connect Nod with its own number.
+              </p>
+            ))}
           {(state === 'connected' || canRestart || !setup?.managed) && (
             <div className="channel-wizard-actions">
               {state !== 'connected' && !setup?.managed && (
@@ -565,12 +573,12 @@ export function SignalSetup({
 
 function SignalSenders({
   entries,
-  owner,
+  owners,
   busy,
   onChanged,
 }: {
   entries: string[];
-  owner: boolean;
+  owners: string[];
   busy: boolean;
   onChanged(): Promise<unknown>;
 }) {
@@ -579,7 +587,7 @@ function SignalSenders({
   const [failure, setFailure] = useState('');
   const open = useRef(false);
   const prompted = useRef(false);
-  const first = owner && entries.length === 0;
+  const first = entries.length === 0;
 
   function show(next: ChannelSenderClaim) {
     open.current = next.state !== 'closed';
@@ -629,7 +637,11 @@ function SignalSenders({
     act(async () => {
       await api(`${claimPath}/accept`, {
         method: 'POST',
-        body: JSON.stringify({ token: claim!.token, sender: claim!.sender }),
+        body: JSON.stringify({
+          token: claim!.token,
+          sender: claim!.sender,
+          ...(first ? { owner: true } : {}),
+        }),
       });
       open.current = false;
       setClaim(undefined);
@@ -637,6 +649,11 @@ function SignalSenders({
     });
   const decline = () =>
     act(async () => show(await api<ChannelSenderClaim>(claimPath, { method: 'DELETE' })));
+  const markOwner = (entry: string) =>
+    act(async () => {
+      await api(ownerPath, { method: 'PUT', body: JSON.stringify({ sender: entry }) });
+      await onChanged();
+    });
   const remove = (entry: string) =>
     act(async () => {
       await api(allowedSendersPath, {
@@ -654,7 +671,21 @@ function SignalSenders({
         <ul>
           {entries.map((entry) => (
             <li key={entry}>
-              <span>{entry}</span>
+              <span>
+                {entry}
+                {owners.includes(entry) ? ' · You' : ''}
+              </span>
+              {!owners.includes(entry) && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={busy || working}
+                  onClick={() => void markOwner(entry)}
+                >
+                  This is me
+                </Button>
+              )}
               <Button
                 type="button"
                 variant="ghost"
@@ -668,15 +699,12 @@ function SignalSenders({
           ))}
         </ul>
       ) : (
-        <p>
-          {owner ? 'Nobody yet. Nod ignores every message until you add yourself.' : 'Only you.'}
-        </p>
+        <p>Nobody yet. Nod ignores every message until you add yourself.</p>
       )}
       {claim?.state === 'waiting' ? (
         <p>
           From the Signal account to add, send <strong>{claim.token}</strong> to{' '}
-          <strong>{claim.address}</strong>. To add a group, send it in that group with Nod. The code
-          works for five minutes.
+          <strong>{claim.address}</strong>. The code works for five minutes.
         </p>
       ) : claim?.state === 'received' ? (
         <>
@@ -686,8 +714,7 @@ function SignalSenders({
               {claim.senderName ? `${claim.senderName} · ` : ''}
               {claim.sender}
             </strong>
-            {claim.group ? ', in a group' : ''}.{' '}
-            {claim.group ? 'Answer this group?' : first ? 'Is this you?' : 'Answer this account?'}
+            . {first ? 'Is this you?' : 'Answer this account?'}
           </p>
           <div className="channel-wizard-actions">
             <Button type="button" variant="ghost" disabled={working} onClick={() => void decline()}>

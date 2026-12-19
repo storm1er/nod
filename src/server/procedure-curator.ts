@@ -75,7 +75,7 @@ export function createProcedureCurator(options: {
     const ownerMessages = (
       await pool.query<{ text: string }>(
         `SELECT DISTINCT m.text,m.created_at FROM messages m JOIN turns u ON u.message_id=m.id
-         WHERE u.task_id=$1 AND u.owner_id=$2 AND m.role='user'
+         WHERE u.task_id=$1 AND u.owner_id=$2 AND m.role='user' AND m.delegate IS NULL
          ORDER BY m.created_at LIMIT 8`,
         [taskId, ownerId],
       )

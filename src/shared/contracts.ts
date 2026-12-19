@@ -35,6 +35,7 @@ export type AgentReactionResult =
 export interface Message {
   speakerBotId?: string | null;
   speakerName?: string | null;
+  delegate?: { sender: string; name?: string } | null;
   mentions?: BotMention[] | null;
   id: string;
   role: 'user' | 'assistant';
@@ -468,7 +469,6 @@ export interface ChannelSenderClaim {
   sender?: string;
   senderIds?: string[];
   senderName?: string;
-  group?: boolean;
   text?: string;
 }
 export interface ChannelSetupSummary {
@@ -485,6 +485,8 @@ export interface ChannelSetupSummary {
   pairedUsername?: string;
   allowedUserId?: string;
   allowedSenders?: string[];
+  ownerSenders?: string[];
+  ownNumber?: boolean;
   pairingExpiresAt?: string;
 }
 export interface PaymentRequest {
