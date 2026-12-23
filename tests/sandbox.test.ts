@@ -426,7 +426,7 @@ test('LAN confirmation explains the security risk and explicit allow action', as
   const { renderToStaticMarkup } = await import('react-dom/server');
   const { WorkspaceNetworkConfirmationContent } =
     await import('../src/web/components/workspace-network-settings.tsx');
-  const { AlertDialog } = await import('../src/web/components/ui.tsx');
+  const { AlertDialog } = await import('../src/web/ui/ui.tsx');
   const html = renderToStaticMarkup(
     createElement(
       AlertDialog,
