@@ -1,4 +1,4 @@
-import type { TrustBecause } from '../shared/trust.ts';
+import type { TrustBecause, TrustRejection } from '../shared/trust.ts';
 import type { DecisionQuestion } from '../ports/decisions.ts';
 import type { OwnerInput } from './owner-instructions.ts';
 
@@ -27,7 +27,10 @@ export interface TrustWords {
   userRules?: string;
 }
 
-export function trustDecision(words: TrustWords) {
+export function trustDecision(
+  words: TrustWords & { action?: { name: string; arguments?: Record<string, unknown> } },
+) {
+  const read = readAllowed(words.action?.name ?? '', words.action?.arguments ?? {});
   const sources = new Map<string, string>();
   words.userMessages?.forEach(({ text, canAuthorize }, index) => {
     if (canAuthorize !== false) sources.set(`message:${index}`, text);
@@ -56,10 +59,14 @@ export function trustDecision(words: TrustWords) {
             },
           ]
         : []),
-      {
-        value: 'read',
-        description: 'The action only reads or prepares, and no owner rule requires asking.',
-      },
+      ...(read
+        ? [
+            {
+              value: 'read',
+              description: 'The action only reads or prepares, and no owner rule requires asking.',
+            },
+          ]
+        : []),
       ...Array.from(sources, ([value]) => ({
         value,
         description: value.startsWith('message:')
@@ -70,12 +77,13 @@ export function trustDecision(words: TrustWords) {
   };
   return {
     question,
+    read,
     result(answer: unknown): unknown {
       if (!answer || typeof answer !== 'object') return undefined;
       const value = (answer as { trust?: unknown }).trust;
       const details = 'probability' in answer ? { decision: answer } : {};
       if (value === 'ask') return { run: false, ...details };
-      if (value === 'read') return { run: true, because: 'read', ...details };
+      if (value === 'read' && read) return { run: true, because: 'read', ...details };
       if (value === 'rule' && words.userRules) return { run: false, rule: true, ...details };
       const quote = typeof value === 'string' ? sources.get(value) : undefined;
       return quote ? { run: true, because: quote, source: value, ...details } : undefined;
@@ -99,14 +107,10 @@ const ownSettings = new Set([
   'NOD_bot_delete',
 ]);
 
-export type TrustBasisRejection =
-  | 'missing_source'
-  | 'invalid_source'
-  | 'out_of_range'
-  | 'not_authorizable'
-  | 'read_disallowed'
-  | 'source_unavailable'
-  | 'replacement_requires_message';
+export type TrustBasisRejection = Exclude<
+  TrustRejection,
+  'no_answer' | 'previous_instruction_unavailable'
+>;
 
 function isOpenAction(name: string, args: Record<string, unknown>) {
   const command = args.command;
@@ -120,6 +124,10 @@ function isOpenAction(name: string, args: Record<string, unknown>) {
           'action' in command &&
           command.action === 'upload')))
   );
+}
+
+export function readAllowed(name: string, args: Record<string, unknown>) {
+  return !isOpenAction(name, args) && !ownSettings.has(name);
 }
 
 function rulesAllowed(name: string, args: Record<string, unknown>) {
@@ -140,11 +148,10 @@ export function validTrustSources(
 ): string[] {
   const name = words.action?.name ?? '';
   const args = words.action?.arguments ?? {};
-  const opens = isOpenAction(name, args);
   const settings = ownSettings.has(name);
   const replaces = Boolean(options?.replacesInstruction);
   const sources: string[] = [];
-  if (!replaces && !opens && !settings) sources.push('read');
+  if (!replaces && readAllowed(name, args)) sources.push('read');
   words.userMessages?.forEach((entry, index) => {
     if (entry.id && entry.canAuthorize !== false && entry.text.trim())
       sources.push(`message:${index}`);
@@ -201,15 +208,14 @@ export function evaluateTrustBasis(
   if (!cited) return { basis: undefined, reason: 'missing_source' };
   const name = words.action?.name ?? '';
   const args = words.action?.arguments ?? {};
-  const opens = isOpenAction(name, args);
   const settings = ownSettings.has(name);
   const replaces = Boolean(options?.replacesInstruction);
   const quote = (text: string) => text.slice(0, 300);
   if (cited === 'read') {
     if (replaces) return { basis: undefined, reason: 'replacement_requires_message' };
-    return opens || settings
-      ? { basis: undefined, reason: 'read_disallowed' }
-      : { basis: { kind: 'read' } };
+    return readAllowed(name, args)
+      ? { basis: { kind: 'read' } }
+      : { basis: undefined, reason: 'read_disallowed' };
   }
   const message = /^message:(0|[1-9]\d*)$/.exec(cited);
   if (message) {

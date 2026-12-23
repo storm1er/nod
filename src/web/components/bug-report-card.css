@@ -1,0 +1,25 @@
+.bug-report-card-icon {
+  flex: none;
+  color: var(--color-text-secondary);
+}
+.bug-report-card-summary {
+  margin: 0;
+  font-size: 15px;
+  line-height: 24px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.bug-report-card-note {
+  flex: 1 1 12rem;
+  min-width: 0;
+  margin: 0;
+  color: var(--color-text-tertiary);
+  font-size: 13px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+.bug-report-card-link {
+  color: var(--link);
+  font-size: 14px;
+  line-height: 20px;
+}

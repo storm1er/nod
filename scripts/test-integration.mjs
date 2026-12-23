@@ -55,7 +55,7 @@ if (process.argv.includes('--run')) {
   const tests = run({
     files,
     concurrency: Math.max(1, Math.floor(availableParallelism() / 2)),
-    execArgv: ['--expose-gc', '--import', 'tsx'],
+    execArgv: ['--expose-gc', '--import', 'tsx', '--import', './scripts/css-imports.mjs'],
   });
   const timings = {};
   tests.on('test:summary', ({ success, counts, file, duration_ms }) => {

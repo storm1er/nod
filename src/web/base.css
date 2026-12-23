@@ -1,4 +1,4 @@
-@import './components/controls.css';
+@import './ui/controls.css';
 :root {
   --font-sans: -apple-system, BlinkMacSystemFont, 'Inter Variable', system-ui, sans-serif;
   --font-mono: ui-monospace, Menlo, 'Geist Mono', monospace;
@@ -12,8 +12,6 @@
   --shell-heading-height: 44px;
   font-optical-sizing: auto;
   font-feature-settings: 'liga' 1;
-}
-:root:not([data-desktop='true']) {
   -webkit-font-smoothing: antialiased;
 }
 * {

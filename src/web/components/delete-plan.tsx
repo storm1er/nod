@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Trash2 } from './icons';
+import { useTranslation } from 'react-i18next';
+import { Trash2 } from '../ui/icons';
 import {
   AlertDialog,
   AlertDialogTrigger,
@@ -8,7 +9,7 @@ import {
   DialogDescription,
   DialogTitle,
   Notice,
-} from './ui';
+} from '../ui/ui';
 import type { Schedule } from '../../shared/contracts';
 import { api, ApiError, errorMessage, requestAccountVersion } from '../lib/api';
 import { pageDataCache } from '../lib/page-data-cache';
@@ -19,6 +20,7 @@ import {
 } from '../lib/schedule-reconciliation';
 
 export function DeletePlan({ id, title }: { id: string; title: string }) {
+  const { t } = useTranslation('settings');
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [uncertain, setUncertain] = useState(false);
@@ -56,11 +58,7 @@ export function DeletePlan({ id, title }: { id: string; title: string }) {
     const canRetry = checked && result.schedules?.some((schedule) => schedule.id === id) === true;
     setUncertain(true);
     setRetryable(canRetry);
-    setError(
-      canRetry
-        ? 'The deletion may still finish. The schedule is still present. Check again or try deleting it again.'
-        : 'The deletion may still finish. Check schedule status before trying again.',
-    );
+    setError(canRetry ? t('schedules.deleteRetry') : t('schedules.deleteUnknown'));
   }
   async function remove(retrying = false) {
     if (request.current || (uncertain && !retrying)) return;
@@ -126,8 +124,8 @@ export function DeletePlan({ id, title }: { id: string; title: string }) {
           <Button
             variant="ghost"
             size="icon"
-            aria-label={`Delete schedule ${title}`}
-            title="Delete"
+            aria-label={t('schedules.deleteAria', { title })}
+            title={t('schedules.delete')}
             onClick={() => !uncertain && setError('')}
           />
         }
@@ -138,30 +136,30 @@ export function DeletePlan({ id, title }: { id: string; title: string }) {
         className="delete-plan-dialog"
         initialFocus={() => document.querySelector<HTMLButtonElement>('[data-keep-plan]')}
       >
-        <DialogTitle>Delete schedule?</DialogTitle>
+        <DialogTitle>{t('schedules.deleteTitle')}</DialogTitle>
         <DialogDescription>
           {title}
-          <span>Future runs will stop. Past activity stays in Usage.</span>
+          <span>{t('schedules.deleteBody')}</span>
         </DialogDescription>
         {error && <Notice kind={uncertain ? 'info' : 'error'}>{error}</Notice>}
         <div className="delete-plan-actions">
           <Button variant="ghost" data-keep-plan disabled={busy} onClick={close}>
-            {uncertain ? 'Close' : 'Keep schedule'}
+            {uncertain ? t('common:close') : t('schedules.keepSchedule')}
           </Button>
           {uncertain && (
             <>
               <Button variant="outline" disabled={busy} onClick={() => void check()}>
-                Check status
+                {t('schedules.checkStatus')}
               </Button>
               {retryable && (
                 <Button variant="destructive" disabled={busy} onClick={retry}>
-                  Try deleting again
+                  {t('schedules.tryDeletingAgain')}
                 </Button>
               )}
             </>
           )}
           <Button variant="destructive" disabled={busy || uncertain} onClick={() => void remove()}>
-            {busy ? 'Deleting…' : 'Delete schedule'}
+            {busy ? t('schedules.deleting') : t('schedules.deleteSchedule')}
           </Button>
         </div>
       </DialogContent>

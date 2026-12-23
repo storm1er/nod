@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Progress } from './progress';
-import { PasswordInput } from '../../src/web/components/password-input';
+import { PasswordInput } from '../../src/web/ui/password-input';
 import { Welcome, WelcomeNote } from '../../src/web/pages/onboarding/steps/welcome';
 import { OnboardingFrame } from '../../src/web/pages/onboarding/frame';
 import { StartupFeedback } from './feedback';
@@ -16,10 +16,10 @@ import {
   type StartupState,
 } from './startup';
 import '../../src/web/theme.css';
-import '../../src/web/components/motion.css';
+import '../../src/web/ui/motion.css';
 import '../../src/web/components/setup-progress.css';
-import '../../src/web/components/controls.css';
-import '../../src/web/components/dialog.css';
+import '../../src/web/ui/controls.css';
+import '../../src/web/ui/dialog.css';
 import '../../src/web/components/data-sharing.css';
 import '../../src/web/pages/onboarding/onboarding.css';
 import '../../src/web/pages/onboarding/steps/welcome.css';

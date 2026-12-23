@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ComponentProps } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   artifactSorts,
   artifactTypes,
@@ -7,7 +8,7 @@ import {
 } from '../../shared/attachment-kind';
 import type { Artifact, ArtifactEntry, ArtifactVersion } from '../../shared/contracts';
 import type { Bot } from '../lib/bots';
-import { ActionMenu, ActionMenuItem } from '../components/action-menu';
+import { ActionMenu, ActionMenuItem } from '../ui/action-menu';
 import { useArtifactDrawer } from '../components/artifact-context';
 import { ArtifactWorkspace } from '../components/artifact-workspace';
 import { AttachTargets } from '../components/file-actions';
@@ -15,17 +16,21 @@ import { DataThumbnail, thumbnailKinds } from '../components/attachment-card';
 import { FileGlyph } from '../components/attachment-glyph';
 import type { ImagePreview } from '../components/attachment-images';
 import {
+  Ellipsis,
+  File,
   FileImage,
   FileSpreadsheet,
   FileText,
-  Filter,
   Folder,
   LayoutGrid,
   List,
+  ListSort,
   Presentation,
+  Search,
   Trash2,
   type IconComponent,
-} from '../components/icons';
+} from '../ui/icons';
+import { PageHeader } from '../components/page-title';
 import {
   AlertDialog,
   Button,
@@ -36,36 +41,46 @@ import {
   SearchField,
   Toggle,
   ToggleGroup,
-} from '../components/ui';
+} from '../ui/ui';
 import { usePageData } from '../hooks/use-page-data';
 import { api, errorMessage } from '../lib/api';
 import { attachmentKind } from '../lib/attachment-kind';
 import { formatDateTime, useDateFormat } from '../lib/date-format';
 import { navigate } from '../lib/navigation';
 import { readUiPreference, writeUiPreference } from '../lib/ui-preferences';
-import '../components/attachment-card.css';
 import './artifacts.css';
+import '../components/artifact-preview.css';
 
 type ThumbnailKind = ComponentProps<typeof DataThumbnail>['kind'];
 
-const typeLabels: Record<ArtifactType, string> = {
-  docs: 'Docs',
-  slides: 'Slides',
-  data: 'Data',
-  images: 'Images',
-  files: 'Files',
-};
-const sortLabels: Record<ArtifactSort, string> = {
-  newest: 'Newest first',
-  oldest: 'Oldest first',
-  title: 'Title, A to Z',
+const typeLabelKeys: Record<ArtifactType, string> = {
+  docs: 'typeDocs',
+  slides: 'typeSlides',
+  data: 'typeData',
+  images: 'typeImages',
+  files: 'typeFiles',
 };
 const typeIcons: Record<ArtifactType, IconComponent> = {
   docs: FileText,
   slides: Presentation,
   data: FileSpreadsheet,
   images: FileImage,
-  files: Folder,
+  files: File,
+};
+
+function EmptyState({ icon: Icon, children }: { icon: IconComponent; children: string }) {
+  return (
+    <div className="artifacts-empty">
+      <Icon size={32} />
+      <p>{children}</p>
+    </div>
+  );
+}
+
+const sortLabelKeys: Record<ArtifactSort, string> = {
+  newest: 'sortNewest',
+  oldest: 'sortOldest',
+  title: 'sortTitle',
 };
 
 interface ArtifactList {
@@ -85,6 +100,7 @@ function ArtifactCards({
   onDelete(entry: ArtifactEntry): void;
 }) {
   const drawer = useArtifactDrawer();
+  const { t } = useTranslation('settings');
   const format = useDateFormat();
   const [failed, setFailed] = useState<string | null>(null);
   const opening = useRef(0);
@@ -141,25 +157,38 @@ function ArtifactCards({
                 <span className="artifacts-card-details">
                   <span className="artifacts-card-title">{entry.title}</span>
                   <span className="artifacts-card-meta">
-                    {typeLabels[entry.type]} · Version {entry.version} ·{' '}
+                    {t(`artifacts.${typeLabelKeys[entry.type]}`)} ·{' '}
+                    {t('artifacts.version', { version: entry.version })} ·{' '}
                     <time dateTime={entry.createdAt}>
                       {formatDateTime(entry.createdAt, format)}
                     </time>
                   </span>
                 </span>
               </button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="artifacts-card-delete"
-                aria-label={`Delete ${entry.title}`}
-                title="Delete"
-                onClick={() => onDelete(entry)}
+              <ActionMenu
+                label={`Options for ${entry.title}`}
+                className="artifacts-card-menu"
+                trigger={
+                  <Button variant="ghost" size="icon" title="Options">
+                    <Ellipsis size={18} aria-hidden="true" />
+                  </Button>
+                }
               >
-                <Trash2 size={15} />
-              </Button>
+                {(close) => (
+                  <ActionMenuItem
+                    destructive
+                    onClick={() => {
+                      close();
+                      onDelete(entry);
+                    }}
+                  >
+                    <Trash2 size={16} aria-hidden="true" />
+                    {t('artifacts.delete')}
+                  </ActionMenuItem>
+                )}
+              </ActionMenu>
             </div>
-            {failed === entry.id && <Notice>This artifact could not be opened. Try again.</Notice>}
+            {failed === entry.id && <Notice>{t('artifacts.openFailed')}</Notice>}
           </li>
         );
       })}
@@ -174,6 +203,7 @@ export function Artifacts({
   bots?: Bot[];
   onAttach?(artifact: Artifact, botId?: string): void;
 }) {
+  const { t } = useTranslation('settings');
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState('');
   useEffect(() => {
@@ -308,24 +338,50 @@ export function Artifacts({
     <ArtifactWorkspace
       files={files}
       className="artifacts-workspace"
+      fullView
+      besideLabel="Show artifacts"
       onArtifactSaved={handleArtifactSaved}
     >
       <div className="artifacts-scroll">
+        <PageHeader path="/artifacts" large>
+          <SearchField
+            className="page-header-search"
+            type="search"
+            value={query}
+            placeholder={t('artifacts.search')}
+            aria-label={t('artifacts.searchByTitle')}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </PageHeader>
         <div className="content-page secondary-page artifacts-page">
           <div className="artifacts-toolbar">
-            <SearchField
-              className="artifacts-search"
-              type="search"
-              value={query}
-              placeholder="Search"
-              aria-label="Search by title"
-              onChange={(event) => setQuery(event.target.value)}
-            />
+            <ToggleGroup
+              className="filter-chips artifacts-types"
+              aria-label={t('artifacts.showOneType')}
+              value={[type ?? 'all']}
+              onValueChange={([value]) => {
+                if (value) setType(value === 'all' ? null : (value as ArtifactType));
+              }}
+            >
+              <Toggle value="all" className="filter-chip">
+                All
+              </Toggle>
+              <span className="filter-chips-divider" aria-hidden="true" />
+              {artifactTypes.map((item) => (
+                <Toggle key={item} value={item} className="filter-chip">
+                  {t(`artifacts.${typeLabelKeys[item]}`)}
+                </Toggle>
+              ))}
+            </ToggleGroup>
             <ActionMenu
-              label="Sort"
+              label={t('artifacts.sort')}
               trigger={
-                <Button variant="ghost" size="icon" title={`Sort: ${sortLabels[sort]}`}>
-                  <Filter size={16} />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  title={t('artifacts.sortTitle', { label: t(`artifacts.${sortLabelKeys[sort]}`) })}
+                >
+                  <ListSort size={18} />
                 </Button>
               }
             >
@@ -340,69 +396,52 @@ export function Artifacts({
                       writeUiPreference('nod.artifacts-sort', item);
                     }}
                   >
-                    {sortLabels[item]}
+                    {t(`artifacts.${sortLabelKeys[item]}`)}
                   </ActionMenuItem>
                 ))
               }
             </ActionMenu>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={list ? 'Show as grid' : 'Show as list'}
-              title={list ? 'Show as grid' : 'Show as list'}
-              onClick={() => {
-                setList(!list);
-                writeUiPreference('nod.artifacts-view', list ? 'grid' : 'list');
+            <span className="artifacts-toolbar-divider" aria-hidden="true" />
+            <ToggleGroup
+              className="artifacts-views"
+              aria-label={t('artifacts.view')}
+              value={[list ? 'list' : 'grid']}
+              onValueChange={([value]) => {
+                if (!value) return;
+                setList(value === 'list');
+                writeUiPreference('nod.artifacts-view', value);
               }}
             >
-              {list ? <LayoutGrid size={16} /> : <List size={16} />}
-            </Button>
+              <Toggle value="grid" className="artifacts-view" aria-label="Grid" title="Grid">
+                <LayoutGrid size={18} />
+              </Toggle>
+              <Toggle value="list" className="artifacts-view" aria-label="List" title="List">
+                <List size={18} />
+              </Toggle>
+            </ToggleGroup>
           </div>
-          <ToggleGroup
-            className="artifacts-types"
-            aria-label="Show one type"
-            value={type ? [type] : []}
-            onValueChange={([value]) => setType(value ?? null)}
-          >
-            {artifactTypes.map((item) => {
-              const Icon = typeIcons[item];
-              return (
-                <Toggle key={item} value={item} className="artifacts-type" data-type={item}>
-                  <span className="artifacts-type-tile" aria-hidden="true">
-                    <Icon size={20} strokeWidth={1.75} />
-                  </span>
-                  {typeLabels[item]}
-                </Toggle>
-              );
-            })}
-          </ToggleGroup>
           <div data-analytics-private>
             {error ? (
               <>
-                <Notice>Your artifacts could not be loaded.</Notice>
+                <Notice>{t('artifacts.loadFailed')}</Notice>
                 <Button variant="outline" onClick={() => void refresh()}>
-                  Try again
+                  {t('artifacts.retry')}
                 </Button>
               </>
             ) : !data ? (
               <div role="status">
-                <Loading label="Loading artifacts" />
+                <Loading label={t('artifacts.loading')} />
               </div>
-            ) : !shown.length && (search || type) ? (
-              <p className="artifacts-no-results">
-                {search ? `Nothing matches “${search}”.` : `Nothing in ${typeLabels[type!]} yet.`}
-              </p>
+            ) : !shown.length && search ? (
+              <EmptyState icon={Search}>{t('artifacts.noMatches', { query: search })}</EmptyState>
+            ) : !shown.length && type ? (
+              <EmptyState icon={typeIcons[type]}>
+                {t('artifacts.noneInType', { type: t(`artifacts.${typeLabelKeys[type]}`) })}
+              </EmptyState>
             ) : !shown.length ? (
-              <section className="artifacts-empty" aria-labelledby="artifacts-empty-title">
-                <span className="artifacts-empty-icon" aria-hidden="true">
-                  <FileText size={32} />
-                </span>
-                <h2 id="artifacts-empty-title">No artifacts yet</h2>
-                <p>
-                  Every file Nod shares is kept here, with every version: pages, documents,
-                  presentations, spreadsheets and images.
-                </p>
-              </section>
+              <EmptyState icon={Folder}>
+                {`${t('artifacts.emptyTitle')}. ${t('artifacts.emptyBody')}`}
+              </EmptyState>
             ) : (
               <>
                 <ArtifactCards
@@ -414,14 +453,14 @@ export function Artifacts({
                     setDeleting(entry);
                   }}
                 />
-                {olderFailed && <Notice>Older artifacts could not be loaded.</Notice>}
+                {olderFailed && <Notice>{t('artifacts.olderLoadFailed')}</Notice>}
                 {next && (
                   <Button
                     variant="outline"
                     disabled={loadingOlder}
                     onClick={() => void loadOlder()}
                   >
-                    Show older artifacts
+                    {t('artifacts.showOlder')}
                   </Button>
                 )}
               </>
@@ -436,18 +475,15 @@ export function Artifacts({
         }}
       >
         <DialogContent>
-          <DialogTitle>Delete {deleting?.title}?</DialogTitle>
-          <p className="field-hint">
-            Every version is deleted and the artifact is removed from the chat it was made in. This
-            cannot be undone.
-          </p>
+          <DialogTitle>{t('artifacts.deleteTitle', { title: deleting?.title ?? '' })}</DialogTitle>
+          <p className="field-hint">{t('artifacts.deleteBody')}</p>
           {deleteError && <Notice>{deleteError}</Notice>}
           <div className="dialog-actions">
             <Button variant="ghost" disabled={busy} onClick={() => setDeleting(null)}>
-              Cancel
+              {t('artifacts.cancel')}
             </Button>
             <Button variant="destructive" disabled={busy} onClick={() => void remove()}>
-              Delete
+              {t('artifacts.delete')}
             </Button>
           </div>
         </DialogContent>

@@ -38,21 +38,31 @@ export const senderApps: Record<
 
 export const moreIdeasLead = 'If you want more ideas, just ask me.';
 
-export function senderOfferClose(count: number) {
-  return `Connect ${count === 1 ? 'it' : 'them'} and I can help with what happens there too.`;
+export type SenderAppText = (key: string, options?: { count?: number }) => string;
+
+export function senderOfferClose(count: number, t?: SenderAppText) {
+  return t
+    ? t('senderApps.offerClose', { count })
+    : `Connect ${count === 1 ? 'it' : 'them'} and I can help with what happens there too.`;
 }
 
-export function senderLine(slugs: string[]) {
+export function senderLine(slugs: string[], t?: SenderAppText) {
   const apps = slugs
     .filter((slug) => Object.hasOwn(senderApps, slug))
     .slice(0, 3)
     .map((slug) => senderApps[slug].name);
   if (!apps.length) return '';
+  const join = (kind: 'and' | 'comma') =>
+    t ? t(`senderApps.join${kind === 'and' ? 'And' : 'Comma'}`) : kind === 'and' ? ' and ' : ', ';
   const names =
-    apps.length === 1 ? apps[0] : `${apps.slice(0, -1).join(', ')} and ${apps[apps.length - 1]}`;
-  return `You also get email from ${names}. ${senderOfferClose(apps.length)}`;
+    apps.length === 1
+      ? apps[0]
+      : `${apps.slice(0, -1).join(join('comma'))}${join('and')}${apps[apps.length - 1]}`;
+  return `${t ? t('senderApps.emailFromLead') : 'You also get email from'} ${names}. ${senderOfferClose(apps.length, t)}`;
 }
 
-export function moreIdeasLine(slugs: string[]) {
-  return [moreIdeasLead, senderLine(slugs)].filter(Boolean).join(' ');
+export function moreIdeasLine(slugs: string[], t?: SenderAppText) {
+  return [t ? t('senderApps.moreIdeas') : moreIdeasLead, senderLine(slugs, t)]
+    .filter(Boolean)
+    .join(' ');
 }

@@ -116,8 +116,7 @@
       "daily": [0.6, 1.1, 0.4, 0.9, 1.3, 0.2, 0.5, 1.4, 1.2, 0.8, 1.6, 1.2, 0.17],
       "unpriced": false,
       "planUsage": false,
-      "backgroundUsd": 2.1,
-      "outside": []
+      "proactiveUsd": 0.9
     },
     "limit": {
       "monthlyUsd": 200,

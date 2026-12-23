@@ -24,7 +24,7 @@ export function integrationNotice(brokerOrigin: string, app?: string) {
   const managed = brokerOrigin === defaultConnectionService;
   const service = managed ? 'n8n' : escapeHtml(new URL(brokerOrigin).host);
   const kept = managed
-    ? 'Composio can keep a copy for up to a year.'
+    ? "Composio doesn't save covered call content in its logs."
     : 'That service sets what Composio keeps.';
   return {
     title: name ? `Connect ${name}` : 'Connect your app',

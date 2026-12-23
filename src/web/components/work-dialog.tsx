@@ -1,14 +1,15 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { Activity, Schedule, Task } from '../../shared/contracts';
-import { taskHeadline } from '../../shared/task-status';
+import { useTaskHeadline } from '../lib/task-status';
 import { usePageData } from '../hooks/use-page-data';
 import { schedulesPath } from '../lib/schedule-reconciliation';
 import { ScheduleDetail, ScheduleRow } from '../pages/schedule';
 import { TaskCard } from '../pages/tasks';
 import { NewPlan } from './plan-controls';
 import { ScheduleIdeas } from './schedule-ideas';
-import { ChevronDown, ChevronLeft } from './icons';
-import { Dialog, DialogContent, DialogDescription, DialogTitle, Loading, Notice } from './ui';
+import { ChevronDown, ChevronLeft } from '../ui/icons';
+import { Dialog, DialogContent, DialogDescription, DialogTitle, Loading, Notice } from '../ui/ui';
 import {
   StatusPill,
   WorkRow,
@@ -18,6 +19,8 @@ import {
   type WorkView,
 } from './bot-work';
 import { useDateFormat } from '../lib/date-format';
+import './work-dialog.css';
+import '../pages/tasks.css';
 
 function Group({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -47,6 +50,8 @@ export default function WorkDialog({
   onAsk(text: string): void;
   onClose(): void;
 }) {
+  const { t } = useTranslation('settings');
+  const headline = useTaskHeadline();
   const dateFormat = useDateFormat();
   const schedules = usePageData<Schedule[]>(schedulesPath);
   const [finishedOpen, setFinishedOpen] = useState(false);
@@ -60,7 +65,6 @@ export default function WorkDialog({
     onClose();
     onAsk(text);
   };
-  const owner = botId ? `${name}’s` : 'Your';
   const task = view.kind === 'task' ? tasks.find((item) => item.id === view.id) : undefined;
   const schedule =
     view.kind === 'schedule' ? schedules.data?.find((item) => item.id === view.id) : undefined;
@@ -71,7 +75,7 @@ export default function WorkDialog({
         <button
           type="button"
           className="button button-ghost button-icon"
-          aria-label="Back"
+          aria-label={t('common:back')}
           onClick={() => onView(back)}
         >
           <ChevronLeft size={16} aria-hidden="true" />
@@ -89,10 +93,16 @@ export default function WorkDialog({
   if (view.kind === 'tasks') {
     body = (
       <>
-        {head(`${owner} tasks`, `${work.open.length} open · ${work.doneToday.length} done today`)}
+        {head(
+          botId ? t('tasks.ownerTasks', { name }) : t('tasks.yourTasks'),
+          t('tasks.dialogSummary', {
+            open: work.open.length,
+            doneToday: work.doneToday.length,
+          }),
+        )}
         <div className="work-dialog-body">
           {work.open.length > 0 && (
-            <Group label="Open">
+            <Group label={t('tasks.openGroup')}>
               {work.open.map((item) => (
                 <WorkRow
                   key={item.id}
@@ -102,7 +112,7 @@ export default function WorkDialog({
                       ? `${item.delegation.name} · ${item.title}`
                       : item.title
                   }
-                  line={taskHeadline(item)}
+                  line={headline(item)}
                   end={<StatusPill task={item} />}
                   onOpen={() => openTask(item.id)}
                 />
@@ -110,7 +120,7 @@ export default function WorkDialog({
             </Group>
           )}
           {work.done.length > 0 && (
-            <Group label="Finished">
+            <Group label={t('tasks.finished')}>
               {(finishedOpen ? work.done : work.done.slice(0, 5)).map((item) => (
                 <WorkRow
                   key={item.id}
@@ -120,7 +130,7 @@ export default function WorkDialog({
                       ? `${item.delegation.name} · ${item.title}`
                       : item.title
                   }
-                  line={taskHeadline(item)}
+                  line={headline(item)}
                   onOpen={() => openTask(item.id)}
                 />
               ))}
@@ -130,13 +140,17 @@ export default function WorkDialog({
                   className="work-more"
                   onClick={() => setFinishedOpen(!finishedOpen)}
                 >
-                  {finishedOpen ? 'Show less' : `Show all ${work.done.length}`}
+                  {finishedOpen
+                    ? t('schedules.showLess')
+                    : t('common:showAll', { count: work.done.length })}
                   <ChevronDown size={14} aria-hidden="true" data-open={finishedOpen} />
                 </button>
               )}
             </Group>
           )}
-          {!work.open.length && !work.done.length && <p className="panel-note">No tasks yet.</p>}
+          {!work.open.length && !work.done.length && (
+            <p className="panel-note">{t('tasks.none')}</p>
+          )}
         </div>
       </>
     );
@@ -145,18 +159,18 @@ export default function WorkDialog({
       <>
         {head(
           task.title,
-          botId ? `${name}’s task` : (task.delegation?.name ?? 'Task'),
+          botId ? t('tasks.ownerTask', { name }) : (task.delegation?.name ?? t('tasks.taskWord')),
           <StatusPill task={task} />,
         )}
         <div className="work-dialog-body work-dialog-task">
-          <TaskCard key={task.id} task={task} open />
+          <TaskCard key={task.id} task={task} open onAnswered={onClose} />
         </div>
       </>
     ) : (
       <>
-        {head('Task', 'This task is no longer here.')}
+        {head(t('tasks.taskWord'), t('tasks.gone'))}
         <div className="work-dialog-body">
-          <p className="panel-note">It may have been removed.</p>
+          <p className="panel-note">{t('tasks.goneNote')}</p>
         </div>
       </>
     );
@@ -164,15 +178,15 @@ export default function WorkDialog({
     body = (
       <>
         {head(
-          `${owner} schedules`,
-          'They run only while your computer is on.',
+          botId ? t('schedules.ownerSchedules', { name }) : t('schedules.yourSchedules'),
+          t('schedules.computerNote'),
           <NewPlan onAsk={ask} />,
         )}
         <div className="work-dialog-body">
           {schedules.error && !schedules.data ? (
             <Notice kind="error">{schedules.error}</Notice>
           ) : !schedules.data ? (
-            <Loading label="Loading schedules…" />
+            <Loading label={t('tasks.schedulesLoading')} />
           ) : (
             <>
               {plans.upcoming.length > 0 && (
@@ -191,7 +205,7 @@ export default function WorkDialog({
               {plans.inactive.length > 0 && (
                 <details className="schedule-inactive" open={!plans.upcoming.length}>
                   <summary>
-                    Inactive <span>{plans.inactive.length}</span>
+                    {t('tasks.inactive')} <span>{plans.inactive.length}</span>
                     <ChevronDown size={16} aria-hidden="true" />
                   </summary>
                   <div className="schedule-list">
@@ -216,7 +230,7 @@ export default function WorkDialog({
   } else {
     body = schedule ? (
       <>
-        {head(schedule.title, scheduleWhen(schedule, dateFormat))}
+        {head(schedule.title, scheduleWhen(schedule, dateFormat, t))}
         <div className="work-dialog-body">
           <div className="schedule-list">
             <ScheduleDetail
@@ -224,16 +238,19 @@ export default function WorkDialog({
               schedule={schedule}
               activity={activity}
               onAsk={ask}
-              askLabel={`Ask ${name}`}
+              askLabel={t('schedules.askName', { name })}
             />
           </div>
         </div>
       </>
     ) : (
       <>
-        {head('Schedule', schedules.data ? 'This schedule is no longer here.' : 'Loading…')}
+        {head(
+          t('schedules.scheduleWord'),
+          schedules.data ? t('schedules.gone') : t('common:loading'),
+        )}
         <div className="work-dialog-body">
-          {!schedules.data && <Loading label="Loading schedule…" />}
+          {!schedules.data && <Loading label={t('schedules.loadingSchedule')} />}
         </div>
       </>
     );

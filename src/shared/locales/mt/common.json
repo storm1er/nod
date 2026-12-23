@@ -1,0 +1,292 @@
+{
+  "automatic": "Awtomatiku",
+  "backToChat": "Lura għaċ-ċajt",
+  "close": "Agħlaq",
+  "commands": "Kmandi",
+  "copy": "Ikkopja",
+  "goTo": "Mur {name}",
+  "openPage": "Iftaħ {name}",
+  "openKey": "↵ Iftaħ",
+  "pageNotFound": "Din il-paġna mhix hawn.",
+  "previewFile": "Ħarsa minn qabel lejn {name}",
+  "reconnecting": "Erġa’ qied jgħaqqad…",
+  "remove": "Neħħi",
+  "settings": "Is-settings",
+  "sidebar": "Bar laterali",
+  "resizeSidebar": "Biddel id-daqs tal-bar laterali",
+  "tryAgain": "Erġa’ pprova",
+  "audioMessage": "Messaġġ bil-ħoss",
+  "messagesCount": "{count, plural, one {# messaġġ} other {# messaġġi}}",
+  "commandsCount": "{count, plural, one {# kmand} other {# kmandi}}",
+  "navigateKeys": "↑ ↓ Mexxi",
+  "noCommands": "Ma nstab ebda kmand.",
+  "noMessagesFound": "M’hemm l-ebda messaġġ li jaqbel",
+  "searchHint": "Fittex kelma, isem jew frażi.",
+  "searchKeysHelp": "Uża l-vleġeġ ’l fuq u ’l isfel biex tagħżel riżultat, Enter biex tiftaħ u Esc biex tagħlaq.",
+  "searchResults": "Riżultati tat-tiftix",
+  "searching": "Qied ifittex…",
+  "searchingMessages": "Tiftix fil-messaġġi",
+  "skipToContent": "Aqbeż għall-kontenut",
+  "tryAnotherPhrase": "Ipprova kelma jew frażi oħra.",
+  "useSelectedFile": "Uża l-fajl magħżul fil-messaġġ",
+  "you": "Int",
+  "composer": {
+    "placeholder": "Messaġġ lil {name}…",
+    "sendAnother": "Ibgħat messaġġ ieħor lil {name}…",
+    "attachFiles": "Anness il-fajls",
+    "attachFilesHint": "Anness fajls jew incella stampa",
+    "cancelReply": "Ikkanċella r-risposta",
+    "checkFailed": "Iċ-ċekkjar falla",
+    "checking": "Qed jiċċekkja…",
+    "chooseFileAgain": "Erġa’ agħżel dan il-fajl.",
+    "chooseFiles": "Agħżel fajls",
+    "messageAttachments": "Annessi tal-messaġġ",
+    "micCannotRecord": "Dan il-browser ma jistax jirrekordja awdjo",
+    "micHoldHint": "Żomm ibbies biex tirrekordja\nKlikk bil-lemin għas-settings tal-microfon",
+    "micNeedsAttention": "L-awdjo għandu bżonn attenzjoni",
+    "micPreparing": "Qed jiħejja r-reġistrazzjoni",
+    "micRecord": "Reġistra messaġġ bil-ħoss",
+    "micRecordAgain": "Reġistra mill-ġdid",
+    "micSettingsHint": "\nKlikk bil-lemin għas-settings tal-microfon",
+    "micStopPreview": "Waqqaf u isma’ r-reġistrazzjoni",
+    "micWaitingMic": "Qed jistenna l-microfon",
+    "removeFile": "Neħħi {name}",
+    "replyCheckFailed": "Din ir-risposta ma setgħetx tiġi ċċekjata.",
+    "replyChecking": "Qed jiċċekkja d-disponibbiltà tar-risposta…",
+    "retry": "Erġa’ pprova",
+    "retryCheckingFile": "Erġa’ pprova ċċekkja {name}",
+    "retryReplyAvailability": "Erġa’ ċċekkja d-disponibbiltà tar-risposta",
+    "retryUploadingFile": "Erġa’ pprova tghabbel {name}",
+    "sendAudio": "Ibgħat messaġġ bil-ħoss",
+    "sendHint": "Enter biex tibgħat. Shift jew Alt flimkien ma’ Enter għal linja jew element ta’ lista ġdida.",
+    "sendHintTouch": "Return għal linja jew element ta’ lista ġdida. Uża l-buttuna tal-bagħt{command} biex tibgħat.",
+    "sendHintTouchMac": ", jew Command flimkien ma’ Return,",
+    "sendMessage": "Ibgħat messaġġ",
+    "sendingAudio": "L-awdjo qed jintbagħat",
+    "stopAllWork": "Waqqaf il-ħidma kollha",
+    "uploadFailed": "It-tagħbija falla",
+    "uploading": "Qed jittagħbba…",
+    "uploadingFile": "Qed jitghabba {name}",
+    "waiting": "Qed jistenna…",
+    "waitingToUploadFile": "Qed jistenna biex jitgħabba {name}",
+    "writeTo": "Messaġġ lil {name}"
+  },
+  "send": "Ibgħat",
+  "cancel": "Ikkanċella",
+  "save": "Issejvja",
+  "edit": "Editja",
+  "back": "Lura",
+  "chat": {
+    "backToLatest": "Lura għall-aħħar",
+    "backToLatestCount": "Lura għall-aħħar, {count, plural, one {# tweġiba ġdida} few {# tweġibiet ġodda} many {# tweġiba ġdida} other {# tweġiba ġdida}}",
+    "newReplies": "{count, plural, one {# tweġiba ġdida} few {# tweġibiet ġodda} many {# tweġiba ġdida} other {# tweġiba ġdida}}",
+    "newRepliesPlus": "99+ tweġibiet ġodda",
+    "returnToPrevious": "Erġa’ għall-pożizzjoni ta’ qabel",
+    "repeats": "Repetizzjonijiet",
+    "statusOnIt": "Qed jaħdem fuqu…",
+    "statusWaitingForYou": "Qed jistennalek",
+    "statusWaiting": "Qed jistenna",
+    "statusRequestSent": "Talba mgħottija",
+    "statusSetUp": "Stabbilit",
+    "statusDone": "Lesta",
+    "reconnectModel": "Erġa’ għaqqad il-mudell tiegħek biex tkompli ċċattojja",
+    "chooseModelToStart": "Agħżel mudell biex tibda ċċattojja",
+    "checkingModel": "Qed tiċċekkja l-konnessjoni tal-mudell tiegħek…",
+    "modelNeedsAttention": "Il-konnessjoni tal-mudell tiegħek teħtieġ attenzjoni: {reason}.",
+    "modelLastFailed": "L-aħħar talba lill-mudell tiegħek ma rnexxiex.",
+    "useModel": "Uża {name}",
+    "skeletonWelcome": "X’għandek f’moħħok?",
+    "skeletonStill": "Għadu jaħdem fuqu.",
+    "skeletonGettingReady": "Qed iħejji kollox…",
+    "skeletonOpening": "Qed jiftaħ lil Nod…",
+    "preparingFiles": "Qed iħejji l-fajls…",
+    "waitingToSend": "Qed jistenna biex jintbagħat…",
+    "openingChat": "Qed jiftaħ iċ-ċatta…",
+    "newMessages": "Messaġġi ġodda",
+    "title": "Ċatta"
+  },
+  "turnStatus": {
+    "queued": "F'ringiela",
+    "running": "Qiegħed jaħdem",
+    "waiting": "Jeħtieġ l-input tiegħek",
+    "succeeded": "Lesta",
+    "failed": "Ma setgħetx lesta",
+    "cancelled": "Maqbuda"
+  },
+  "loading": "Tagħbija…",
+  "retrying": "Prova oħra…",
+  "showAll": "Uri kollha {count}",
+  "message": {
+    "attachment": "Anness",
+    "choiceDismissFailed": "Din it-talba ma setgħetx tiġi miċħuda. Erġa’ pprova.",
+    "choiceSendFailed": "L-għażla tiegħek ma setgħetx tintbagħat. Erġa’ pprova.",
+    "choiceUnavailable": "Din l-għażla m’għadhiex disponibbli.",
+    "copied": "Ikkupjat",
+    "copyCode": "Ikkopja l-kodiċi",
+    "copyMarkdown": "Ikkopja bħala Markdown",
+    "copyMessage": "Ikkopja l-messaġġ",
+    "copyTable": "Ikkopja l-mejjda",
+    "copyTextFailed": "Il-kupjar falla. Agħżel it-test u kkopjah.",
+    "goToMessage": "Mur għall-messaġġ oriġinali",
+    "goToTask": "Mur għall-kompitu",
+    "image": "Stampa",
+    "messageActions": "Azzjonijiet tal-messaġġ",
+    "messageCopied": "Il-messaġġ ġie kkupjat",
+    "moreActions": "Aktar azzjonijiet tal-messaġġ",
+    "nodReacted": "Nod irreaġixxa: {name}",
+    "react": "Irrreaġixxi",
+    "reactAria": "Irrreaġixxi għall-messaġġ",
+    "removeReaction": "Neħħi r-reazzjoni {name} tiegħek",
+    "reply": "Irrispondi",
+    "replyAria": "Irrispondi għall-messaġġ",
+    "replyToSelection": "Irrispondi għall-għażla",
+    "replyingTo": "Risposta lil ",
+    "responding": "{name} qed jirrispondi",
+    "seeSchedule": "Ara l-iskeda",
+    "seeSchedules": "Ara l-iskedi",
+    "yourReaction": "Ir-reazzjoni tiegħek: {name}. Ikklikkja biex tneħħi",
+    "yourself": "ruħek"
+  },
+  "feedback": {
+    "dismissHint": "Aqred din is-suġġeriment",
+    "helpShapeNod": "Għinna niffurmaw Nod",
+    "hintBody": "Għidilna x’jaħdem, x’mar ħażin jew x’tixtieq tara. Aħna naqraw kull messaġġ.",
+    "reportBug": "Rapportar bug"
+  },
+  "reactions": {
+    "chooseReaction": "Agħżel reazzjoni",
+    "loadingEmoji": "L-emoji qed jitfgħabba…",
+    "moreEmoji": "Aktar emoji",
+    "quickReactions": "Reazzjonijiet malajra"
+  },
+  "taskCard": {
+    "details": "Dettalji",
+    "done": "Kompitu lest",
+    "failed": "Il-kompitu falla",
+    "finishing": "Qed jispiċċa",
+    "fromNodShowRequest": "Minn Nod · Uri t-talba",
+    "needsYou": "Għandu bżonnek",
+    "open": "Iftaħ",
+    "reply": "Irrispondi",
+    "running": "Kompitu sejjer",
+    "seeAnswer": "Ara t-tweġiba",
+    "show": "Uri",
+    "stopped": "Il-kompitu waqaf",
+    "waiting": "Il-kompitu jistenna"
+  },
+  "boundary": {
+    "body": "L-ispazju ta’ ħidma ma setax jintwera.",
+    "reload": "Erġa’ ħabbel Nod",
+    "title": "Ejwa nippravaw mill-ġdid."
+  },
+  "emoji": {
+    "categories": {
+      "activities": "Attivitajiet",
+      "animalsNature": "Annimali u n-natura",
+      "flags": "Flieken",
+      "foodDrink": "Ikel u xorb",
+      "objects": "Oġġetti",
+      "symbols": "Simboli",
+      "smileysPeople": "Smileys u nies",
+      "travelPlaces": "Ivjaġġar u postijiet"
+    },
+    "search": "Fittex emoji"
+  },
+  "chatTools": {
+    "goToPage": "Mur għal paġna, fajl jew kompitu",
+    "searchChat": "Fittex fiċ-ċatta",
+    "searchCommands": "Fittex komandi",
+    "searchMessages": "Fittex messaġġi"
+  },
+  "onboarding": {
+    "suggestions": {
+      "choosing": "Qed nagħżlu ftit ideat",
+      "fallbackIntro": "Hemm ħaġa waħda li nista’ nagħmel issa u żewġ ħwejjeġ li nista’ nkompli nagħmel għalik. Agħżel waħda u nbda.",
+      "greeting": "Merħba! Jien Nod. **Għidli x’tixtieq tiddelega**, jew ibda b’waħda mill-ideat hawn taħt. Qabel ma nibgħat, nixtri jew inħassar xi ħaġa li ma talbtx, se nikkonferma miegħek.",
+      "greetingNamed": "Merħba {name}! Jien Nod. **Għidli x’tixtieq tiddelega**, jew ibda b’waħda mill-ideat hawn taħt. Qabel ma nibgħat, nixtri jew inħassar xi ħaġa li ma talbtx, se nikkonferma miegħek.",
+      "learnedIntro": "Rajt {sources} riċenti tiegħek u għażilt l-ewwel żewġ ideat minn dak li rajt. Agħżel waħda u nbda.",
+      "reading": "Qed naqra {apps}",
+      "askNow": "Tixtieq li nibda?",
+      "askOngoing": "Tixtieq li nistabbilixxih?",
+      "closingSeveral": "Irrispondi b’numru u nbda.",
+      "closingSeveralConnected": "Irrispondi b’numru, jew {more}",
+      "closingSingleConnected": "Jew {more}",
+      "introSeveral": "Hawn hemm {count, select, 2 {żewġ} other {tliet}} affarijiet li nista’ nagħmel:",
+      "introSeveralOpening": "{opening} hawn hemm {count, select, 2 {żewġ} other {tliet}} affarijiet li nista’ nagħmel:",
+      "introSingle": "Jien nista’ wkoll {pitch}. {ask}",
+      "introSingleOpening": "{opening} jien nista’ {pitch}. {ask}",
+      "introSingleTitle": "Hawn hemm ħaġa waħda li nista’ nagħmel: “{title}”. {ask}",
+      "introSingleTitleOpening": "{opening} hawn hemm ħaġa waħda li nista’ nagħmel: “{title}”. {ask}",
+      "moreIdeas": "għidli nsaħħaħ ir-riċerka għal aktar ideat.",
+      "openingConnected": "Lesta, {app} huwa konness. Rajtha malajr u",
+      "openingNamed": "Minn dak li rajt fil-{app} tiegħek,",
+      "sourceCalendar": "kalendarju",
+      "sourceEmail": "email",
+      "tasks": {
+        "briefDay": {
+          "pitch": "nibgħatlek sommarju dwar il-jum tiegħek kull filgħodu",
+          "title": "Ibgħatli sommarju dwar il-jum tiegħi kull filgħodu"
+        },
+        "briefNewEmailMorning": {
+          "pitch": "nibgħatlek sommarju dwar l-email ġdida tiegħek kull filgħodu",
+          "title": "Ibgħatli sommarju dwar l-email ġdida tiegħi kull filgħodu"
+        },
+        "checkBillsMonthly": {
+          "pitch": "niċċekkja l-kontijiet tiegħek għal pjanijiet irħas kull xahar",
+          "title": "Iċċekkja l-kontijiet tiegħi għal pjanijiet irħas kull xahar"
+        },
+        "checkInFriday": {
+          "pitch": "nikkuntattjak kuljum il-Ġimgħa",
+          "title": "Kuntattja miegħi kuljum il-Ġimgħa"
+        },
+        "draftReplies": {
+          "pitch": "niktub il-bozza tat-tweġibiet li qed jistenniek",
+          "title": "Iktub il-bozza tat-tweġibiet li qed jistednewni"
+        },
+        "findCheaperPlan": {
+          "pitch": "insib pjan irħas għal kont li tħallas int",
+          "title": "Isib pjan irħas għal kont li nħallas"
+        },
+        "planNextTwoWeeks": {
+          "pitch": "nippjana l-ġimgħat tnejn li ġejjin għalik",
+          "title": "Ippjana l-ġimgħat tnejn li ġejjin tiegħi"
+        },
+        "planWeekMonday": {
+          "pitch": "nippjana l-ġimgħa tiegħek kull it-Tnejn filgħodu",
+          "title": "Ippjana l-ġimgħa tiegħi kull it-Tnejn filgħodu"
+        },
+        "recapFriday": {
+          "pitch": "nibgħatlek sommarju kuljum il-Ġimgħa",
+          "title": "Ibgħatli sommarju kuljum il-Ġimgħa"
+        },
+        "scanNewsMonday": {
+          "pitch": "nikkontrolla l-aħbarijiet fil-qasam tax-xogħol tiegħek kull it-Tnejn",
+          "title": "Ixerqa l-aħbarijiet fil-qasam tax-xogħol tiegħi kull it-Tnejn"
+        },
+        "summarizeRepliesEvening": {
+          "pitch": "nagħmel sommarju ta’ dak li teħtieġ tweġiba tiegħek kull filgħaxija",
+          "title": "Agħmel sommarju ta’ dak li teħtieġ tweġiba tiegħi kull filgħaxija"
+        }
+      }
+    }
+  },
+  "senderApps": {
+    "emailFromLead": "tiġik ukoll email minn",
+    "joinAnd": " u ",
+    "joinComma": ", ",
+    "moreIdeas": "Jekk tixtieq aktar ideat, sempliċement staqsini.",
+    "offerClose": "{count, plural, one {Qabbelha u nista’ ngħinek b’dak li jsir hemm ukoll.} other {Qabbilhom u nista’ ngħinek b’dak li jsir hemm ukoll.}}"
+  },
+  "onboardingFrame": {
+    "stepOf": "Pass {current} minn {total}",
+    "steps": {
+      "about": "Dwarek",
+      "brain": "Qabbel provvditur AI",
+      "email": "Qabbel l-email tiegħek",
+      "join": "Baqa’ aġġornat",
+      "notifications": "Notifiki",
+      "privacy": "Għin biex Nod itejjeb",
+      "welcome": "Merħba f’Nod"
+    }
+  }
+}

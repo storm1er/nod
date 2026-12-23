@@ -1,10 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { ChannelProvider, PhoneOffer } from '../../shared/contracts';
 import { analyticsForCurrentSession, observeAnalyticsView } from '../lib/analytics';
 import { errorMessage, post } from '../lib/api';
 import { navigate } from '../lib/navigation';
 import { ChoiceBadge, ChoiceCopy } from './choice';
-import { ChevronRight } from './common-icons';
+import { ChevronRight } from '../ui/common-icons';
+import './phone-offer.css';
 
 const names: Record<ChannelProvider, string> = { telegram: 'Telegram', whatsapp: 'WhatsApp' };
 
@@ -19,15 +21,14 @@ export function PhoneOfferCard({
   viewKey: string;
   onAnswered?(): void;
 }) {
+  const { t } = useTranslation('common');
   const id = useId();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const root = useRef<HTMLElement>(null);
   const trigger = offer.trigger ?? 'schedule';
   const title =
-    trigger === 'first_answer'
-      ? 'Message Nod from your phone too?'
-      : 'Get the result on your phone too?';
+    trigger === 'first_answer' ? t('phoneOffer.titleFirst') : t('phoneOffer.titleResult');
   useEffect(() => {
     if (!root.current) return;
     return observeAnalyticsView(root.current, viewKey, 'phone_offer_viewed', { path, trigger });
@@ -89,7 +90,7 @@ export function PhoneOfferCard({
           aria-disabled={busy || undefined}
           onClick={() => void answer('not_now')}
         >
-          Not now
+          {t('phoneOffer.notNow')}
         </button>
       </div>
     </section>

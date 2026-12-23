@@ -1,4 +1,5 @@
 import { clockOptions } from '../shared/date-locale.ts';
+import { ownerText } from './texts.ts';
 import { actionText, type TrustEntry, type TrustView } from '../shared/trust.ts';
 
 export interface UsageReport {
@@ -14,14 +15,18 @@ const dollars = (value: number) =>
     ? '<$0.01'
     : `$${Number.isInteger(value) && value >= 1 ? value : value.toFixed(2)}`;
 
-const plan = (planUsd: number) => (planUsd > 0 ? ' beyond your ChatGPT plan' : '');
+const plan = (planUsd: number) => (planUsd > 0 ? ownerText()('server.usage.beyondPlan') : '');
 
 function summary(view: TrustView) {
   const { week } = view;
-  const actions = week.actions
-    ? ` It used your apps ${week.actions === 1 ? 'once' : `${week.actions} times`}.`
-    : '';
-  return `In the last 7 days, Nod did ${week.things} ${week.things === 1 ? 'thing' : 'things'}.${actions} It spent ${week.spentUsd > 0 ? dollars(week.spentUsd) : 'nothing'}${plan(week.planUsd)}.`;
+  const t = ownerText();
+  const actions = week.actions ? t('server.usage.summaryActions', { count: week.actions }) : '';
+  return t('server.usage.summary', {
+    things: t('server.usage.summaryThings', { count: week.things }),
+    actions,
+    spent: week.spentUsd > 0 ? dollars(week.spentUsd) : t('server.usage.nothing'),
+    beyond: plan(week.planUsd),
+  });
 }
 
 function month({ view, timeZone, locale }: UsageReport) {
@@ -31,24 +36,28 @@ function month({ view, timeZone, locale }: UsageReport) {
     timeZone,
   });
   const { limit, month } = view;
+  const words = ownerText();
   const amount =
     limit || month.spentUsd > 0
-      ? `${dollars(month.spentUsd)}${limit ? ` of a ${dollars(limit.monthlyUsd)} limit` : ''}`
-      : 'nothing';
+      ? `${dollars(month.spentUsd)}${limit ? words('server.usage.ofLimit', { limit: dollars(limit.monthlyUsd) }) : ''}`
+      : words('server.usage.nothing');
   const notes = [
     month.planUsd > 0 &&
-      ` Your ChatGPT plan covered about ${dollars(month.planUsd)}${month.spentUsd > 0 ? ' more' : ''} at API prices.`,
-    month.unpriced && ' Some usage has no price in Nod, such as a local or free model.',
-    month.backgroundUsd > 0 && ` Background work cost ${dollars(month.backgroundUsd)}.`,
+      words('server.usage.notePlan', {
+        amount: dollars(month.planUsd),
+        more: month.spentUsd > 0 ? words('server.usage.notePlanMore') : '',
+      }),
+    month.unpriced &&
+      ' Doesn’t include usage Nod can’t price. Your provider may still charge for it.',
+    month.proactiveUsd > 0 && ` Proactive work cost ${dollars(month.proactiveUsd)}.`,
   ]
     .filter(Boolean)
     .join('');
   const spent = `${name}: ${amount}${plan(month.planUsd)}.${notes}`;
-  if (limit?.reached)
-    return `${spent} The limit is reached, so new chat and background requests pause until next month. Raise or remove the limit in Usage to resume. Running turns can finish.`;
+  if (limit?.reached) return `${spent} ${words('server.usage.limitReached')}`;
   if (!month.spentUsd) return spent;
-  const over = limit && month.forecastUsd > limit.monthlyUsd ? ', above your limit' : '';
-  return `${spent} On track for ${dollars(month.forecastUsd)}${over}.`;
+  const over = limit && month.forecastUsd > limit.monthlyUsd ? words('server.usage.overLimit') : '';
+  return `${spent} ${words('server.usage.onTrack', { amount: dollars(month.forecastUsd), over })}.`;
 }
 
 export function usageFileName(exported: Date) {
@@ -120,9 +129,17 @@ export function usagePdf(report: UsageReport, exported: Date) {
       ]);
     y -= gap;
   };
-  line('Nod usage', 20, true, 30);
+  line(ownerText()('server.usage.title'), 20, true, 30);
   line(
-    `Exported ${exported.toLocaleString(locale, { day: 'numeric', month: 'long', year: 'numeric', ...clockOptions(locale, report.hourCycle), timeZone })}`,
+    ownerText()('server.usage.exported', {
+      date: exported.toLocaleString(locale, {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        ...clockOptions(locale, report.hourCycle),
+        timeZone,
+      }),
+    }),
     9,
     false,
     24,
@@ -132,7 +149,7 @@ export function usagePdf(report: UsageReport, exported: Date) {
     rows.forEach((row, index) => line(row, 10, false, index === rows.length - 1 ? 16 : 13));
   }
   y -= 12;
-  line('This month’s runs', 12, true, 22);
+  line(ownerText()('server.usage.runsTitle'), 12, true, 22);
   const dayFormatter = new Intl.DateTimeFormat(locale, {
     weekday: 'long',
     day: 'numeric',
@@ -162,13 +179,13 @@ export function usagePdf(report: UsageReport, exported: Date) {
       entry.costUsd !== null
         ? dollars(entry.costUsd)
         : entry.pricing === 'plan'
-          ? 'ChatGPT plan'
+          ? ownerText()('server.usage.chatgptPlan')
           : entry.pricing === 'unpriced'
-            ? 'No price'
+            ? ownerText()('server.usage.noPrice')
             : '-',
     );
   }
-  if (!entries.length) line('Nothing yet this month.', 9);
+  if (!entries.length) line(ownerText()('server.usage.nothingYet'), 9);
   const objects = ['<< /Type /Catalog /Pages 2 0 R >>', ''];
   const fonts = ['Helvetica', 'Helvetica-Bold'].map(
     (name) => `<< /Type /Font /Subtype /Type1 /BaseFont /${name} /Encoding /WinAnsiEncoding >>`,

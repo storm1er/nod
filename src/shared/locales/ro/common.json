@@ -1,0 +1,292 @@
+{
+  "automatic": "Automat",
+  "backToChat": "Înapoi la chat",
+  "close": "Închide",
+  "commands": "Comenzi",
+  "copy": "Copiază",
+  "goTo": "Mergi la {name}",
+  "openPage": "Deschide {name}",
+  "openKey": "↵ Deschide",
+  "pageNotFound": "Această pagină nu se află aici.",
+  "previewFile": "Previzualizare {name}",
+  "reconnecting": "Se reconectează…",
+  "remove": "Elimină",
+  "settings": "Setări",
+  "sidebar": "Bara laterală",
+  "resizeSidebar": "Redimensionează bara laterală",
+  "tryAgain": "Încearcă din nou",
+  "audioMessage": "Mesaj vocal",
+  "messagesCount": "{count, plural, one {# mesaj} few {# mesaje} other {# de mesaje}}",
+  "commandsCount": "{count, plural, one {# comandă} few {# comenzi} other {# de comenzi}}",
+  "navigateKeys": "↑ ↓ Navigare",
+  "noCommands": "Nicio comandă găsită.",
+  "noMessagesFound": "Niciun mesaj corespunzător",
+  "searchHint": "Caută după cuvânt, nume sau expresie.",
+  "searchKeysHelp": "Folosește săgețile sus și jos pentru a alege un rezultat, Enter pentru a deschide și Esc pentru a închide.",
+  "searchResults": "Rezultatele căutării",
+  "searching": "Se caută…",
+  "searchingMessages": "Se caută în mesaje",
+  "skipToContent": "Sari la conținut",
+  "tryAnotherPhrase": "Încearcă alt cuvânt sau altă expresie.",
+  "useSelectedFile": "Folosește fișierul selectat în mesaj",
+  "you": "Tu",
+  "composer": {
+    "placeholder": "Mesaj pentru {name}…",
+    "sendAnother": "Trimiteți un alt mesaj către {name}…",
+    "attachFiles": "Atașează fișiere",
+    "attachFilesHint": "Atașează fișiere sau lipește o imagine",
+    "cancelReply": "Anulează răspunsul",
+    "checkFailed": "Verificarea a eșuat",
+    "checking": "Se verifică…",
+    "chooseFileAgain": "Alege din nou acest fișier.",
+    "chooseFiles": "Alege fișiere",
+    "messageAttachments": "Anexele mesajului",
+    "micCannotRecord": "Acest browser nu poate înregistra audio",
+    "micHoldHint": "Ține apăsat pentru a înregistra\nClick dreapta pentru setările microfonului",
+    "micNeedsAttention": "Audio-ul necesită atenție",
+    "micPreparing": "Se pregătește înregistrarea",
+    "micRecord": "Înregistrează un mesaj vocal",
+    "micRecordAgain": "Înregistrează din nou",
+    "micSettingsHint": "\nClick dreapta pentru setările microfonului",
+    "micStopPreview": "Oprește și ascultă înregistrarea",
+    "micWaitingMic": "Se așteaptă microfonul",
+    "removeFile": "Elimină {name}",
+    "replyCheckFailed": "Acest răspuns nu a putut fi verificat.",
+    "replyChecking": "Se verifică disponibilitatea răspunsului…",
+    "retry": "Reîncearcă",
+    "retryCheckingFile": "Reîncearcă verificarea lui {name}",
+    "retryReplyAvailability": "Verifică din nou disponibilitatea răspunsului",
+    "retryUploadingFile": "Reîncearcă încărcarea lui {name}",
+    "sendAudio": "Trimite mesajul vocal",
+    "sendHint": "Enter pentru a trimite. Shift sau Alt plus Enter pentru o linie sau un element de listă nou.",
+    "sendHintTouch": "Return pentru o linie sau un element de listă nou. Folosește butonul de trimitere{command} pentru a trimite.",
+    "sendHintTouchMac": ", sau Command plus Return,",
+    "sendMessage": "Trimite mesajul",
+    "sendingAudio": "Se trimite audio",
+    "stopAllWork": "Oprește toată activitatea",
+    "uploadFailed": "Încărcarea a eșuat",
+    "uploading": "Se încarcă…",
+    "uploadingFile": "Se încarcă {name}",
+    "waiting": "Se așteaptă…",
+    "waitingToUploadFile": "În așteptarea încărcării lui {name}",
+    "writeTo": "Mesaj către {name}"
+  },
+  "send": "Trimiteți",
+  "cancel": "Anulați",
+  "save": "Salvați",
+  "edit": "Editați",
+  "back": "Înapoi",
+  "chat": {
+    "backToLatest": "Înapoi la cele mai recente",
+    "backToLatestCount": "Înapoi la cele mai recente, {count, plural, one {# răspuns nou} few {# răspunsuri noi} other {# de răspunsuri noi}}",
+    "newReplies": "{count, plural, one {# răspuns nou} few {# răspunsuri noi} other {# de răspunsuri noi}}",
+    "newRepliesPlus": "99+ răspunsuri noi",
+    "returnToPrevious": "Reveniți la poziția anterioară",
+    "repeats": "Repetări",
+    "statusOnIt": "În lucru…",
+    "statusWaitingForYou": "În așteptarea dumneavoastră",
+    "statusWaiting": "În așteptare",
+    "statusRequestSent": "Cererea a fost trimisă",
+    "statusSetUp": "Configurat",
+    "statusDone": "Terminat",
+    "reconnectModel": "Reconectați-vă modelul pentru a continua conversația",
+    "chooseModelToStart": "Alegeți un model pentru a începe conversația",
+    "checkingModel": "Se verifică conexiunea la model…",
+    "modelNeedsAttention": "Conexiunea la model necesită atenție: {reason}.",
+    "modelLastFailed": "Ultima cerere către model a eșuat.",
+    "useModel": "Utilizați {name}",
+    "skeletonWelcome": "Cu ce vă pot ajuta?",
+    "skeletonStill": "Încă lucrez la asta.",
+    "skeletonGettingReady": "Pregătesc totul…",
+    "skeletonOpening": "Se deschide Nod…",
+    "preparingFiles": "Pregătirea fișierelor…",
+    "waitingToSend": "În așteptare pentru trimitere…",
+    "openingChat": "Se deschide conversația…",
+    "newMessages": "Mesaje noi",
+    "title": "Conversație"
+  },
+  "turnStatus": {
+    "queued": "În coadă",
+    "running": "Se lucrează",
+    "waiting": "Are nevoie de răspunsul tău",
+    "succeeded": "Gata",
+    "failed": "Nu s-a putut finaliza",
+    "cancelled": "Oprit"
+  },
+  "loading": "Se încarcă…",
+  "retrying": "Reîncercare…",
+  "showAll": "Afișează toate cele {count}",
+  "message": {
+    "attachment": "Atașament",
+    "choiceDismissFailed": "Această solicitare nu a putut fi înlăturată. Încearcă din nou.",
+    "choiceSendFailed": "Alegera ta nu a putut fi trimisă. Încearcă din nou.",
+    "choiceUnavailable": "Această alegere nu mai este disponibilă.",
+    "copied": "Copiat",
+    "copyCode": "Copiază codul",
+    "copyMarkdown": "Copiază ca Markdown",
+    "copyMessage": "Copiază mesajul",
+    "copyTable": "Copiază tabelul",
+    "copyTextFailed": "Copierea a eșuat. Selectează textul și copiază-l.",
+    "goToMessage": "Mergi la mesajul original",
+    "goToTask": "Mergi la sarcină",
+    "image": "Imagine",
+    "messageActions": "Acțiuni pentru mesaj",
+    "messageCopied": "Mesaj copiat",
+    "moreActions": "Mai multe acțiuni pentru mesaj",
+    "nodReacted": "Nod a reacționat: {name}",
+    "react": "Reacționează",
+    "reactAria": "Reacționează la mesaj",
+    "removeReaction": "Elimină reacția ta {name}",
+    "reply": "Răspunde",
+    "replyAria": "Răspunde la mesaj",
+    "replyToSelection": "Răspunde la selecție",
+    "replyingTo": "Răspuns la ",
+    "responding": "{name} răspunde",
+    "seeSchedule": "Vezi programarea",
+    "seeSchedules": "Vezi programările",
+    "yourReaction": "Reacția ta: {name}. Click pentru a elimina",
+    "yourself": "ție"
+  },
+  "feedback": {
+    "dismissHint": "Ascunde acest indiciu",
+    "helpShapeNod": "Ajută-ne să modelăm Nod",
+    "hintBody": "Spune-ne ce merge, ce a mers prost sau ce ai vrea să vezi. Citim fiecare mesaj.",
+    "reportBug": "Raportează o eroare"
+  },
+  "reactions": {
+    "chooseReaction": "Alege o reacție",
+    "loadingEmoji": "Se încarcă emojiurile…",
+    "moreEmoji": "Mai multe emojiuri",
+    "quickReactions": "Reacții rapide"
+  },
+  "taskCard": {
+    "details": "Detalii",
+    "done": "Sarcină terminată",
+    "failed": "Sarcină eșuată",
+    "finishing": "Se finalizează",
+    "fromNodShowRequest": "De la Nod · Arată cererea",
+    "needsYou": "Are nevoie de tine",
+    "open": "Deschide",
+    "reply": "Răspunde",
+    "running": "Sarcină în lucru",
+    "seeAnswer": "Vezi răspunsul",
+    "show": "Arată",
+    "stopped": "Sarcină oprită",
+    "waiting": "Sarcină în așteptare"
+  },
+  "boundary": {
+    "body": "Spațiul de lucru nu a putut fi afișat.",
+    "reload": "Reîncarcă Nod",
+    "title": "Să încercăm din nou."
+  },
+  "emoji": {
+    "categories": {
+      "activities": "Activități",
+      "animalsNature": "Animale și natură",
+      "flags": "Drapeluri",
+      "foodDrink": "Mâncare și băutură",
+      "objects": "Obiecte",
+      "symbols": "Simboluri",
+      "smileysPeople": "Zâmbete și oameni",
+      "travelPlaces": "Călătorii și locuri"
+    },
+    "search": "Caută emoji"
+  },
+  "chatTools": {
+    "goToPage": "Mergi la o pagină, fișier sau sarcină",
+    "searchChat": "Caută în conversație",
+    "searchCommands": "Caută comenzi",
+    "searchMessages": "Caută mesaje"
+  },
+  "onboarding": {
+    "suggestions": {
+      "choosing": "Aleg câteva idei",
+      "fallbackIntro": "Pot face acum un lucru și încă două lucruri pe care le pot continua pentru tine. Alege una și încep.",
+      "greeting": "Bună! Sunt Nod. **Spune-mi ce ai vrea să deleg** sau începe cu una dintre ideile de mai jos. Îți voi cere confirmarea înainte să trimit, să cumpăr sau să șterg ceva ce nu ai cerut.",
+      "greetingNamed": "Bună {name}! Sunt Nod. **Spune-mi ce ai vrea să deleg** sau începe cu una dintre ideile de mai jos. Îți voi cere confirmarea înainte să trimit, să cumpăr sau să șterg ceva ce nu ai cerut.",
+      "learnedIntro": "Am consultat recent {sources} și am ales primele două idei din ceea ce am văzut. Alege una și încep.",
+      "reading": "Citesc {apps}",
+      "askNow": "Vrei să încep?",
+      "askOngoing": "Vrei să îl configurez?",
+      "closingSeveral": "Răspunde cu un număr și încep.",
+      "closingSeveralConnected": "Răspunde cu un număr sau {more}",
+      "closingSingleConnected": "Sau {more}",
+      "introSeveral": "Iată {count, select, 2 {două} other {trei}} lucruri pe care le pot face:",
+      "introSeveralOpening": "{opening} iată {count, select, 2 {două} other {trei}} lucruri pe care le pot face:",
+      "introSingle": "Pot și {pitch}. {ask}",
+      "introSingleOpening": "{opening} pot {pitch}. {ask}",
+      "introSingleTitle": "Iată un lucru pe care îl pot face: „{title}”. {ask}",
+      "introSingleTitleOpening": "{opening} iată un lucru pe care îl pot face: „{title}”. {ask}",
+      "moreIdeas": "spune-mi să investighez mai în detaliu pentru mai multe idei.",
+      "openingConnected": "Gata, {app} este conectat. Am aruncat o privire rapidă și",
+      "openingNamed": "Din ceea ce am văzut în {app},",
+      "sourceCalendar": "calendar",
+      "sourceEmail": "e-mail",
+      "tasks": {
+        "briefDay": {
+          "pitch": "să-ți fac un rezumat despre ziua ta în fiecare dimineață",
+          "title": "Fă-mi un rezumat despre ziua mea în fiecare dimineață"
+        },
+        "briefNewEmailMorning": {
+          "pitch": "să-ți fac un rezumat despre e-mailurile noi în fiecare dimineață",
+          "title": "Fă-mi un rezumat despre e-mailurile noi în fiecare dimineață"
+        },
+        "checkBillsMonthly": {
+          "pitch": "să-ți verific facturile lunar pentru planuri mai ieftine",
+          "title": "Verifică-mi facturile lunar pentru planuri mai ieftine"
+        },
+        "checkInFriday": {
+          "pitch": "să intru în contact cu tine în fiecare vineri",
+          "title": "Intră în contact cu mine în fiecare vineri"
+        },
+        "draftReplies": {
+          "pitch": "să redactez răspunsurile care așteaptă răspunsul tău",
+          "title": "Redactează răspunsurile care așteaptă răspunsul meu"
+        },
+        "findCheaperPlan": {
+          "pitch": "să găsesc un plan mai ieftin pentru o factură pe care o plătești",
+          "title": "Găsește un plan mai ieftin pentru o factură pe care o plătesc"
+        },
+        "planNextTwoWeeks": {
+          "pitch": "să-ți planific următoarele două săptămâni",
+          "title": "Planifică-mi următoarele două săptămâni"
+        },
+        "planWeekMonday": {
+          "pitch": "să-ți planific săptămâna în fiecare luni dimineața",
+          "title": "Planifică-mi săptămâna în fiecare luni dimineața"
+        },
+        "recapFriday": {
+          "pitch": "să-ți trimit un rezumat în fiecare vineri",
+          "title": "Trimite-mi un rezumat în fiecare vineri"
+        },
+        "scanNewsMonday": {
+          "pitch": "să verific știrile din domeniul tău în fiecare luni",
+          "title": "Verifică știrile din domeniul meu în fiecare luni"
+        },
+        "summarizeRepliesEvening": {
+          "pitch": "să-ți fac un rezumat al celor care necesită răspunsul tău în fiecare seară",
+          "title": "Fă-mi un rezumat al celor care necesită răspunsul meu în fiecare seară"
+        }
+      }
+    }
+  },
+  "senderApps": {
+    "emailFromLead": "De asemenea, primești e-mail de la",
+    "joinAnd": " și ",
+    "joinComma": ", ",
+    "moreIdeas": "Dacă vrei mai multe idei, cere-mi pur și simplu.",
+    "offerClose": "{count, plural, one {Conecteaz-o și pot ajuta și cu ce se întâmplă acolo.} other {Conectează-le și pot ajuta și cu ce se întâmplă acolo.}}"
+  },
+  "onboardingFrame": {
+    "stepOf": "Pasul {current} din {total}",
+    "steps": {
+      "about": "Despre tine",
+      "brain": "Conectează un furnizor de AI",
+      "email": "Conectează-ți adresa de e-mail",
+      "join": "Rămâi la curent",
+      "notifications": "Notificări",
+      "privacy": "Ajută-ne să îmbunătățim Nod",
+      "welcome": "Bine ai venit la Nod"
+    }
+  }
+}

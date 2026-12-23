@@ -2,6 +2,7 @@ import { parseFragment, type DefaultTreeAdapterMap } from 'parse5';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { shorten } from '../shared/text.ts';
+import { ownerText } from './texts.ts';
 
 const apps: Record<string, string> = {
   GMAIL: 'Gmail',
@@ -12,54 +13,87 @@ const apps: Record<string, string> = {
   SLACK: 'Slack',
   NOTION: 'Notion',
   LINEAR: 'Linear',
-  COMPUTER: 'Computer use',
-  CHROME: 'Your Chrome',
 };
 
+const appName = (code: string) =>
+  code === 'COMPUTER'
+    ? ownerText()('server.approvals.appComputerUse')
+    : code === 'CHROME'
+      ? ownerText()('server.approvals.appYourChrome')
+      : `${code[0]}${code.slice(1).toLowerCase()}`;
+
 export function actionTitle(action: string) {
-  if (action === 'NOD_read_source') return { app: '', label: 'Read source observations' };
-  if (action === 'CONNECTED_HTTP') return { app: '', label: 'Call a connected API' };
-  if (action === 'CONNECTED_MCP_CALL') return { app: '', label: 'Run a tool on a connected app' };
-  if (action === 'CONNECTED_CLI') return { app: '', label: 'Run a connected command line tool' };
+  const t = ownerText();
+  if (action === 'NOD_read_source')
+    return { app: '', label: t('server.approvals.labelReadSource') };
+  if (action === 'CONNECTED_HTTP') return { app: '', label: t('server.approvals.labelHttp') };
+  if (action === 'CONNECTED_MCP_CALL')
+    return { app: '', label: t('server.approvals.labelMcpTool') };
+  if (action === 'CONNECTED_CLI') return { app: '', label: t('server.approvals.labelCli') };
   if (action.startsWith('LOCAL_FILES_'))
     return {
-      app: 'Local files',
+      app: ownerText()('server.approvals.appLocalFiles'),
       label: action.slice('LOCAL_FILES_'.length).replaceAll('_', ' ').toLowerCase(),
     };
   const [app, ...words] = action.split('_');
   return {
-    app: apps[app!] ?? `${app![0]}${app!.slice(1).toLowerCase()}`,
+    app: apps[app!] ?? appName(app!),
     label: words.join(' ').toLowerCase(),
   };
 }
 
-const nodActions: Array<[string, string]> = [
-  ['NOD_browser', 'Continue in Nod’s browser'],
-  ['NOD_vault_allow', 'Use a saved sign-in'],
-  ['NOD_limits_update', 'Change spending limits'],
-  ['NOD_skill_add', 'Add a skill'],
-  ['NOD_bug_report_send', 'Send a bug report to the Nod team'],
-  ['NOD_model_select', 'Change the model'],
-  ['NOD_bot_create', 'Create a bot'],
-  ['NOD_bot_update', 'Change a bot'],
-  ['NOD_bot_delete', 'Delete a bot'],
-  ['NOD_notification_preferences_update', 'Change Nod settings'],
-  ['NOD_schedule_pause', 'Pause a schedule'],
-  ['NOD_schedule_cancel', 'Pause a schedule'],
-  ['NOD_schedule_create', 'Create a schedule'],
-  ['NOD_schedule_', 'Change a schedule'],
-  ['NOD_memory_', 'Change memory'],
-  ['NOD_rules', 'Change your rules'],
-  ['NOD_', 'Change a Nod setting'],
+const nodActions: Array<[string, string, string]> = [
+  ['NOD_browser', 'browser', 'Continue in Nod’s browser'],
+  ['NOD_vault_allow', 'vaultSignIn', 'Use a saved sign-in'],
+  ['NOD_limits_update', 'limits', 'Change spending limits'],
+  ['NOD_skill_add', 'skill', 'Add a skill'],
+  ['NOD_bug_report_send', 'bugReport', 'Send a bug report to the Nod team'],
+  ['NOD_model_select', 'model', 'Change the model'],
+  ['NOD_bot_create', 'botCreate', 'Create a bot'],
+  ['NOD_bot_update', 'botChange', 'Change a bot'],
+  ['NOD_bot_delete', 'botDelete', 'Delete a bot'],
+  ['NOD_notification_preferences_update', 'settings', 'Change Nod settings'],
+  ['NOD_schedule_pause', 'schedulePause', 'Pause a schedule'],
+  ['NOD_schedule_cancel', 'schedulePause', 'Pause a schedule'],
+  ['NOD_schedule_create', 'scheduleCreate', 'Create a schedule'],
+  ['NOD_schedule_', 'scheduleChange', 'Change a schedule'],
+  ['NOD_memory_', 'memory', 'Change memory'],
+  ['NOD_rules', 'rules', 'Change your rules'],
+  ['NOD_', 'setting', 'Change a Nod setting'],
 ];
 
+const approvalFlags = (englishTitle: string) => {
+  const word = englishTitle.split(' ')[0]!.toLowerCase();
+  return {
+    ...(/^(delete|remove|trash)$/.test(word) ? { destructive: true } : {}),
+    ...(/^send$/.test(word) ? { sends: true } : {}),
+  };
+};
+
 export function approvalTitle(action: string) {
+  const t = ownerText();
   if (action === 'GMAIL_DELETE_MESSAGE')
-    return { title: 'Delete an email permanently', app: 'Gmail', slug: 'gmail' };
+    return {
+      title: t('server.approvals.deleteEmail'),
+      app: 'Gmail',
+      slug: 'gmail',
+      destructive: true,
+    };
   if (action === 'GMAIL_DELETE_DRAFT')
-    return { title: 'Delete an unsent draft permanently', app: 'Gmail', slug: 'gmail' };
+    return {
+      title: t('server.approvals.deleteDraft'),
+      app: 'Gmail',
+      slug: 'gmail',
+      destructive: true,
+    };
   const nod = nodActions.find(([prefix]) => action.startsWith(prefix));
-  if (nod) return { title: nod[1], app: '', slug: '' };
+  if (nod)
+    return {
+      title: t(`server.approvals.${nod[1]}`),
+      app: '',
+      slug: '',
+      ...approvalFlags(nod[2]),
+    };
   const mcp = action.startsWith('mcp__');
   const { app, label } = mcp
     ? {
@@ -72,9 +106,16 @@ export function approvalTitle(action: string) {
           .trim(),
       }
     : actionTitle(action);
-  const title = label ? `${label[0]!.toUpperCase()}${label.slice(1)}` : 'Run an action';
-  if (mcp || action.startsWith('CONNECTED_')) return { title, app: '', slug: '' };
-  return { title, app, slug: action.split('_')[0]!.toLowerCase() };
+  const englishTitle = label ? `${label[0]!.toUpperCase()}${label.slice(1)}` : 'Run an action';
+  const title = label ? englishTitle : t('server.approvals.runAction');
+  if (mcp || action.startsWith('CONNECTED_'))
+    return { title, app: '', slug: '', ...approvalFlags(englishTitle) };
+  return {
+    title,
+    app,
+    slug: action.split('_')[0]!.toLowerCase(),
+    ...approvalFlags(englishTitle),
+  };
 }
 
 export function gmailMessageTarget(result: unknown, expectedId: string) {
@@ -490,7 +531,7 @@ const settingNames: Record<string, string> = {
   quietHoursEnabled: 'quiet hours',
   quietStart: 'quiet hours',
   quietEnd: 'quiet hours',
-  proactivePaused: 'preparation',
+  proactivePaused: 'proactive work',
 };
 
 const host = (origin: unknown) => {

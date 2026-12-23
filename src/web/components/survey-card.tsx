@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   captureSurvey,
   surveyKey,
@@ -6,8 +7,9 @@ import {
   type AnalyticsSurvey,
 } from '../lib/analytics';
 import { BrandMark } from './brand';
-import { X } from './icons';
-import { Button } from './ui';
+import { X } from '../ui/common-icons';
+import { Button } from '../ui/ui';
+import './survey-card.css';
 
 function withBrand(text: string) {
   return text.split(/\b(Nod)\b/).map((part, index) =>
@@ -48,6 +50,7 @@ export function SurveyCard() {
 }
 
 function SurveyForm({ survey, onClose }: { survey: AnalyticsSurvey; onClose(): void }) {
+  const { t } = useTranslation('common');
   const card = useRef<HTMLElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const shown = useRef(false);
@@ -119,12 +122,12 @@ function SurveyForm({ survey, onClose }: { survey: AnalyticsSurvey; onClose(): v
 
   return (
     <aside ref={card} className="survey-card" aria-labelledby={title} data-analytics-private>
-      <button type="button" className="survey-card-close" aria-label="Close" onClick={dismiss}>
+      <button type="button" className="survey-card-close" aria-label={t('close')} onClick={dismiss}>
         <X size={14} aria-hidden="true" />
       </button>
       {sent ? (
         <p id={title} className="survey-card-thanks" role="status">
-          Thanks, that helps.
+          {t('survey.thanks')}
         </p>
       ) : question.kind === 'rating' ? (
         <fieldset key={question.id} className="survey-question">
@@ -167,12 +170,12 @@ function SurveyForm({ survey, onClose }: { survey: AnalyticsSurvey; onClose(): v
               value={text}
               onChange={(event) => setText(event.target.value)}
             />
-            <small className="survey-card-hint">Please do not enter personal data.</small>
+            <small className="survey-card-hint">{t('survey.hint')}</small>
           </label>
           <div className="survey-card-footer">
-            <span>Your answer goes to the Nod team.</span>
+            <span>{t('survey.team')}</span>
             <Button type="submit" size="sm" disabled={!question.optional && !text.trim()}>
-              {last ? 'Send' : 'Next'}
+              {last ? t('send') : t('survey.next')}
             </Button>
           </div>
         </form>

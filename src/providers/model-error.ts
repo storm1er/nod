@@ -1,3 +1,5 @@
+import { modelFailureReason } from '../shared/model-quota.ts';
+
 export function modelErrorText(value: string, secrets: string[] = []) {
   const values = [
     ...new Set(
@@ -40,6 +42,7 @@ export async function modelServiceError(
   let reason = response.statusText;
   let serviceReason: string | undefined;
   const reader = response.body?.getReader();
+  const deadline = setTimeout(() => void reader?.cancel().catch(() => {}), 1000);
   try {
     if (
       reader &&
@@ -61,7 +64,13 @@ export async function modelServiceError(
       if (typeof error === 'string') reason = serviceReason = error;
       else if (error && typeof error === 'object') {
         const message = typeof error.message === 'string' ? error.message : error.detail;
-        if (typeof message === 'string') serviceReason = message;
+        const raw = error.metadata?.raw;
+        const upstream =
+          raw && (typeof raw === 'string' || typeof raw === 'object')
+            ? modelFailureReason(typeof raw === 'string' ? raw : JSON.stringify(raw))
+            : undefined;
+        if (upstream && /[\p{L}\p{N}]/u.test(upstream)) serviceReason = upstream;
+        else if (typeof message === 'string') serviceReason = message;
         else if (detailFields.includes('description') && typeof error.description === 'string')
           serviceReason = error.description;
         const fields = detailFields.flatMap((name) => {
@@ -75,7 +84,8 @@ export async function modelServiceError(
     }
   } catch {
   } finally {
-    await reader?.cancel().catch(() => {});
+    clearTimeout(deadline);
+    void reader?.cancel().catch(() => {});
     reader?.releaseLock();
   }
   const details = modelErrorText(reason, secrets).slice(0, 2000);

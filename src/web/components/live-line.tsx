@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { Activity } from '../../shared/contracts';
-import { Check, ChevronDown } from './common-icons';
+import { Check, ChevronDown } from '../ui/common-icons';
+import './live-line.css';
 
 const htmlEntities = new Map<string, string>([
   ['amp', '&'],
@@ -52,46 +54,46 @@ function plainText(value: string) {
 const quietMinutes = (since: string) => Math.floor((Date.now() - Date.parse(since)) / 60_000);
 
 const idleWords = [
-  'Nodding along…',
-  'Nodding thoughtfully…',
-  'Connecting the nodes…',
-  'Wiring it up…',
-  'Untangling the wires…',
-  'Plugging in…',
-  'Workflowing…',
-  'Tracing the flow…',
-  'Following the thread…',
-  'Joining the dots…',
-  'Lining up the dominoes…',
-  'Lining things up…',
-  'Sketching a plan…',
-  'Doodling on a napkin…',
-  'Mapping it out…',
-  'Picking a path…',
-  'Rummaging…',
-  'Sorting the pile…',
-  'Shuffling the deck…',
-  'Squinting at the details…',
-  'Reading between the lines…',
-  'Turning it over…',
-  'Weighing it up…',
-  'Chasing a hunch…',
-  'Putting two and two together…',
-  'Counting on fingers…',
-  'Rolling up sleeves…',
-  'Looking under the hood…',
-  'Dusting off the toolbox…',
-  'Warming up the gears…',
-  'Oiling the cogs…',
-  'Flipping switches…',
-  'Tuning in…',
-  'Humming quietly…',
-  'Untying knots…',
-  'Nudging the pieces…',
-  'Polishing the plan…',
-  'Gathering threads…',
-  'Finding the right drawer…',
-  'Fitting the puzzle together…',
+  'noddingAlong',
+  'noddingThoughtfully',
+  'connectingTheNodes',
+  'wiringItUp',
+  'untanglingTheWires',
+  'pluggingIn',
+  'workflowing',
+  'tracingTheFlow',
+  'followingTheThread',
+  'joiningTheDots',
+  'liningUpTheDominoes',
+  'liningThingsUp',
+  'sketchingAPlan',
+  'doodlingOnANapkin',
+  'mappingItOut',
+  'pickingAPath',
+  'rummaging',
+  'sortingThePile',
+  'shufflingTheDeck',
+  'squintingAtTheDetails',
+  'readingBetweenTheLines',
+  'turningItOver',
+  'weighingItUp',
+  'chasingAHunch',
+  'puttingTwoAndTwoTogether',
+  'countingOnFingers',
+  'rollingUpSleeves',
+  'lookingUnderTheHood',
+  'dustingOffTheToolbox',
+  'warmingUpTheGears',
+  'oilingTheCogs',
+  'flippingSwitches',
+  'tuningIn',
+  'hummingQuietly',
+  'untyingKnots',
+  'nudgingThePieces',
+  'polishingThePlan',
+  'gatheringThreads',
+  'findingTheRightDrawer',
+  'fittingThePuzzleTogether',
 ];
 
 function useQuietMinutes(since: string, enabled: boolean) {
@@ -135,6 +137,7 @@ export function LiveLine({
   clipped?: boolean;
 }) {
   const labelId = useId();
+  const { t } = useTranslation('common');
   const label = useRef<HTMLSpanElement>(null);
   const step = item?.step?.trim();
   const site = item?.doing === 'tool' ? item.site : null;
@@ -143,12 +146,12 @@ export function LiveLine({
     item?.doing === 'tool'
       ? item.tool
       : item?.doing === 'model' && minutes && item.model
-        ? `Waiting for ${item.model}`
+        ? t('liveLine.waitingForModel', { model: item.model })
         : undefined;
-  const described = step || (site && `Using ${site}`) || work;
+  const described = step || (site && t('liveLine.using', { site })) || work;
   const queued = item?.doing === 'queued';
   const word = useIdleWord(!described && !queued);
-  const meta = [step ? site || work : null, minutes ? `${minutes} min` : null]
+  const meta = [step ? site || work : null, minutes ? t('liveLine.minutes', { minutes }) : null]
     .filter(Boolean)
     .join(' · ');
   useEffect(() => {
@@ -159,11 +162,11 @@ export function LiveLine({
       {described ? (
         plainText(described)
       ) : queued ? (
-        'Working…'
+        t('liveLine.working')
       ) : (
         <>
-          <span className="sr-only">Working…</span>
-          <span aria-hidden="true">{word}</span>
+          <span className="sr-only">{t('liveLine.working')}</span>
+          <span aria-hidden="true">{t(`liveLine.idle.${word}`)}</span>
         </>
       )}
       {meta && ` · ${meta}`}
@@ -178,7 +181,7 @@ export function LiveLine({
         <ChevronDown size={14} aria-hidden="true" />
       </summary>
       {recent.length > 0 && (
-        <ol aria-label="Recent completed activity">
+        <ol aria-label={t('liveLine.recentActivity')}>
           {recent.map((entry) => (
             <li key={entry.id}>
               <Check size={12} aria-hidden="true" />

@@ -1,15 +1,18 @@
 import { useContext, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { ChatBots } from '../lib/bots';
 import { BotAvatar } from './bot-avatar';
 import Markdown from 'react-markdown';
 import type { Schedule, Task } from '../../shared/contracts';
-import { taskHeadline, taskLabels } from '../../shared/task-status';
+import { taskLabelKeys, useTaskHeadline } from '../lib/task-status';
 import { usePageData } from '../hooks/use-page-data';
 import { useDateFormat } from '../lib/date-format';
 import { newPlanPrompt, scheduleDate, scheduleLabel } from '../lib/schedules';
 import { schedulesPath } from '../lib/schedule-reconciliation';
-import { CalendarClock, Check, ChevronRight, ListChecks } from './common-icons';
-import { Loading, Notice } from './ui';
+import { CalendarClock, Check, ChevronRight, ListChecks } from '../ui/common-icons';
+import { Loading, Notice } from '../ui/ui';
+import './bot-work.css';
 
 export type WorkView =
   | { kind: 'tasks' }
@@ -57,9 +60,10 @@ export function sortSchedules(schedules: Schedule[], botId?: string) {
 }
 
 export function StatusPill({ task }: { task: Task }) {
+  const { t } = useTranslation('settings');
   return (
     <span className="work-pill" data-status={task.status}>
-      {taskLabels[task.status]}
+      {t(taskLabelKeys[task.status])}
     </span>
   );
 }
@@ -97,21 +101,38 @@ export function WorkRow({
   );
 }
 
-export function scheduleWhen(schedule: Schedule, dateFormat: ReturnType<typeof useDateFormat>) {
-  const timing = scheduleTiming(schedule, dateFormat);
+export type Translate = TFunction<'settings'>;
+
+export function scheduleWhen(
+  schedule: Schedule,
+  dateFormat: ReturnType<typeof useDateFormat>,
+  t: Translate,
+) {
+  const timing = scheduleTiming(schedule, dateFormat, t);
   return schedule.enabled && schedule.nextRun
-    ? `${timing} · next ${scheduleDate(schedule.nextRun, schedule.timeZone, dateFormat)}`
+    ? t('schedules.timingNext', {
+        timing,
+        when: scheduleDate(schedule.nextRun, schedule.timeZone, dateFormat),
+      })
     : timing;
 }
 
-function scheduleTiming(schedule: Schedule, dateFormat: ReturnType<typeof useDateFormat>) {
+function scheduleTiming(
+  schedule: Schedule,
+  dateFormat: ReturnType<typeof useDateFormat>,
+  t: Translate,
+) {
   const timing =
     schedule.kind === 'once'
       ? schedule.runAt
         ? scheduleDate(schedule.runAt, schedule.timeZone, dateFormat)
-        : 'One time'
+        : t('schedules.oneTime')
       : scheduleLabel(schedule.cron ?? '', dateFormat);
-  return [!schedule.enabled && 'Paused', schedule.needsInstruction && 'Review instruction', timing]
+  return [
+    !schedule.enabled && t('schedules.paused'),
+    schedule.needsInstruction && t('schedules.reviewInstruction'),
+    timing,
+  ]
     .filter(Boolean)
     .join(' · ');
 }
@@ -160,6 +181,8 @@ export function PanelWork({
   onOpen(view: WorkView): void;
   onAsk(text: string): void;
 }) {
+  const { t } = useTranslation('settings');
+  const headline = useTaskHeadline();
   const dateFormat = useDateFormat();
   const schedules = usePageData<Schedule[]>(schedulesPath);
   const work = sortWork(tasks, botId);
@@ -168,16 +191,16 @@ export function PanelWork({
   const more = work.open.length - shown;
   return (
     <>
-      <section className="work-section" aria-label="Tasks">
+      <section className="work-section" aria-label={t('tasks.heading')}>
         <div className="work-section-head">
-          <h3>Tasks</h3>
+          <h3>{t('tasks.heading')}</h3>
           {(work.open.length > 0 || work.done.length > 0) && (
             <button
               type="button"
               className="work-section-link"
               onClick={() => onOpen({ kind: 'tasks' })}
             >
-              See all
+              {t('tasks.seeAll')}
             </button>
           )}
         </div>
@@ -190,14 +213,14 @@ export function PanelWork({
                 title={
                   !botId && task.delegation ? `${task.delegation.name} · ${task.title}` : task.title
                 }
-                line={taskHeadline(task)}
+                line={headline(task)}
                 end={<StatusPill task={task} />}
                 onOpen={() => onOpen({ kind: 'task', id: task.id })}
               />
             ))}
             {more > 0 && (
               <button type="button" className="work-more" onClick={() => onOpen({ kind: 'tasks' })}>
-                {more} more open
+                {t('tasks.moreOpen', { count: more })}
                 <ChevronRight size={14} aria-hidden="true" />
               </button>
             )}
@@ -205,39 +228,39 @@ export function PanelWork({
         ) : (
           <EmptyCard
             icon={<ListChecks size={16} />}
-            title={work.done.length ? 'Nothing running' : 'No tasks yet'}
-            text={`Bigger jobs like research or a booking run here while you chat. ${name} asks when it needs you.`}
+            title={work.done.length ? t('tasks.nothingRunning') : t('tasks.emptyPanelTitle')}
+            text={t('tasks.emptyPanelText', { name })}
           />
         )}
         {work.doneToday.length > 0 && (
           <button type="button" className="work-done" onClick={() => onOpen({ kind: 'tasks' })}>
             <Check size={14} aria-hidden="true" />
-            {work.doneToday.length} done today
+            {t('tasks.doneToday', { count: work.doneToday.length })}
           </button>
         )}
       </section>
-      <section className="work-section" aria-label="Scheduled">
+      <section className="work-section" aria-label={t('nav:scheduled')}>
         <div className="work-section-head">
-          <h3>Scheduled</h3>
+          <h3>{t('nav:scheduled')}</h3>
           <button
             type="button"
             className="work-section-link"
             onClick={() => onOpen({ kind: 'schedules' })}
           >
-            Manage
+            {t('schedules.manage')}
           </button>
         </div>
         {schedules.error && !schedules.data ? (
           <Notice kind="error">{schedules.error}</Notice>
         ) : schedules.loading && !schedules.data ? (
-          <Loading label="Loading scheduled tasks…" />
+          <Loading label={t('schedules.scheduledLoading')} />
         ) : allPlans.length > 0 ? (
           <div className="work-card">
             {allPlans.slice(0, shown).map((item) => (
               <WorkRow
                 key={item.id}
                 title={item.title}
-                line={scheduleTiming(item, dateFormat)}
+                line={scheduleTiming(item, dateFormat, t)}
                 onOpen={() => onOpen({ kind: 'schedule', id: item.id })}
               />
             ))}
@@ -247,7 +270,7 @@ export function PanelWork({
                 className="work-more"
                 onClick={() => onOpen({ kind: 'schedules' })}
               >
-                Show all {allPlans.length}
+                {t('common:showAll', { count: allPlans.length })}
                 <ChevronRight size={14} aria-hidden="true" />
               </button>
             )}
@@ -255,8 +278,8 @@ export function PanelWork({
         ) : (
           <EmptyCard
             icon={<CalendarClock size={16} />}
-            title="Create your first schedule"
-            text={`${name} can do something for you every day or week.`}
+            title={t('tasks.emptyTitle')}
+            text={t('schedules.emptyPanelText', { name })}
             onClick={() => onAsk(newPlanPrompt)}
           />
         )}

@@ -206,10 +206,6 @@
   font-size: 14px;
 }
 
-.gallery-statement {
-  margin: 0;
-}
-
 .gallery-skeleton {
   display: grid;
   gap: 8px;

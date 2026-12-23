@@ -1,9 +1,10 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAnalyticsView } from '../hooks/use-analytics-view';
 import { analyticsForCurrentSession, type SleepNoticeSettings } from '../lib/analytics';
 import { errorMessage, post } from '../lib/api';
 import { useDesktopSettings } from './desktop-settings';
-import { Button } from './controls';
+import { Button } from '../ui/controls';
 
 let due = false;
 const listeners = new Set<() => void>();
@@ -31,6 +32,7 @@ export function SleepNotice() {
     () => false,
   );
   const native = useDesktopSettings(shown);
+  const { t } = useTranslation('common');
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState('');
   const settings = native.settings;
@@ -67,15 +69,16 @@ export function SleepNotice() {
   const disabled = busy || native.busy;
 
   return (
-    <aside ref={root} className="desktop-update-toast" role="status" aria-label="Schedules">
+    <aside
+      ref={root}
+      className="desktop-update-toast"
+      role="status"
+      aria-label={t('sleep.schedulesAria')}
+    >
       <div className="desktop-update-toast-content">
-        <strong>Schedules run on this computer</strong>
+        <strong>{t('sleep.title')}</strong>
         <p>
-          {offer
-            ? 'Nod can’t run them while it’s asleep or off. Let Nod open at login and keep this computer awake when plugged in?'
-            : settings
-              ? 'Nod keeps it awake while it’s plugged in, but can’t run them while it’s asleep or off.'
-              : 'Nod can’t run them while it’s asleep or off.'}
+          {t(offer ? 'sleep.offerBody' : settings ? 'sleep.keepAwakeBody' : 'sleep.cantRunBody')}
         </p>
         {failed && <p role="alert">{failed}</p>}
         <div className="desktop-update-toast-actions">
@@ -87,7 +90,7 @@ export function SleepNotice() {
                 disabled={disabled}
                 onClick={() => void close('turn_on')}
               >
-                Turn on
+                {t('sleep.turnOn')}
               </Button>
               <Button
                 type="button"
@@ -96,12 +99,12 @@ export function SleepNotice() {
                 disabled={disabled}
                 onClick={() => void close('not_now')}
               >
-                Not now
+                {t('notNow')}
               </Button>
             </>
           ) : (
             <Button type="button" size="sm" disabled={disabled} onClick={() => void close('ok')}>
-              OK
+              {t('ok')}
             </Button>
           )}
         </div>

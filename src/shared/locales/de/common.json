@@ -1,0 +1,292 @@
+{
+  "automatic": "Automatisch",
+  "backToChat": "Zurück zum Chat",
+  "close": "Schließen",
+  "commands": "Befehle",
+  "copy": "Kopieren",
+  "goTo": "Zu {name} wechseln",
+  "openPage": "{name} öffnen",
+  "openKey": "↵ Öffnen",
+  "pageNotFound": "Diese Seite gibt es hier nicht.",
+  "previewFile": "Vorschau von {name}",
+  "reconnecting": "Verbindung wird wiederhergestellt…",
+  "remove": "Entfernen",
+  "settings": "Einstellungen",
+  "sidebar": "Seitenleiste",
+  "resizeSidebar": "Größe der Seitenleiste ändern",
+  "tryAgain": "Erneut versuchen",
+  "audioMessage": "Audionachricht",
+  "messagesCount": "{count, plural, one {# Nachricht} other {# Nachrichten}}",
+  "commandsCount": "{count, plural, one {# Befehl} other {# Befehle}}",
+  "navigateKeys": "↑ ↓ Navigieren",
+  "noCommands": "Keine Befehle gefunden.",
+  "noMessagesFound": "Keine passenden Nachrichten",
+  "searchHint": "Suche nach Wort, Name oder Phrase.",
+  "searchKeysHelp": "Mit den Pfeiltasten ein Ergebnis wählen, mit Enter öffnen, mit Escape schließen.",
+  "searchResults": "Suchergebnisse",
+  "searching": "Suchen…",
+  "searchingMessages": "Nachrichten durchsuchen",
+  "skipToContent": "Zum Inhalt springen",
+  "tryAnotherPhrase": "Versuche ein anderes Wort oder eine andere Phrase.",
+  "useSelectedFile": "Ausgewählte Datei in Nachricht verwenden",
+  "you": "Du",
+  "composer": {
+    "placeholder": "Nachricht an {name}…",
+    "sendAnother": "Weitere Nachricht an {name} senden…",
+    "attachFiles": "Dateien anhängen",
+    "attachFilesHint": "Dateien anhängen oder Bild einfügen",
+    "cancelReply": "Antwort abbrechen",
+    "checkFailed": "Prüfung fehlgeschlagen",
+    "checking": "Wird geprüft…",
+    "chooseFileAgain": "Wähle diese Datei erneut.",
+    "chooseFiles": "Dateien auswählen",
+    "messageAttachments": "Nachrichtenanhänge",
+    "micCannotRecord": "Dieser Browser kann kein Audio aufnehmen",
+    "micHoldHint": "Drücken und halten zum Aufnehmen\nRechtsklick für Mikrofoneinstellungen",
+    "micNeedsAttention": "Audio benötigt Aufmerksamkeit",
+    "micPreparing": "Aufnahme wird vorbereitet",
+    "micRecord": "Sprachnachricht aufnehmen",
+    "micRecordAgain": "Erneut aufnehmen",
+    "micSettingsHint": "\nRechtsklick für Mikrofoneinstellungen",
+    "micStopPreview": "Aufnahme stoppen und ansehen",
+    "micWaitingMic": "Warten auf Mikrofon",
+    "removeFile": "{name} entfernen",
+    "replyCheckFailed": "Diese Antwort konnte nicht geprüft werden.",
+    "replyChecking": "Verfügbarkeit der Antwort wird geprüft…",
+    "retry": "Erneut versuchen",
+    "retryCheckingFile": "Prüfung von {name} wiederholen",
+    "retryReplyAvailability": "Verfügbarkeit der Antwort erneut prüfen",
+    "retryUploadingFile": "Hochladen von {name} erneut versuchen",
+    "sendAudio": "Sprachnachricht senden",
+    "sendHint": "Enter zum Senden. Shift oder Alt plus Enter für eine neue Zeile oder Listenelement.",
+    "sendHintTouch": "Return für eine neue Zeile oder ein neues Listenelement. Nutze den Senden-Button{command} zum Senden.",
+    "sendHintTouchMac": " oder Command plus Return,",
+    "sendMessage": "Nachricht senden",
+    "sendingAudio": "Audio wird gesendet",
+    "stopAllWork": "Alle Arbeit stoppen",
+    "uploadFailed": "Upload fehlgeschlagen",
+    "uploading": "Wird hochgeladen…",
+    "uploadingFile": "{name} wird hochgeladen",
+    "waiting": "Warten…",
+    "waitingToUploadFile": "{name} wartet auf Upload",
+    "writeTo": "{name} schreiben"
+  },
+  "send": "Senden",
+  "senderApps": {
+    "emailFromLead": "Du erhältst auch E-Mails von",
+    "joinAnd": " und ",
+    "joinComma": ", ",
+    "moreIdeas": "Wenn du mehr Ideen möchtest, frag einfach nach.",
+    "offerClose": "{count, plural, one {Verbinde die App, und ich kann dir auch bei dem helfen, was dort passiert.} other {Verbinde die Apps, und ich kann dir auch bei dem helfen, was dort passiert.}}"
+  },
+  "cancel": "Abbrechen",
+  "save": "Speichern",
+  "edit": "Bearbeiten",
+  "back": "Zurück",
+  "chat": {
+    "backToLatest": "Zurück zum neuesten Stand",
+    "backToLatestCount": "Zurück zum neuesten Stand, {count, plural, one {# neue Antwort} other {# neue Antworten}}",
+    "newReplies": "{count, plural, one {# neue Antwort} other {# neue Antworten}}",
+    "newRepliesPlus": "99+ neue Antworten",
+    "returnToPrevious": "Zurück zur vorherigen Position",
+    "repeats": "Wiederholungen",
+    "statusOnIt": "Läuft…",
+    "statusWaitingForYou": "Warten auf Sie",
+    "statusWaiting": "Warten",
+    "statusRequestSent": "Anfrage gesendet",
+    "statusSetUp": "Eingerichtet",
+    "statusDone": "Fertig",
+    "reconnectModel": "Verbinden Sie Ihr Modell erneut, um weiterzuchatten",
+    "chooseModelToStart": "Wählen Sie ein Modell aus, um mit dem Chat zu beginnen",
+    "checkingModel": "Modellverbindung wird geprüft…",
+    "modelNeedsAttention": "Ihre Modellverbindung erfordert Aufmerksamkeit: {reason}.",
+    "modelLastFailed": "Die letzte Anfrage an Ihr Modell ist fehlgeschlagen.",
+    "useModel": "{name} verwenden",
+    "skeletonWelcome": "Was kann ich für Sie tun?",
+    "skeletonStill": "Arbeitet noch daran.",
+    "skeletonGettingReady": "Alles wird vorbereitet…",
+    "skeletonOpening": "Nod wird geöffnet…",
+    "preparingFiles": "Dateien werden vorbereitet…",
+    "waitingToSend": "Warten auf Senden…",
+    "openingChat": "Chat wird geöffnet…",
+    "newMessages": "Neue Nachrichten",
+    "title": "Chat"
+  },
+  "turnStatus": {
+    "queued": "Eingereiht",
+    "running": "Aktiv",
+    "waiting": "Braucht deine Eingabe",
+    "succeeded": "Fertig",
+    "failed": "Konnte nicht abgeschlossen werden",
+    "cancelled": "Gestoppt"
+  },
+  "loading": "Wird geladen…",
+  "retrying": "Erneuter Versuch…",
+  "showAll": "Alle {count} anzeigen",
+  "message": {
+    "attachment": "Anhang",
+    "choiceDismissFailed": "Diese Anfrage konnte nicht verworfen werden. Erneut versuchen.",
+    "choiceSendFailed": "Deine Auswahl konnte nicht gesendet werden. Erneut versuchen.",
+    "choiceUnavailable": "Diese Auswahl ist nicht mehr verfügbar.",
+    "copied": "Kopiert",
+    "copyCode": "Code kopieren",
+    "copyMarkdown": "Als Markdown kopieren",
+    "copyMessage": "Nachricht kopieren",
+    "copyTable": "Tabelle kopieren",
+    "copyTextFailed": "Kopieren fehlgeschlagen. Markiere den Text und kopiere ihn.",
+    "goToMessage": "Zur Originalnachricht",
+    "goToTask": "Zur Aufgabe",
+    "image": "Bild",
+    "messageActions": "Nachrichtenaktionen",
+    "messageCopied": "Nachricht kopiert",
+    "moreActions": "Weitere Nachrichtenaktionen",
+    "nodReacted": "Nod hat reagiert: {name}",
+    "react": "Reagieren",
+    "reactAria": "Auf Nachricht reagieren",
+    "removeReaction": "Deine {name}-Reaktion entfernen",
+    "reply": "Antworten",
+    "replyAria": "Auf Nachricht antworten",
+    "replyToSelection": "Auf Auswahl antworten",
+    "replyingTo": "Antwort auf ",
+    "responding": "{name} antwortet",
+    "seeSchedule": "Plan ansehen",
+    "seeSchedules": "Pläne ansehen",
+    "yourReaction": "Deine Reaktion: {name}. Klicken zum Entfernen",
+    "yourself": "dir selbst"
+  },
+  "feedback": {
+    "dismissHint": "Diesen Hinweis ausblenden",
+    "helpShapeNod": "Hilf mit, Nod zu verbessern",
+    "hintBody": "Sag uns, was funktioniert, was schiefgelaufen ist oder was du dir wünschst. Wir lesen jede Nachricht.",
+    "reportBug": "Fehler melden"
+  },
+  "reactions": {
+    "chooseReaction": "Reaktion wählen",
+    "loadingEmoji": "Emojis werden geladen…",
+    "moreEmoji": "Weitere Emojis",
+    "quickReactions": "Schnellreaktionen"
+  },
+  "taskCard": {
+    "details": "Details",
+    "done": "Aufgabe erledigt",
+    "failed": "Aufgabe fehlgeschlagen",
+    "finishing": "Wird abgeschlossen",
+    "fromNodShowRequest": "Von Nod · Anfrage anzeigen",
+    "needsYou": "Braucht dich",
+    "open": "Öffnen",
+    "reply": "Antworten",
+    "running": "Aufgabe läuft",
+    "seeAnswer": "Antwort ansehen",
+    "show": "Anzeigen",
+    "stopped": "Aufgabe gestoppt",
+    "waiting": "Aufgabe wartet"
+  },
+  "boundary": {
+    "body": "Der Arbeitsbereich konnte nicht angezeigt werden.",
+    "reload": "Nod neu laden",
+    "title": "Nochmal versuchen."
+  },
+  "emoji": {
+    "categories": {
+      "activities": "Aktivitäten",
+      "animalsNature": "Tiere und Natur",
+      "flags": "Flaggen",
+      "foodDrink": "Essen und Trinken",
+      "objects": "Objekte",
+      "symbols": "Symbole",
+      "smileysPeople": "Smileys und Menschen",
+      "travelPlaces": "Reisen und Orte"
+    },
+    "search": "Emoji suchen"
+  },
+  "chatTools": {
+    "goToPage": "Zu einer Seite, Datei oder Aufgabe",
+    "searchChat": "Chat durchsuchen",
+    "searchCommands": "Befehle suchen",
+    "searchMessages": "Nachrichten suchen"
+  },
+  "onboarding": {
+    "suggestions": {
+      "choosing": "Wähle einige Ideen aus",
+      "fallbackIntro": "Hier ist eine Sache, die ich jetzt sofort für dich tun kann, und zwei Dinge, die ich weiterhin für dich erledigen kann. Tippe auf eine, dann lege ich los.",
+      "greeting": "Hallo! Ich bin Nod. **Sag mir, wofür ich dir die Arbeit abnehmen soll**, oder beginne mit einer der Ideen unten. Ich frage dich, bevor ich etwas versende, kaufe oder lösche, das du nicht angefordert hast.",
+      "greetingNamed": "Hallo {name}! Ich bin Nod. **Sag mir, wofür ich dir die Arbeit abnehmen soll**, oder beginne mit einer der Ideen unten. Ich frage dich, bevor ich etwas versende, kaufe oder lösche, das du nicht angefordert hast.",
+      "learnedIntro": "Ich habe deine letzten {sources} angesehen und die ersten beiden Ideen ausgewählt, die mir dabei aufgefallen sind. Tippe auf eine, dann lege ich los.",
+      "reading": "{apps} werden gelesen",
+      "askNow": "Soll ich loslegen?",
+      "askOngoing": "Soll ich das einrichten?",
+      "closingSeveral": "Antworte mit einer Nummer, dann lege ich los.",
+      "closingSeveralConnected": "Antworte mit einer Nummer, oder {more}",
+      "closingSingleConnected": "Oder {more}",
+      "introSeveral": "Hier sind {count, select, 2 {zwei} other {drei}} Dinge, die ich für dich tun kann:",
+      "introSeveralOpening": "{opening} hier sind {count, select, 2 {zwei} other {drei}} Dinge, die ich für dich tun kann:",
+      "introSingle": "Ich kann {pitch}. {ask}",
+      "introSingleOpening": "{opening} ich kann {pitch}. {ask}",
+      "introSingleTitle": "Hier ist eine Sache, die ich für dich tun kann: „{title}“. {ask}",
+      "introSingleTitleOpening": "{opening} hier ist eine Sache, die ich für dich tun kann: „{title}“. {ask}",
+      "moreIdeas": "sage mir, wenn ich tiefer nach mehr Ideen graben soll.",
+      "openingConnected": "Fertig, {app} ist verbunden. Ich habe kurz nachgeschaut und",
+      "openingNamed": "Ich habe in {app} nachgeschaut und",
+      "sourceCalendar": "Kalender",
+      "sourceEmail": "E-Mail",
+      "tasks": {
+        "briefDay": {
+          "pitch": "dir auch jeden Morgen eine Übersicht über deinen Tag geben",
+          "title": "Gib mir jeden Morgen eine Übersicht über meinen Tag"
+        },
+        "briefNewEmailMorning": {
+          "pitch": "dir auch jeden Morgen eine Übersicht über neue E-Mails geben",
+          "title": "Gib mir jeden Morgen eine Übersicht über neue E-Mails"
+        },
+        "checkBillsMonthly": {
+          "pitch": "deine Rechnungen auch monatlich auf günstigere Tarife prüfen",
+          "title": "Prüfe meine Rechnungen jeden Monat auf günstigere Tarife"
+        },
+        "checkInFriday": {
+          "pitch": "dich auch jeden Freitag bei dir melden",
+          "title": "Melde dich jeden Freitag bei mir"
+        },
+        "draftReplies": {
+          "pitch": "auch die Entwürfe für deine ausstehenden Antworten erstellen",
+          "title": "Erstelle die Entwürfe für meine ausstehenden Antworten"
+        },
+        "findCheaperPlan": {
+          "pitch": "auch einen günstigeren Tarif für eine deiner Rechnungen finden",
+          "title": "Finde einen günstigeren Tarif für eine meiner Rechnungen"
+        },
+        "planNextTwoWeeks": {
+          "pitch": "auch deine nächsten zwei Wochen planen",
+          "title": "Plane meine nächsten zwei Wochen"
+        },
+        "planWeekMonday": {
+          "pitch": "deine Woche auch jeden Montagmorgen planen",
+          "title": "Plane meine Woche jeden Montagmorgen"
+        },
+        "recapFriday": {
+          "pitch": "dir auch jeden Freitag eine Zusammenfassung senden",
+          "title": "Sende mir jeden Freitag eine Zusammenfassung"
+        },
+        "scanNewsMonday": {
+          "pitch": "auch jeden Montag Nachrichten aus deinem Bereich durchsehen",
+          "title": "Schaue jeden Montag Nachrichten aus meinem Bereich durch"
+        },
+        "summarizeRepliesEvening": {
+          "pitch": "dir auch jeden Abend zusammenfassen, was eine Antwort von dir erfordert",
+          "title": "Fasse mir jeden Abend zusammen, was eine Antwort von mir erfordert"
+        }
+      }
+    }
+  },
+  "onboardingFrame": {
+    "stepOf": "Schritt {current} von {total}",
+    "steps": {
+      "about": "Über dich",
+      "brain": "KI-Anbieter verbinden",
+      "email": "E-Mail verbinden",
+      "join": "Bleibe auf dem Laufenden",
+      "notifications": "Benachrichtigungen",
+      "privacy": "Hilf, Nod zu verbessern",
+      "welcome": "Willkommen bei Nod"
+    }
+  }
+}

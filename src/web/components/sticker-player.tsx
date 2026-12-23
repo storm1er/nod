@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import i18n from '../lib/i18n';
 import { apiBytes, requestAccountVersion } from '../lib/api';
 import { decodeSticker, stickerBytes } from '../lib/sticker';
 import { ownedArtifactUrl } from '../lib/attachment-url';
 import type { ImagePreview } from './attachment-images';
 
 export function StickerPlayer({ item, onError }: { item: ImagePreview; onError?(): void }) {
+  const { t } = useTranslation('common');
   const container = useRef<HTMLSpanElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const loads = useRef(0);
@@ -63,7 +66,7 @@ export function StickerPlayer({ item, onError }: { item: ImagePreview; onError?(
     motion.addEventListener('change', send);
     void (async () => {
       if (!ownedArtifactUrl(item.url) || item.size > stickerBytes)
-        throw new Error('Sticker preview unavailable.');
+        throw new Error(i18n.t('sticker.failed'));
       const [bytes, player] = await Promise.all([
         apiBytes(item.url, stickerBytes, { signal: controller.signal, redirect: 'error' }),
         import('lottie-web/build/player/lottie_light_canvas.min.js?raw'),
@@ -98,7 +101,7 @@ export function StickerPlayer({ item, onError }: { item: ImagePreview; onError?(
           srcDoc={document}
           sandbox="allow-scripts"
           referrerPolicy="no-referrer"
-          title="Animated sticker"
+          title={t('sticker.title')}
           tabIndex={-1}
           aria-hidden="true"
           onLoad={() => {
@@ -112,7 +115,7 @@ export function StickerPlayer({ item, onError }: { item: ImagePreview; onError?(
       )}
       {!ready && (
         <span className="sticker-player-status">
-          {failed ? 'Sticker preview unavailable' : 'Sticker'}
+          {failed ? t('sticker.failed') : t('sticker.loading')}
         </span>
       )}
     </span>

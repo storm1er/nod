@@ -16,6 +16,8 @@ docker compose ps
 docker compose logs --tail 100 server
 ```
 
+The server writes structured JSON audit entries to stdout for access denials, sign-in attempts, and settings or connection changes without logging credentials or user content. When the HTTPS profile is enabled, inspect Caddy's redacted JSON access logs with `docker compose --profile https logs --tail 100 https`.
+
 To stop the stack without deleting data:
 
 ```sh title="Terminal"

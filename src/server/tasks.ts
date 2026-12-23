@@ -684,7 +684,7 @@ export function createTasks(options: {
         if (!request.key)
           throw failure('Use a stable source record and change as the key for this work.');
         const prefs = await preferences.get(client);
-        if (prefs.proactivePaused) throw failure('Private preparation is paused.');
+        if (prefs.proactivePaused) throw failure('Proactive work is paused.');
         if (isQuietTime(prefs)) startAfter = deliveryTime(prefs, Date.now()) ?? undefined;
         const existing = (
           await client.query<{ id: string }>(
@@ -1071,23 +1071,21 @@ export function createTasks(options: {
       await withTurnLock(
         turn.turnId,
         async () => {
-          const settled = result
-            ? await client.query<{
-                id: string;
-                session_id: string;
-                bot_id: string | null;
-              }>(
-                `UPDATE tasks t SET state='done',result=$3,
-                 finish_message_id=CASE WHEN $4::uuid IS DISTINCT FROM t.message_id THEN COALESCE($4,t.finish_message_id) ELSE t.finish_message_id END,
-                 closed_at=now(),updated_at=now()
-                 FROM turns u WHERE u.id=$1 AND u.owner_id=$2 AND t.id=u.task_id AND t.owner_id=u.owner_id
-                   AND t.state='open' AND t.applied_revision=t.revision AND (t.waiting_for='[]'::jsonb OR t.session_id IS DISTINCT FROM t.id)
-                   AND (t.next_check IS NULL OR t.next_check<=now())
-                 RETURNING t.id,t.session_id,t.bot_id`,
-                [turn.turnId, ownerId, result, finishMessageId ?? null],
-              )
-            : undefined;
-          if (settled?.rowCount) {
+          const settled = await client.query<{
+            id: string;
+            session_id: string;
+            bot_id: string | null;
+          }>(
+            `UPDATE tasks t SET state='done',result=$3,
+             finish_message_id=CASE WHEN $4::uuid IS DISTINCT FROM t.message_id THEN COALESCE($4,t.finish_message_id) ELSE t.finish_message_id END,
+             closed_at=now(),updated_at=now()
+             FROM turns u WHERE u.id=$1 AND u.owner_id=$2 AND t.id=u.task_id AND t.owner_id=u.owner_id
+               AND t.state='open' AND t.applied_revision=t.revision AND (t.waiting_for='[]'::jsonb OR t.session_id IS DISTINCT FROM t.id)
+               AND (t.next_check IS NULL OR t.next_check<=now())
+             RETURNING t.id,t.session_id,t.bot_id`,
+            [turn.turnId, ownerId, result, finishMessageId ?? null],
+          );
+          if (settled.rowCount) {
             const { id: doneId, session_id: sessionId, bot_id: botId } = settled.rows[0]!;
             afterCommit(client, () => {
               capture?.({ event: 'task_finished', properties: { status: 'done', actor: 'agent' } });

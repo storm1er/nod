@@ -102,7 +102,7 @@ With LM Studio 0.4 or later, Nod reads each model's details. It skips embedding 
 
 <Steps>
 
-1. Open **Settings → Models**, select **Add connection** or **Add**, then choose **OpenAI-compatible**. During onboarding, select **More providers**, then **Your own server**.
+1. Open **Settings → Models**, select **Add** beside **Providers**, then choose **OpenAI-compatible**. During onboarding, select **More providers**, then **Your own server**.
 2. Check the **Server address**. Nod fills in Ollama's address, `http://localhost:11434/v1`. If you leave out `/v1`, Nod tries it for you.
 3. Add an **API key** only if the server needs one.
 4. Select **Connect**.
@@ -115,14 +115,14 @@ Nod checks the address by listing the server's models. The connection shows the 
 
 If the server rejects the model list request, Nod shows its HTTP status and available reason. When both address forms return HTTP errors or invalid model lists, it shows both results. A network or timeout failure keeps its transport reason and stops discovery. Submitted keys and the server address are masked in these errors. An invalid model list is reported without its response body.
 
-After you pull or load another model, or to change a server’s key, open **Manage** beside **OpenAI-compatible** and add the same address again. Nod updates that connection instead of adding a second one.
+After you pull or load another model, or to change a server’s key, select **Add** beside **Providers**, choose **OpenAI-compatible** and add the same address again. Nod updates that connection instead of adding a second one.
 
 ## Set a model's price
 
-In **Settings → Models**, open **Manage** beside **OpenAI-compatible**. Select **Pricing** on your connection and choose the model. You can set its price here without editing `.env`.
+In **Settings → Models**, open the **…** menu beside **OpenAI-compatible**, select **Pricing** and choose the model. You can set its price here without editing `.env`.
 
-- **Automatic** is the default. If Nod doesn't know the price, **Usage** shows **No price** and automatic preparation can't use the model.
-- Choose **Free / included** only if you can confirm that requests cost you nothing extra. Nod counts each request as $0, so automatic preparation can use the model. Its requests don't use the allowance, but preparation still stops while it is paused or after the allowance is reached.
+- **Automatic** is the default. If Nod doesn't know the price, **Usage** shows **No price** and proactive work can't use the model.
+- Choose **Free / included** only if you can confirm that requests cost you nothing extra. Nod counts each request as $0, so proactive work can use the model. Its requests don't use the limit, but proactive work still stops while it is paused or after its limit is reached.
 - Choose **Custom** for a paid model. Enter the input, output, cache read, and cache write rates in USD per million tokens. Nod uses those rates to estimate costs for **Usage** and [spending limits](/use/spending/#how-each-model-is-priced).
 
 Refreshing the model list keeps your choice for the same model on that connection. Switch back to **Automatic** to remove it.
@@ -133,7 +133,7 @@ Your choice doesn't change what the provider charges. If you enter low rates or 
 
 ## Set the server in `.env`
 
-In a source install or self-hosted server, you can set the model server in `.env` instead of in the app. It then shows **Server settings** in **Models**. Remove `OPENAI_COMPATIBLE_BASE_URL` to remove this connection.
+In a source install or self-hosted server, you can set the model server in `.env` instead of in the app. It then shows in **Models**, but you can't remove it there. Remove `OPENAI_COMPATIBLE_BASE_URL` to remove this connection.
 
 ```sh title=".env"
 LLM_PROVIDER=compatible
@@ -142,7 +142,7 @@ OPENAI_COMPATIBLE_API_KEY=
 LLM_MODEL=gpt-oss:20b
 ```
 
-Leave `OPENAI_COMPATIBLE_API_KEY` empty if the server doesn't need a key, and `LLM_MODEL` empty to use the server's first model. After editing `.env`, [apply the configuration change](/deploy/configuration/#how-settings-work). If the server isn't running when Nod starts, start it, open **Manage** beside **OpenAI-compatible**, then select **Load models** or **Try again**.
+Leave `OPENAI_COMPATIBLE_API_KEY` empty if the server doesn't need a key, and `LLM_MODEL` empty to use the server's first model. After editing `.env`, [apply the configuration change](/deploy/configuration/#how-settings-work). If the server isn't running when Nod starts, start it, open the **…** menu beside **OpenAI-compatible**, then select **Load models** or **Try again**.
 
 ## Other OpenAI-compatible services
 
@@ -162,7 +162,7 @@ If the server offers Ollama model details, Nod uses its capability list to filte
 | Images              | Ollama and LM Studio models that support vision get screenshots and images. Models on other servers get text only.                                                                                                                                                                              |
 | Thinking levels     | Nod reads the levels that Ollama, LM Studio or your server reports. For other OpenAI-compatible servers, Nod can also match a model in its built-in list. Select **Reload models** to update the levels.                                                                                        |
 | Decision checks     | Trust uses a separate small model or decision service. Email checks use the background model unless a decision service is available. See [Decision checks](/connect/models/#decision-checks).                                                                                                   |
-| Background work     | Memory upkeep and other background work use your selected model. [Automatic preparation](/use/spending/#automatic-preparation-allowance) needs a known price, including a zero price you confirm.                                                                                               |
+| Background work     | Memory upkeep and other background work use your selected model. [Proactive work](/use/spending/#proactive-work-limit) needs a known price, including a zero price you confirm.                                                                                                                 |
 | Slow replies        | A slow first reply is normal. After a quiet minute, the chat shows **Waiting for** and your model's name, with how long it has been quiet. If the server sends nothing at all for 30 minutes, Nod sends the request again, up to three times, and then says it failed. **Stop** ends it sooner. |
 | Where requests go   | Chat and confirmation wording requests go to the address you enter. Trust requests go to the checker connection. Web search, websites, apps and chat channels work as before. See [Your data and privacy](/trust/privacy/).                                                                     |
 | Where your key goes | Keys saved in **Models** are encrypted. Keys from `.env` stay in server configuration and memory. The server adds the key to requests and sends your server key only to the address you entered. See [Where your keys go](/connect/models/#where-your-keys-go).                                 |
@@ -174,9 +174,9 @@ If the server offers Ollama model details, Nod uses its capability list to filte
 | **Model discovery failed**                                    | Read the HTTP status and reason. Check the server's logs for that failure. `curl http://localhost:11434/v1/models` should list your models.              |
 | **This server has no models Nod can use**                     | Nod skips models whose Ollama capability list has no tool support. Pull or load a model with tool support, then try again.                               |
 | Nod ignores your request, forgets its tools or repeats itself | The context is too small. Raise it to 65,536 or more and reload the model.                                                                               |
-| A new model doesn't appear on a server added in Settings      | Open **Manage** next to the connection, choose **Add connection**, then enter the same server address and API key, if used. This updates its model list. |
-| **Needs attention** next to a server set in `.env`            | Start the server, open **Manage** next to the connection, then choose **Try again**.                                                                     |
-| **Needs attention** next to a server added in Settings        | Nod can't read the connection's saved settings. Open **Manage**, remove the connection, then add the server again.                                       |
+| A new model doesn't appear on a server added in Settings      | Select **Add** beside **Providers**, choose **OpenAI-compatible**, then enter the same server address and API key, if used. This updates its model list. |
+| **Needs attention** next to a server set in `.env`            | Start the server, open the **…** menu next to the connection, then choose **Try again**.                                                                 |
+| **Needs attention** next to a server added in Settings        | Nod can't read the connection's saved settings. Select **Remove** in the **…** menu, then add the server again.                                          |
 | Nod asks before almost everything, or acts without asking     | Check the separate Trust connection and its mode. A failed check requires confirmation in chat and tasks.                                                |
 
 ## Related resources

@@ -29,6 +29,7 @@ export interface AttemptSpec {
   backgroundModel?: string;
   effort?: ModelEffort;
   judge: string;
+  skipOptionalProductJudges?: boolean;
 }
 
 const infra =
@@ -174,6 +175,7 @@ async function run(spec: AttemptSpec): Promise<AttemptResult> {
         judge: judgeLlm,
         truth,
         skipJudges: Boolean(failure),
+        skipOptionalProductJudges: spec.skipOptionalProductJudges,
       });
     phase = 'grade';
     let graded = await scored();

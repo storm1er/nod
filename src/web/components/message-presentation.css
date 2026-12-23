@@ -17,31 +17,6 @@
 .message-presentation:has(> .presentation-expand) {
   --presentation-actions-inset: 40px;
 }
-.chat-page .message .message-row > .message-bubble:has(.message-presentation) {
-  width: min(calc(100% - var(--message-action-space)), 680px);
-  max-width: calc(100% - var(--message-action-space));
-}
-.chat-page .message .message-bubble > .message-body:has(.message-presentation) {
-  width: 100%;
-}
-.chat-page .message .message-bubble > .message-body:has(> .message-presentation) {
-  padding: 0;
-  border-color: transparent;
-  border-radius: 0;
-  background: transparent;
-}
-.chat-page .message .message-bubble > .message-body:has(> .message-presentation) > .message-text {
-  width: fit-content;
-  max-width: 100%;
-  padding: 8px 16px;
-  border-radius: var(--chat-radius);
-  background: var(--message-background);
-}
-@media (max-width: 640px) {
-  .chat-page .message .message-bubble > .message-body:has(> .message-presentation) > .message-text {
-    padding: 10px 12px;
-  }
-}
 .chat-page .message .message-bubble > .message-body > .message-text + .message-presentation {
   margin-top: 8px;
 }
@@ -89,11 +64,6 @@
 .presentation-booking .booking-actions > .presentation-expand {
   position: static;
   flex: 0 0 auto;
-}
-.artifact-stage.is-presentation {
-  display: block;
-  overflow: auto;
-  padding: 24px;
 }
 .artifact-stage.is-presentation .message-presentation {
   max-width: 1100px;
@@ -379,4 +349,41 @@
   overflow: visible;
   border: 0;
   background: none;
+}
+.pass-body {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border-tertiary);
+  border-radius: var(--chat-radius);
+  background: var(--color-bg-raised);
+  white-space: pre-wrap;
+}
+.pass-button {
+  padding-left: 4px;
+  text-decoration: none;
+}
+.pass-button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pass-button:disabled:hover {
+    background: var(--accent-soft);
+  }
+}
+.pass-button.pass-sent,
+.message-presentation a.pass-button {
+  color: var(--accent);
+  text-decoration: none;
+}
+.pass-button .av {
+  flex: none;
+}
+.presentation-pass .notice {
+  margin-top: 8px;
+}
+.pass-gone {
+  margin: 12px 0 0;
+  color: var(--color-text-tertiary);
+  font-size: 14px;
 }

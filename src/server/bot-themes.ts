@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { ownerText } from './texts.ts';
 import type { Pool } from 'pg';
 import { z } from 'zod';
 import type { MemoryCurator } from '../ports/memory-curator.ts';
@@ -120,9 +121,9 @@ export function createBotThemes(options: {
     })) satisfies TaskSuggestions['tasks'];
     const offered = await pool.query(
       `UPDATE messages m
-       SET text=format('Hi, I’m %s. Let’s find where I can be most useful to you.', b.name),
+       SET text=format($5, b.name),
            suggestions=jsonb_build_object(
-             'intro', format('Hi, I’m %s. Let’s find where I can be most useful to you.', b.name),
+             'intro', format($5, b.name),
              'tasks', $3::jsonb
            )
        FROM bots b, threads t
@@ -131,7 +132,7 @@ export function createBotThemes(options: {
          AND t.id=m.thread_id AND t.owner_id=m.owner_id AND t.archived_at IS NULL
          AND m.role='assistant' AND m.turn_id IS NULL AND m.suggestions IS NULL
          AND NOT EXISTS (SELECT 1 FROM messages o WHERE o.owner_id=m.owner_id AND o.bot_id=m.bot_id AND o.thread_id=m.thread_id AND o.id<>m.id)`,
-      [ownerId, botId, JSON.stringify(tasks), row.thread_id],
+      [ownerId, botId, JSON.stringify(tasks), row.thread_id, ownerText()('server.bots.intro')],
     );
     if (offered.rowCount) refresh();
   }

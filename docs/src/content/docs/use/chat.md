@@ -38,6 +38,8 @@ Select **Search chat** to search stored messages in the current conversation. Se
 
 Nod loads earlier messages automatically as you scroll toward the top and keeps your reading position. Select **Back to latest** above the message box to return to the newest message.
 
+When you open the chat after replies you haven't read, it starts at a **New messages** line. Switching to another window or tab and back keeps your place. Replies that arrived while you were away get a **New messages** line and stay unread until you scroll, click, type or send.
+
 Action confirmation cards show the action status after you answer. [Usage](/use/spending/) shows the recorded action results.
 
 ## Send an audio message

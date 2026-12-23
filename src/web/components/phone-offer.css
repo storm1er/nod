@@ -1,0 +1,12 @@
+.plan-toast .phone-offer {
+  margin: 8px 0 0;
+}
+.phone-offer .choice-card-badge,
+.phone-offer .choice-card-badge[data-on] {
+  background: none;
+  box-shadow: none;
+}
+.phone-offer .choice-card-row > svg {
+  flex: none;
+  color: var(--color-text-secondary);
+}

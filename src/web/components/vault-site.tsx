@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { VaultActivity } from '../../shared/contracts';
 import { api, errorMessage } from '../lib/api';
 import { VaultActivityPages } from './vault-activity';
-import { Notice } from './ui';
+import { Notice } from '../ui/ui';
+import './vault-details.css';
 
 export function VaultSiteAccess({ origin }: { origin: string }) {
+  const { t } = useTranslation('vault');
   const [activity, setActivity] = useState<VaultActivity | null>(null);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -26,15 +29,13 @@ export function VaultSiteAccess({ origin }: { origin: string }) {
   return (
     <>
       {error && <Notice>{error}</Notice>}
-      <section className="vault-site-activity" aria-label="Activity">
-        {!activity ? null : activity.entries.length ? (
+      {activity?.entries.length ? (
+        <section className="vault-site-activity" aria-label={t('usageActivity')}>
           <div className="statement">
             <VaultActivityPages activity={activity} origin={origin} />
           </div>
-        ) : (
-          <p className="statement-empty">Nod hasn’t used this yet.</p>
-        )}
-      </section>
+        </section>
+      ) : null}
     </>
   );
 }

@@ -24,6 +24,33 @@ function httpStatus(value: unknown) {
     : undefined;
 }
 
+const errorCode = /^[A-Z0-9_]{1,64}$/;
+const errorName = /^[A-Za-z0-9_]{1,64}$/;
+
+export function boundedNetworkFailure(error: unknown, timedOut = false) {
+  const object = (error ?? {}) as { name?: unknown; code?: unknown; cause?: unknown };
+  const cause = (object.cause ?? {}) as { code?: unknown };
+  const rawName =
+    typeof object.name === 'string' && errorName.test(object.name) ? object.name : 'Error';
+  const rawCode =
+    typeof object.code === 'string' && errorCode.test(object.code)
+      ? object.code
+      : typeof cause.code === 'string' && errorCode.test(cause.code)
+        ? cause.code
+        : undefined;
+  const reason =
+    timedOut || rawName === 'TimeoutError'
+      ? 'timeout'
+      : error instanceof SyntaxError
+        ? 'invalid_json'
+        : 'network';
+  const name = reason === 'timeout' ? 'TimeoutError' : rawName;
+  return {
+    error: { name, ...(rawCode ? { code: rawCode } : {}) },
+    context: { reason, ...(rawCode ? { code: rawCode } : {}) },
+  };
+}
+
 export function logFailure(event: string, error: unknown, context?: Record<string, unknown>) {
   try {
     void Promise.resolve(failures.getStore()?.(event, error, context)).catch(() => {});

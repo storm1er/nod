@@ -1,0 +1,59 @@
+.panel-note {
+  margin: 0;
+  padding: 0 2px;
+  color: var(--color-text-tertiary);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.work-dialog-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 60px 16px 24px;
+  border-bottom: 1px solid var(--color-border-secondary);
+}
+.work-dialog-head .button-icon {
+  margin-left: -10px;
+}
+.work-dialog-title {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.dialog-content.work-dialog .work-dialog-title h2 {
+  margin: 0;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.dialog-content.work-dialog .work-dialog-title p {
+  margin: 0;
+  color: var(--color-text-tertiary);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.work-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 0;
+  padding: 18px 24px 24px;
+  overflow-y: auto;
+}
+.work-dialog-body > * {
+  flex-shrink: 0;
+}
+.work-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.work-group h3 {
+  padding: 0 4px;
+}

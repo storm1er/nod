@@ -1,0 +1,10 @@
+.artifact-loading {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding: 40px 32px;
+}
+
+.artifact-loading .skeleton {
+  height: 12px;
+}

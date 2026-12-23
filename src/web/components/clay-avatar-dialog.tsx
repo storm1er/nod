@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ComponentProps } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   formatClayAvatar,
   parseClayAvatar,
@@ -15,8 +16,9 @@ import {
   useClayFinish,
 } from '../lib/clay-avatar';
 import { ClayAvatar } from './clay-avatar';
-import { Pencil } from './icons';
-import { Button, Dialog, DialogContent, DialogTitle, Notice } from './ui';
+import { Pencil } from '../ui/icons';
+import { Button, Dialog, DialogContent, DialogTitle, Notice } from '../ui/ui';
+import './clay-avatar-dialog.css';
 
 function pickRandom<T>(list: readonly T[]): T {
   return list[Math.floor(Math.random() * list.length)]!;
@@ -57,6 +59,7 @@ export function ClayAvatarDialog({
   onOpenChange(open: boolean): void;
   finalFocus?: ComponentProps<typeof DialogContent>['finalFocus'];
 }) {
+  const { t } = useTranslation('settings');
   const [draft, setDraft] = useState<ClayAvatarConfig>(() => toClayDraft(avatar, fallbackAvatar));
   const [name, setName] = useState(initialName);
   const finish = useClayFinish();
@@ -86,10 +89,20 @@ export function ClayAvatarDialog({
 
   const trimmedName = name.trim();
   const canSubmit = !busy && (!canEditName || trimmedName.length > 0);
-  const heading = title ?? (mode === 'create' ? 'Style your Nod' : `Edit ${initialName}`);
+  const heading =
+    title ??
+    (mode === 'create'
+      ? t('botPanel.styleYourNod')
+      : t('botPanel.editName', { name: initialName }));
   const primaryLabel =
     submitLabel ??
-    (busy ? (mode === 'create' ? 'Creating…' : 'Saving…') : mode === 'create' ? 'Create' : 'Save');
+    (busy
+      ? mode === 'create'
+        ? t('botPanel.creating')
+        : t('botPanel.saving')
+      : mode === 'create'
+        ? t('botPanel.create')
+        : t('common:save'));
 
   return (
     <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
@@ -128,7 +141,7 @@ export function ClayAvatarDialog({
                 ground
                 arrive
                 pokeable
-                title="Click to poke"
+                title={t('botPanel.pokeHint')}
               />
               {canEditName ? (
                 <div className="clay-dialog-name-field">
@@ -138,12 +151,12 @@ export function ClayAvatarDialog({
                       className="clay-dialog-name-input"
                       type="text"
                       value={name}
-                      placeholder="Give it a name"
+                      placeholder={t('botPanel.giveName')}
                       spellCheck={false}
                       maxLength={botNameLimit}
                       disabled={busy}
                       autoFocus={mode === 'create'}
-                      aria-label="Name"
+                      aria-label={t('botPanel.name')}
                       onChange={(event) => {
                         setName(event.target.value);
                         onClearError?.();
@@ -160,10 +173,14 @@ export function ClayAvatarDialog({
 
             <div className="clay-dialog-options">
               <fieldset className="clay-group">
-                <legend className="sr-only">Color</legend>
+                <legend className="sr-only">{t('botPanel.color')}</legend>
                 <div className="clay-swatches">
                   {clayColors.map((entry) => (
-                    <label key={entry.id} className="clay-swatch" title={entry.label}>
+                    <label
+                      key={entry.id}
+                      className="clay-swatch"
+                      title={t(`botPanel.colors.${entry.id}`)}
+                    >
                       <input
                         type="radio"
                         name="clay-color"
@@ -180,10 +197,14 @@ export function ClayAvatarDialog({
               </fieldset>
 
               <fieldset className="clay-group">
-                <legend className="sr-only">Character</legend>
+                <legend className="sr-only">{t('botPanel.character')}</legend>
                 <div className="clay-tiles">
                   {clayCharacterOptions.map((item) => (
-                    <label key={item.id} className="clay-tile" title={item.label}>
+                    <label
+                      key={item.id}
+                      className="clay-tile"
+                      title={t(`botPanel.characters.${item.id}`)}
+                    >
                       <input
                         type="radio"
                         name="clay-character"
@@ -209,11 +230,11 @@ export function ClayAvatarDialog({
               </fieldset>
 
               <fieldset className="clay-group">
-                <legend className="clay-group-label">Style</legend>
+                <legend className="clay-group-label">{t('botPanel.style')}</legend>
                 <div
                   className="clay-segmented"
                   role="radiogroup"
-                  aria-label="Style"
+                  aria-label={t('botPanel.style')}
                   aria-describedby="clay-style-hint"
                 >
                   {clayFinishes.map((entry) => (
@@ -225,12 +246,12 @@ export function ClayAvatarDialog({
                         checked={finish === entry.id}
                         onChange={() => setClayFinish(entry.id)}
                       />
-                      <span>{entry.label}</span>
+                      <span>{t(`botPanel.finishes.${entry.id}`)}</span>
                     </label>
                   ))}
                 </div>
                 <span id="clay-style-hint" className="clay-group-hint">
-                  Applies to every Nod on this computer.
+                  {t('botPanel.styleHint')}
                 </span>
               </fieldset>
             </div>
@@ -238,7 +259,7 @@ export function ClayAvatarDialog({
 
           <div className="clay-dialog-foot">
             <Button type="button" variant="ghost" disabled={busy} onClick={shuffle}>
-              Shuffle
+              {t('botPanel.shuffle')}
             </Button>
             <Button type="submit" disabled={!canSubmit}>
               {primaryLabel}

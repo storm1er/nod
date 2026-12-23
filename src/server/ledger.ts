@@ -1,4 +1,5 @@
 import { logFailure } from './failure-log.ts';
+import { ownerText } from './texts.ts';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { FastifyInstance } from 'fastify';
 import type { Pool, PoolClient } from 'pg';
@@ -21,13 +22,7 @@ import type { ProviderUsageEvent, UsageTelemetry } from '../ports/provider-usage
 import type { MemoryCurator } from '../ports/memory-curator.ts';
 import type { DecisionModel } from '../ports/decisions.ts';
 import type { SpeechProvider } from '../ports/speech.ts';
-import type {
-  TrustAction,
-  TrustEntry,
-  TrustOutside,
-  TrustStep,
-  TrustView,
-} from '../shared/trust.ts';
+import type { TrustAction, TrustEntry, TrustStep, TrustView } from '../shared/trust.ts';
 import { trustStepPage as stepPage } from '../shared/trust.ts';
 import { becauseOf, type TrustBasis } from './trust-basis.ts';
 import { workKindSql, workOriginSql } from './turn-chain.ts';
@@ -42,8 +37,11 @@ import { analyticsMemoryOperation } from './analytics-events.ts';
 import { captureSettingChanges, type SettingActor } from './analytics-settings.ts';
 
 export const spendingLimitReached = 'This month’s spending limit is reached.';
+export const limitReachedText = () => ownerText()('server.ledger.spendingLimitReached');
 export const spendingLimitText = (monthlyUsd: number) =>
-  `This month’s $${Number.isInteger(monthlyUsd) ? monthlyUsd : monthlyUsd.toFixed(2)} spending limit is reached.`;
+  ownerText()('server.ledger.spendingLimit', {
+    limit: Number.isInteger(monthlyUsd) ? monthlyUsd : monthlyUsd.toFixed(2),
+  });
 const defaultTaskUsd = 5;
 const newOwnerMonthlyUsd = 200;
 const defaultPreparationUsd = 5;
@@ -501,12 +499,12 @@ export function createLedger({
 
   async function reserve(maximum: number | null | (() => number | null)) {
     const scope = preparation.getStore();
-    if (scope?.closed) throw new Error('This automatic preparation has stopped.');
+    if (scope?.closed) throw new Error('This proactive work has stopped.');
     await flushUsage();
     if (!scope) return async () => {};
     const maximumUsd = typeof maximum === 'function' ? maximum() : maximum;
     if (maximumUsd === null || !Number.isFinite(maximumUsd) || maximumUsd < 0)
-      throw new Error('Automatic preparation stopped because this model has no cost estimate.');
+      throw new Error('Proactive work stopped because this model has no cost estimate.');
     let month: Date | undefined;
     const outcome = await transaction(async (client) => {
       await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', [
@@ -529,9 +527,9 @@ export function createLedger({
           SELECT maximum::float8,month,paused,committed>=maximum OR committed+$2::numeric>maximum AS exceeded FROM budget`,
         [ownerId, maximumUsd],
       );
-      if (scope.closed) throw new Error('This automatic preparation has stopped.');
+      if (scope.closed) throw new Error('This proactive work has stopped.');
       if (rows[0].paused && activeTurn.getStore()?.automatic !== false)
-        throw new Error('Automatic preparation is paused.');
+        throw new Error('Proactive work is paused.');
       month = rows[0].month;
       if (rows[0].exceeded) {
         await client.query(
@@ -557,7 +555,7 @@ export function createLedger({
     }, pool);
     if (outcome.exceeded)
       throw new PreparationLimitError(
-        `The next model request does not fit the $${outcome.maximum} monthly preparation allowance. Change the preparation limit in Usage to continue.`,
+        `The next model request does not fit the $${outcome.maximum} monthly limit for proactive work. Change the Proactive work limit in Usage to continue.`,
       );
     let settled = false;
     const settle = async (spentUsd: number | null) => {
@@ -573,7 +571,7 @@ export function createLedger({
     };
     if (scope.closed) {
       await settle(0);
-      throw new Error('This automatic preparation has stopped.');
+      throw new Error('This proactive work has stopped.');
     }
     return settle;
   }
@@ -805,7 +803,7 @@ export function createLedger({
       async synthesize(text, signal, onUsage, options) {
         if (preparation.getStore())
           throw new Error(
-            'Automatic preparation cannot reserve the cost of speech generation. Ask for the audio in chat.',
+            'Proactive work cannot reserve the cost of speech generation. Ask for the audio in chat.',
           );
         if (await limitReached()) throw new Error(spendingLimitReached);
         try {
@@ -1289,13 +1287,14 @@ export function createLedger({
   }
 
   async function read(): Promise<TrustView> {
-    const [summary, daily, background, page, current, preparation] = await Promise.all([
+    const [summary, daily, page, current, preparation] = await Promise.all([
       pool.query(
         `WITH usage_window AS (
            SELECT
              COALESCE(sum(cost_usd) FILTER (WHERE created_at>now()-interval '7 days'),0)::float8 AS week,
              COALESCE(sum((details->>'estimateUsd')::float8) FILTER (WHERE ${planUsage} AND created_at>now()-interval '7 days'),0)::float8 AS week_plan,
              COALESCE(sum((details->>'estimateUsd')::float8) FILTER (WHERE ${planUsage} AND created_at>=${monthStart}),0)::float8 AS month_plan,
+             COALESCE(sum(cost_usd) FILTER (WHERE details->>'preparation'='true' AND created_at>=${monthStart}),0)::float8 AS month_proactive,
              COALESCE(bool_or(${unpricedUsage()} AND created_at>=${monthStart}),false) AS unpriced,
              COALESCE(bool_or(cost_usd IS NULL AND details ? 'estimateUsd' AND created_at>=${monthStart}),false) AS plan_usage
            FROM model_usage
@@ -1309,6 +1308,7 @@ export function createLedger({
            usage_window.week,
            usage_window.week_plan,
            usage_window.month_plan,
+           usage_window.month_proactive,
            usage_window.unpriced,
            usage_window.plan_usage,
            ${monthStart} AS start, ${zone} AS zone,
@@ -1323,26 +1323,6 @@ export function createLedger({
          FROM model_usage WHERE owner_id=$1 AND created_at>=${monthStart} GROUP BY 1`,
         [ownerId],
       ),
-      pool.query<{
-        outside: boolean;
-        category: string | null;
-        operation: string | null;
-        cost: number;
-      }>(
-        `WITH spent AS (
-           SELECT m.cost_usd,m.turn_id,m.details,u.session_id,u.thread_id,u.source FROM model_usage m
-           LEFT JOIN turns u ON u.id=m.turn_id AND u.owner_id=m.owner_id
-           WHERE m.owner_id=$1 AND m.created_at>=${monthStart} AND m.cost_usd>0),
-         origin AS (
-           SELECT DISTINCT ON (f.session_id) f.session_id,f.source FROM turns f
-           WHERE f.owner_id=$1 AND f.session_id IN (SELECT session_id FROM spent) ORDER BY f.session_id,f.created_at,f.id)
-         SELECT s.turn_id IS NULL AS outside,CASE WHEN s.turn_id IS NULL THEN s.details->>'category' END AS category,
-           CASE WHEN s.turn_id IS NULL THEN s.details->>'operation' END AS operation,sum(s.cost_usd)::float8 AS cost
-         FROM spent s LEFT JOIN origin o ON o.session_id=s.session_id
-         WHERE s.turn_id IS NULL OR (s.session_id<>s.thread_id AND s.source<>'user' AND o.source NOT IN ('user','task'))
-         GROUP BY 1,2,3`,
-        [ownerId],
-      ),
       entries(),
       limits(),
       preparationLimit(),
@@ -1352,21 +1332,6 @@ export function createLedger({
     const days: number[] = Array.from({ length: row.today }, () => 0);
     for (const { day, cost } of daily.rows) if (day <= days.length) days[day - 1] = cost ?? 0;
     const spent = days.reduce((sum, value) => sum + value, 0);
-    const outside = new Map<TrustOutside['kind'], number>();
-    for (const { outside: turnless, category, operation, cost } of background.rows)
-      if (turnless) {
-        const kind: TrustOutside['kind'] =
-          category === 'review' && operation === 'access'
-            ? 'email'
-            : category === 'memory'
-              ? operation === 'style'
-                ? 'style'
-                : 'memory'
-              : category === 'tasks'
-                ? 'ideas'
-                : 'other';
-        outside.set(kind, (outside.get(kind) ?? 0) + cost);
-      }
     return {
       week: {
         things: row.things,
@@ -1385,8 +1350,7 @@ export function createLedger({
         daily: days,
         unpriced: row.unpriced,
         planUsage: row.plan_usage,
-        backgroundUsd: background.rows.reduce((sum, item) => sum + item.cost, 0),
-        outside: [...outside].map(([kind, costUsd]) => ({ kind, costUsd })),
+        proactiveUsd: row.month_proactive,
       },
       ...current,
       preparation,

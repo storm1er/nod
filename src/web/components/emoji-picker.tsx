@@ -1,11 +1,13 @@
-import { Tooltip } from './tooltip';
+import { Tooltip } from '../ui/tooltip';
 import { lazy, Suspense, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Toggle } from '@base-ui/react/toggle';
 import { Toolbar } from '@base-ui/react/toolbar';
-import { Plus } from './icons';
+import { Plus } from '../ui/icons';
 import { reactionEmoji } from '../../shared/emoji';
 import { reactionName } from '../lib/reactions';
-import { Loading } from './ui';
+import { Loading } from '../ui/ui';
+import './emoji-picker.css';
 
 const EmojiCatalog = lazy(() => import('./emoji-catalog'));
 
@@ -24,6 +26,7 @@ export default function ReactionPicker({
   onExpand(): void;
   onSelect(emoji: string, name: string): void;
 }) {
+  const { t } = useTranslation('common');
   const strip = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (expanded) return;
@@ -37,12 +40,16 @@ export default function ReactionPicker({
   }, [expanded, keyboard]);
   if (expanded)
     return (
-      <Suspense fallback={<Loading label="Loading emoji…" />}>
+      <Suspense fallback={<Loading label={t('reactions.loadingEmoji')} />}>
         <EmojiCatalog onSelect={onSelect} />
       </Suspense>
     );
   return (
-    <Toolbar.Root className="chat-reaction-strip" aria-label="Quick reactions" ref={strip}>
+    <Toolbar.Root
+      className="chat-reaction-strip"
+      aria-label={t('reactions.quickReactions')}
+      ref={strip}
+    >
       {commonReactions.map((emoji) => (
         <Tooltip key={emoji} content={reactionName(emoji)}>
           <Toolbar.Button
@@ -54,8 +61,12 @@ export default function ReactionPicker({
           </Toolbar.Button>
         </Tooltip>
       ))}
-      <Tooltip content="More emoji">
-        <Toolbar.Button className="chat-reaction-more" aria-label="More emoji" onClick={onExpand}>
+      <Tooltip content={t('reactions.moreEmoji')}>
+        <Toolbar.Button
+          className="chat-reaction-more"
+          aria-label={t('reactions.moreEmoji')}
+          onClick={onExpand}
+        >
           <Plus size={19} aria-hidden="true" />
         </Toolbar.Button>
       </Tooltip>

@@ -1,7 +1,7 @@
 {
   "name": "nod-desktop",
   "productName": "Nod",
-  "version": "0.11.1",
+  "version": "0.11.3",
   "license": "Apache-2.0",
   "private": true,
   "type": "module",

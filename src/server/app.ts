@@ -1,4 +1,5 @@
 import { presentationSchema, presentationText } from '../shared/presentation.ts';
+import { ownerText } from './texts.ts';
 import {
   answerChoicesSchema,
   choiceAnswerText,
@@ -16,7 +17,7 @@ import type { PoolClient } from 'pg';
 import type { createAccountSession } from './account.ts';
 import type { SpeechService } from './speech.ts';
 import { messageInput, registerAudioMessages } from './audio-messages.ts';
-import { messageTooLongError } from '../shared/message-limits.ts';
+import { messageTextLimit } from '../shared/message-limits.ts';
 import type { ServerResponse } from 'node:http';
 import { z } from 'zod';
 import { cancellationTransaction, pool } from './db.ts';
@@ -58,9 +59,17 @@ import { laterSupersedingTurnSql, reactionReplySql } from './turn-chain.ts';
 import { VaultError } from './vault.ts';
 import { loopbackHost } from '../shared/loopback.ts';
 import { isMessageReaction } from '../shared/emoji.ts';
-import { accessKey, registerLocalAccess } from './access.ts';
+import { accessKey, registerLocalAccess, type SaveAccessLanguage } from './access.ts';
+import { registerAuditLog, type AuditLogSink } from './audit-log.ts';
 import { logFailure, withFailureLog, type FailureLogSink } from './failure-log.ts';
 import { fileBytes } from '../shared/files.ts';
+import {
+  askReasons,
+  trustErrorClasses,
+  trustFailureCodes,
+  trustRejections,
+} from '../shared/trust.ts';
+import { askReasonVersion } from './trust.ts';
 import { BrowserActionError, type BrowserViewFrame, type Computer } from '../ports/computer.ts';
 import { browserErrorMessage } from '../shared/browser-errors.ts';
 import { browserHandoffInputs } from '../shared/browser-handoff.ts';
@@ -102,7 +111,7 @@ const messageFields = `m.id,m.mentions,m.speaker_bot_id AS "speakerBotId",(SELEC
      AND NOT EXISTS (SELECT 1 FROM approvals a JOIN chain c ON c.id IN (a.turn_id,a.execution_turn_id)
        WHERE a.owner_id=u.owner_id AND a.status IN ('confirmed','executing','uncertain','completed'))
  )) AS "retryable",
- CASE WHEN m.role='assistant' THEN (SELECT json_build_object('id',a.id,'status',a.status,'action',a.action,'title',a.title,'decline',a.decline,'cardQuestion',a.card_question,'args',a.args,'failure',CASE WHEN a.status IN ('expired','uncertain') AND jsonb_typeof(a.result->'error')='string' THEN a.result->>'error' END,'active',u.status IN ('running','waiting'),'executionActive',e.status IN ('queued','running','waiting')) FROM approvals a
+ CASE WHEN m.role='assistant' THEN (SELECT json_build_object('id',a.id,'status',a.status,'action',a.action,'title',a.title,'decline',a.decline,'cardQuestion',a.card_question,'reason',a.details->'reason','reasonVersion',a.details->'reasonVersion','trustCheck',a.details->'trustCheck','args',a.args,'failure',CASE WHEN a.status IN ('expired','uncertain') AND jsonb_typeof(a.result->'error')='string' THEN a.result->>'error' END,'active',u.status IN ('running','waiting'),'executionActive',e.status IN ('queued','running','waiting')) FROM approvals a
    JOIN turns u ON u.id=a.turn_id AND u.owner_id=a.owner_id LEFT JOIN turns e ON e.id=a.execution_turn_id AND e.owner_id=a.owner_id
    WHERE a.confirmation_message_id=m.id AND a.owner_id=m.owner_id LIMIT 1) END AS "approval",
  CASE WHEN m.role='assistant' AND (m.answer_choices IS NOT NULL OR EXISTS (SELECT 1 FROM approvals a WHERE a.confirmation_message_id=m.id AND a.owner_id=m.owner_id))
@@ -153,11 +162,42 @@ type ApprovalRow = {
   title?: string | null;
   decline?: string | null;
   cardQuestion?: string | null;
+  reason?: unknown;
+  reasonVersion?: unknown;
+  trustCheck?: unknown;
   active: boolean;
   executionActive: boolean | null;
   failure?: string | null;
 };
 type ChoiceAnswerRow = { answer: unknown; text: string };
+
+const askedSchema = z.object({
+  reason: z.enum(askReasons),
+  reasonVersion: z.number().int().optional().catch(undefined),
+  trustCheck: z
+    .union([
+      z.strictObject({
+        errorClass: z.enum(trustErrorClasses),
+        status: z.number().int().min(400).max(599).optional(),
+        code: z.enum(trustFailureCodes).optional(),
+      }),
+      z.strictObject({ rejection: z.enum(trustRejections) }),
+    ])
+    .optional()
+    .catch(undefined),
+});
+
+function askedView(row: ApprovalRow) {
+  const asked = askedSchema.safeParse({
+    reason: row.reason,
+    reasonVersion: row.reasonVersion ?? undefined,
+    trustCheck: row.trustCheck ?? undefined,
+  });
+  if (!asked.success) return {};
+  const { reason, reasonVersion, trustCheck } = asked.data;
+  if (reason === 'unrequested' && (reasonVersion ?? 0) < askReasonVersion) return {};
+  return { reason, ...(trustCheck ? { trustCheck } : {}) };
+}
 
 function approvalState(row: ApprovalRow): ApprovalState {
   if (row.status === 'pending') return row.active ? 'pending' : 'expired';
@@ -272,6 +312,7 @@ function messageView(row: MessageRow): Message {
             ...(approval.decline ? { decline: approval.decline } : {}),
             ...approvalContent(approval.action, approval.args),
             ...(approval.cardQuestion ? { cardQuestion: approval.cardQuestion } : {}),
+            ...askedView(approval),
           },
         }
       : {}),
@@ -288,6 +329,8 @@ function messageView(row: MessageRow): Message {
 
 export interface AppDependencies {
   accountSession?: ReturnType<typeof createAccountSession>;
+  saveLanguage?: SaveAccessLanguage;
+  auditLog?: AuditLogSink;
   failureLog?: FailureLogSink;
   analytics?: CaptureAnalytics;
   admission?: WorkAdmission;
@@ -386,6 +429,7 @@ export async function createApp(dependencies: AppDependencies = {}) {
     stopEventFanout();
     for (const stream of streams) stream.end();
   });
+  registerAuditLog(app, dependencies.auditLog);
   registerLocalAccess(
     app,
     port,
@@ -395,6 +439,7 @@ export async function createApp(dependencies: AppDependencies = {}) {
           key: authToken ?? (await accessKey(dataRoot)),
           origin: accessOrigin,
           bearer: authToken !== undefined,
+          saveLanguage: dependencies.saveLanguage,
         },
   );
   app.addHook('preValidation', async (request) => {
@@ -429,12 +474,12 @@ export async function createApp(dependencies: AppDependencies = {}) {
         : {}),
       ...(messageTooLong ? { code: 'message_too_long' } : {}),
       error: messageTooLong
-        ? messageTooLongError
+        ? ownerText()('chat.messageTooLong', { limit: messageTextLimit })
         : error instanceof z.ZodError
-          ? 'Check the supplied values.'
+          ? ownerText()('server.validation.checkSuppliedValues')
           : status < 500
             ? known?.message
-            : 'This request could not be completed. Check the local service and try again.',
+            : ownerText()('server.validation.requestFailed'),
     });
   });
   await app.register(rateLimit, {
@@ -645,8 +690,21 @@ export async function createApp(dependencies: AppDependencies = {}) {
   });
   app.get('/api/messages/around/:id', async (request) => {
     const { id } = z.object({ id: z.uuid() }).parse(request.params);
-    const { botId } = z.object({ botId: z.uuid().optional() }).parse(request.query);
+    const { botId, limit } = z
+      .object({
+        botId: z.uuid().optional(),
+        limit: z.coerce.number().int().min(1).max(60).optional(),
+      })
+      .parse(request.query);
     const thread = await activeThread(pool);
+    if (limit === 1) {
+      const { rows } = await pool.query(
+        `SELECT ${messageFields} FROM messages m LEFT JOIN messages target ON target.id=m.reply_to_message_id AND target.owner_id=m.owner_id AND target.hidden_at IS NULL WHERE m.id=$1 AND m.owner_id=$2 AND m.thread_id=$3 AND m.hidden_at IS NULL AND ${chatScopeSql('$4')}`,
+        [id, ownerId, thread.id, botId ?? null],
+      );
+      if (!rows.length) throw Object.assign(new Error('Message not found.'), { statusCode: 404 });
+      return messageViews(rows);
+    }
     const hit = (
       await pool.query(
         `SELECT m.created_at FROM messages m WHERE m.id=$1 AND m.owner_id=$2 AND m.thread_id=$3 AND m.hidden_at IS NULL AND ${chatScopeSql('$4')}`,
@@ -655,8 +713,8 @@ export async function createApp(dependencies: AppDependencies = {}) {
     ).rows[0];
     if (!hit) throw Object.assign(new Error('Message not found.'), { statusCode: 404 });
     const { rows } = await pool.query(
-      `SELECT ${messageFields} FROM messages m LEFT JOIN messages target ON target.id=m.reply_to_message_id AND target.owner_id=m.owner_id AND target.hidden_at IS NULL WHERE m.owner_id=$1 AND m.thread_id=$2 AND m.hidden_at IS NULL AND ${chatScopeSql('$5')} AND m.created_at BETWEEN $3::timestamptz-interval '1 day' AND $3::timestamptz+interval '1 day' ORDER BY (m.id=$4) DESC,abs(extract(epoch FROM m.created_at-$3::timestamptz)),m.id LIMIT 60`,
-      [ownerId, thread.id, hit.created_at, id, botId ?? null],
+      `SELECT ${messageFields} FROM messages m LEFT JOIN messages target ON target.id=m.reply_to_message_id AND target.owner_id=m.owner_id AND target.hidden_at IS NULL WHERE m.owner_id=$1 AND m.thread_id=$2 AND m.hidden_at IS NULL AND ${chatScopeSql('$5')} AND m.created_at BETWEEN $3::timestamptz-interval '1 day' AND $3::timestamptz+interval '1 day' ORDER BY (m.id=$4) DESC,abs(extract(epoch FROM m.created_at-$3::timestamptz)),m.id LIMIT $6`,
+      [ownerId, thread.id, hit.created_at, id, botId ?? null, limit ?? 60],
     );
     return messageViews(rows);
   });

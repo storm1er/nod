@@ -1,0 +1,292 @@
+{
+  "automatic": "Automaatne",
+  "backToChat": "Tagasi vestlusesse",
+  "close": "Sulge",
+  "commands": "Käsurud",
+  "copy": "Kopeeri",
+  "goTo": "Mine: {name}",
+  "openPage": "Ava {name}",
+  "openKey": "↵ Ava",
+  "pageNotFound": "Seda lehte siin pole.",
+  "previewFile": "Faili {name} eelvaade",
+  "reconnecting": "Uuesti ühendamine…",
+  "remove": "Eemalda",
+  "settings": "Seaded",
+  "sidebar": "Külgriba",
+  "resizeSidebar": "Muuda külgriba suurust",
+  "tryAgain": "Proovi uuesti",
+  "audioMessage": "Häälsõnum",
+  "messagesCount": "{count, plural, one {# sõnum} other {# sõnumit}}",
+  "commandsCount": "{count, plural, one {# käsk} other {# käsku}}",
+  "navigateKeys": "↑ ↓ Liigu",
+  "noCommands": "Käskusid ei leitud.",
+  "noMessagesFound": "Vastavaid sõnumeid pole",
+  "searchHint": "Otsi sõna, nime või fraasi järgi.",
+  "searchKeysHelp": "Kasuta nooleklahve üles ja alla tulemuse valimiseks, Enterit avamiseks ja Esci sulgemiseks.",
+  "searchResults": "Otsingutulemused",
+  "searching": "Otsimine…",
+  "searchingMessages": "Sõnumite otsimine",
+  "skipToContent": "Liigi sisu juurde",
+  "tryAnotherPhrase": "Proovi mõnda teist sõna või fraasi.",
+  "useSelectedFile": "Kasuta valitud faili sõnumis",
+  "you": "Sina",
+  "composer": {
+    "placeholder": "Sõnum {name}…",
+    "sendAnother": "Saada veel üks sõnum kasutajale {name}…",
+    "attachFiles": "Lisa failid",
+    "attachFilesHint": "Lisa faile või kleebi pilt",
+    "cancelReply": "Tühista vastus",
+    "checkFailed": "Kontroll ebaõnnestus",
+    "checking": "Kontrollimine…",
+    "chooseFileAgain": "Valige see fail uuesti.",
+    "chooseFiles": "Vali failid",
+    "messageAttachments": "Sõnumi manused",
+    "micCannotRecord": "See brauser ei saa heli salvestada",
+    "micHoldHint": "Salvestamiseks hoia all\nParemklõps mikrofoniseadistusteks",
+    "micNeedsAttention": "Heli vajab tähelepanu",
+    "micPreparing": "Salvestise ettevalmistamine",
+    "micRecord": "Salvesta häälteade",
+    "micRecordAgain": "Salvesta uuesti",
+    "micSettingsHint": "\nParemklõps mikrofoniseadistusteks",
+    "micStopPreview": "Peata ja eeskuula salvestist",
+    "micWaitingMic": "Mikrofoni ootamine",
+    "removeFile": "Eemalda {name}",
+    "replyCheckFailed": "Selle vastuse kontrollimine ei õnnestunud.",
+    "replyChecking": "Vastuse kättesaadavuse kontrollimine…",
+    "retry": "Proovi uuesti",
+    "retryCheckingFile": "Proovi {name} kontrollimist uuesti",
+    "retryReplyAvailability": "Kontrolli vastuse kättesaadavust uuesti",
+    "retryUploadingFile": "Proovi {name} üleslaadimist uuesti",
+    "sendAudio": "Saada häälteade",
+    "sendHint": "Enter saadab. Shift või Alt pluss Enter uue rea loomiseks.",
+    "sendHintTouch": "Return uue rea või loeteluone loomiseks. Kasutamiseks vajuta saatmisnuppu{command}.",
+    "sendHintTouchMac": ", või Command pluss Return,",
+    "sendMessage": "Saada sõnum",
+    "sendingAudio": "Heli saatmine",
+    "stopAllWork": "Peata kogu töö",
+    "uploadFailed": "Üleslaadimine ebaõnnestus",
+    "uploading": "Üleslaadimine…",
+    "uploadingFile": "{name} üleslaadimine",
+    "waiting": "Ootamine…",
+    "waitingToUploadFile": "{name} ootab üleslaadimist",
+    "writeTo": "Sõnum {name}"
+  },
+  "send": "Saada",
+  "cancel": "Tühista",
+  "save": "Salvesta",
+  "edit": "Muuda",
+  "back": "Tagasi",
+  "chat": {
+    "backToLatest": "Tagasi värskeima juurde",
+    "backToLatestCount": "Tagasi värskeima juurde, {count, plural, one {# uus vastus} other {# uut vastust}}",
+    "newReplies": "{count, plural, one {# uus vastus} other {# uut vastust}}",
+    "newRepliesPlus": "99+ uut vastust",
+    "returnToPrevious": "Tagasi eelmisele kohale",
+    "repeats": "Kordused",
+    "statusOnIt": "Asun tööle…",
+    "statusWaitingForYou": "Ootab teid",
+    "statusWaiting": "Ootel",
+    "statusRequestSent": "Päring saadetud",
+    "statusSetUp": "Seadistatud",
+    "statusDone": "Valmis",
+    "reconnectModel": "Ühendage oma mudel uuesti, et vestlus jätkuks",
+    "chooseModelToStart": "Vestluse alustamiseks valige mudel",
+    "checkingModel": "Mudeli ühenduse kontrollimine…",
+    "modelNeedsAttention": "Teie mudeli ühendus vajab tähelepanu: {reason}.",
+    "modelLastFailed": "Teie mudeli viimane päring ebaõnnestus.",
+    "useModel": "Kasuta {name}",
+    "skeletonWelcome": "Millest mõtlete?",
+    "skeletonStill": "Ikka töötan selle nimel.",
+    "skeletonGettingReady": "Valmistan ette…",
+    "skeletonOpening": "Nod avatakse…",
+    "preparingFiles": "Failide ettevalmistamine…",
+    "waitingToSend": "Oodatakse saatmist…",
+    "openingChat": "Vestluse avamine…",
+    "newMessages": "Uued sõnumid",
+    "title": "Vestlus"
+  },
+  "turnStatus": {
+    "queued": "Järjekorras",
+    "running": "Töös",
+    "waiting": "Ootab sinu vastust",
+    "succeeded": "Valmis",
+    "failed": "Ei õnnestunud lõpetada",
+    "cancelled": "Peatatud"
+  },
+  "loading": "Laadimine…",
+  "retrying": "Uuesti proovimine…",
+  "showAll": "Kuva kõik {count}",
+  "message": {
+    "attachment": "Manus",
+    "choiceDismissFailed": "Selle päringu tagasilükkamine ei õnnestunud. Proovi uuesti.",
+    "choiceSendFailed": "Sinu valikut ei saanud saata. Proovi uuesti.",
+    "choiceUnavailable": "See valik pole enam saadaval.",
+    "copied": "kopeeritud",
+    "copyCode": "Kopeeri kood",
+    "copyMarkdown": "Kopeeri Markdownina",
+    "copyMessage": "Kopeeri sõnum",
+    "copyTable": "Kopeeri tabel",
+    "copyTextFailed": "Kopeerimine ei õnnestunud. Tõsta tekst esile ja kopeeri.",
+    "goToMessage": "Mine algse sõnumi juurde",
+    "goToTask": "Mine ülesande juurde",
+    "image": "Pilt",
+    "messageActions": "Sõnumi toimingud",
+    "messageCopied": "Sõnum kopeeritud",
+    "moreActions": "Rohkem sõnumitoiminguid",
+    "nodReacted": "Nod reageeris: {name}",
+    "react": "Reageeri",
+    "reactAria": "Reageeri sõnumile",
+    "removeReaction": "Eemalda sinu {name} reaktsioon",
+    "reply": "Vasta",
+    "replyAria": "Vasta sõnumile",
+    "replyToSelection": "Vasta valikule",
+    "replyingTo": "Vastus sõnumile ",
+    "responding": "{name} vastab",
+    "seeSchedule": "Vaata ajakava",
+    "seeSchedules": "Vaata ajakavu",
+    "yourReaction": "Sinu reaktsioon: {name}. Klõpsa eemaldamiseks",
+    "yourself": "endale"
+  },
+  "feedback": {
+    "dismissHint": "Peida see soovitus",
+    "helpShapeNod": "Aidame Nodi paremaks teha",
+    "hintBody": "Räägi meile, mis töötab, mis valesti läks või mida näha sooviksid. Loeme iga sõnumit.",
+    "reportBug": "Teasta viga"
+  },
+  "reactions": {
+    "chooseReaction": "Vali reaktsioon",
+    "loadingEmoji": "Emotikonide laadimine…",
+    "moreEmoji": "Rohkem emotikone",
+    "quickReactions": "Kiirreaktsioonid"
+  },
+  "taskCard": {
+    "details": "Üksikasjad",
+    "done": "Ülesanne tehtud",
+    "failed": "Ülesanne ebaõnnestus",
+    "finishing": "Lõpetamine",
+    "fromNodShowRequest": "Nodilt · Näita päringut",
+    "needsYou": "Vajab sind",
+    "open": "Ava",
+    "reply": "Vasta",
+    "running": "Ülesanne käib",
+    "seeAnswer": "Vaata vastust",
+    "show": "Kuva",
+    "stopped": "Ülesanne peatatud",
+    "waiting": "Ülesanne ootab"
+  },
+  "boundary": {
+    "body": "Tööruumi ei saanud kuvada.",
+    "reload": "Laadi Nod uuesti",
+    "title": "Proovime uuesti."
+  },
+  "emoji": {
+    "categories": {
+      "activities": "Tegevused",
+      "animalsNature": "Loomad ja loodus",
+      "flags": "Lipud",
+      "foodDrink": "Toit ja jook",
+      "objects": "Asjad",
+      "symbols": "Sümbolid",
+      "smileysPeople": "Näoilud ja inimesed",
+      "travelPlaces": "Reisid ja paigad"
+    },
+    "search": "Otsi emotikone"
+  },
+  "chatTools": {
+    "goToPage": "Mine lehele, failile või ülesandele",
+    "searchChat": "Otsi vestlusest",
+    "searchCommands": "Otsi käske",
+    "searchMessages": "Otsi sõnumeid"
+  },
+  "senderApps": {
+    "emailFromLead": "Samuti saad meili ka järgmistelt:",
+    "joinAnd": " ja ",
+    "joinComma": ", ",
+    "moreIdeas": "Kui soovid rohkem ideid, lihtsalt küsi minult.",
+    "offerClose": "{count, plural, one {Ühenda see ja ma saan aidata ka sellega, mis seal toimub.} other {Ühenda need ja ma saan aidata ka sellega, mis seal toimub.}}"
+  },
+  "onboarding": {
+    "suggestions": {
+      "choosing": "Valin mõned ideed",
+      "fallbackIntro": "Saan kohe ühe asjaga aidata ja teen sinu jaoks veel kaks. Vali üks ja ma asun tööle.",
+      "greeting": "Tere! Mina olen Nod. **Ütle mulle, mida sooviksid enda töölaualt ära anda**, või alusta mõne allpool oleva ideega. Enne kui saadan, ostan või kustutan midagi, mida sa pole palunud, küsin alati nõusolekut.",
+      "greetingNamed": "Tere {name}! Mina olen Nod. **Ütle mulle, mida sooviksid enda töölaualt ära anda**, või alusta mõne allpool oleva ideega. Enne kui saadan, ostan või kustutan midagi, mida sa pole palunud, küsin alati nõusolekut.",
+      "learnedIntro": "Tutkisin hiljutisi allikaid: {sources}. Valisin nähtu põhjal kaks esimest ideed. Vali üks ja ma asun tööle.",
+      "reading": "Loen {apps}",
+      "askNow": "Kas soovid, et ma sellega alustaksin?",
+      "askOngoing": "Kas soovid, et ma selle seadistaksin?",
+      "closingSeveral": "Vasta numbriga ja ma asun tööle.",
+      "closingSeveralConnected": "Vasta numbriga või {more}",
+      "closingSingleConnected": "Või {more}",
+      "introSeveral": "Siin on {count, select, 2 {kaks} other {kolm}} asja, mida saan teha:",
+      "introSeveralOpening": "{opening} Siin on {count, select, 2 {kaks} other {kolm}} asja, mida saan teha:",
+      "introSingle": "Saan ka {pitch}. {ask}",
+      "introSingleOpening": "{opening} Saan ka {pitch}. {ask}",
+      "introSingleTitle": "Siin on üks asi, mida saan teha: “{title}”. {ask}",
+      "introSingleTitleOpening": "{opening} Siin on üks asi, mida saan teha: “{title}”. {ask}",
+      "moreIdeas": "palu süveneda ja too rohkem ideid.",
+      "openingConnected": "Valmis, {app} on ühendatud. Vaatasin kiiresti läbi.",
+      "openingNamed": "Sinu {app} andmetest lähtudes.",
+      "sourceCalendar": "kalender",
+      "sourceEmail": "meilid",
+      "tasks": {
+        "briefDay": {
+          "pitch": "anda sind iga hommik sinu päevast teavitada",
+          "title": "Teavita mind iga hommik minu päevast"
+        },
+        "briefNewEmailMorning": {
+          "pitch": "anda sind iga hommik uutest meilidest teavitada",
+          "title": "Teavita mind iga hommik uutest meilidest"
+        },
+        "checkBillsMonthly": {
+          "pitch": "kontrollida iga kuu sinu arveid odavamate paketite jaoks",
+          "title": "Kontrolli minu arveid iga kuu odavamate paketite jaoks"
+        },
+        "checkInFriday": {
+          "pitch": "sind iga reede ühendust võtta",
+          "title": "Võta minuga iga reede ühendust"
+        },
+        "draftReplies": {
+          "pitch": "koostada sinu ootavad vastused",
+          "title": "Koosta minu ootavad vastused"
+        },
+        "findCheaperPlan": {
+          "pitch": "leida sinu makstavale arvele odavama paketi",
+          "title": "Leia minu makstavale arvele odavam pakett"
+        },
+        "planNextTwoWeeks": {
+          "pitch": "planeerida sinu järgmised kaks nädalat",
+          "title": "Planeeri minu järgmised kaks nädalat"
+        },
+        "planWeekMonday": {
+          "pitch": "planeerida sinu nädalat iga esmaspäeva hommikul",
+          "title": "Planeeri minu nädalat iga esmaspäeva hommikul"
+        },
+        "recapFriday": {
+          "pitch": "saata sinule iga reede kokkuvõtte",
+          "title": "Saada mulle iga reede kokkuvõte"
+        },
+        "scanNewsMonday": {
+          "pitch": "vaadata läbi sinu valdkonna uudised iga esmaspäev",
+          "title": "Vaata läbi minu valdkonna uudised iga esmaspäev"
+        },
+        "summarizeRepliesEvening": {
+          "pitch": "võtta iga õhtu kokku sinu vastust ootavad sõnumid",
+          "title": "Tee mulle iga õhtu kokkuvõte minu vastust ootavatest sõnumitest"
+        }
+      }
+    }
+  },
+  "onboardingFrame": {
+    "stepOf": "Samm {current} / {total}",
+    "steps": {
+      "about": "Sinust",
+      "brain": "Loo ühendus tehisintellekti teenusepakkujaga",
+      "email": "Loo ühendus oma meiliga",
+      "join": "Püsi kursis",
+      "notifications": "Teavitused",
+      "privacy": "Aita parandada Nodi",
+      "welcome": "Tere tulemast Nodi"
+    }
+  }
+}

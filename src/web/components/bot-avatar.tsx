@@ -5,6 +5,7 @@ import { defaultNodClayAvatar, parseClayAvatar } from '../../shared/clay-avatar'
 import { clayStateOf, useClayAvailable, type ClayAvatarState } from '../lib/clay-avatar';
 import { BrandMark } from './brand';
 import { ClayAvatar } from './clay-avatar';
+import './bot-avatar.css';
 
 type Size = 'sm' | 'md' | 'lg' | 'hero' | 'xl';
 

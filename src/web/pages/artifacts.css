@@ -3,115 +3,65 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: minmax(0, 1fr);
-  height: calc(100% - 57px);
+  height: 100%;
   min-height: 0;
   container-type: inline-size;
 }
-.main-workspace > .page-header + .artifacts-workspace {
-  padding-top: 0;
-}
 .artifacts-scroll {
+  --page-width: 960px;
   grid-column: 1;
   min-width: 0;
   overflow-y: auto;
-}
-.artifacts-page {
-  --page-width: 960px;
 }
 .artifacts-toolbar {
   display: flex;
   align-items: center;
   gap: 4px;
-  margin-bottom: 16px;
-}
-.artifacts-search {
-  flex: 1;
-  max-width: 320px;
-  margin-right: auto;
+  margin-bottom: 24px;
 }
 .artifacts-types {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-  gap: 12px;
-  max-width: 680px;
-  margin-bottom: 28px;
+  margin-right: auto;
 }
-.artifacts-type {
-  --tile: var(--color-bg-strong);
-  --tile-ink: var(--color-text-tertiary);
+.artifacts-toolbar-divider {
+  width: 1px;
+  height: 18px;
+  margin: 0 6px;
+  background: var(--color-border-secondary);
+}
+.artifacts-views {
+  display: flex;
+  gap: 2px;
+}
+.artifacts-view {
   display: grid;
-  gap: 8px;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
   color: var(--color-text-tertiary);
-  font-size: var(--text-control);
-  font-weight: 500;
-  text-align: left;
 }
-.artifacts-type[data-type='docs'],
+.artifacts-view:hover {
+  color: var(--color-text);
+}
+.artifacts-view[data-pressed] {
+  background: var(--color-bg-strong);
+  color: var(--color-text);
+}
 .artifacts-card-glyph[data-type='docs'] {
   --tile: var(--info-soft);
   --tile-ink: var(--info);
 }
-.artifacts-type[data-type='slides'],
 .artifacts-card-glyph[data-type='slides'] {
   --tile: var(--warning-soft);
   --tile-ink: var(--warning);
 }
-.artifacts-type[data-type='data'],
 .artifacts-card-glyph[data-type='data'] {
   --tile: var(--success-soft);
   --tile-ink: var(--success);
 }
-.artifacts-type[data-type='images'],
 .artifacts-card-glyph[data-type='images'] {
   --tile: var(--accent-soft);
   --tile-ink: var(--accent);
-}
-.artifacts-type-tile {
-  position: relative;
-  display: grid;
-  align-items: start;
-  justify-items: start;
-  height: 72px;
-  padding: 10px;
-  overflow: hidden;
-  border: 1px solid transparent;
-  border-radius: var(--card-radius);
-  background: var(--tile);
-  color: var(--tile-ink);
-  transition: border-color 120ms var(--ease-enter);
-}
-.artifacts-type-tile::before {
-  position: absolute;
-  inset: 4px;
-  background-image: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--tile-ink) 50%, transparent) 1.1px,
-    transparent 1.6px
-  );
-  background-repeat: round;
-  background-size: 12px 12px;
-  content: '';
-  mask-image: linear-gradient(
-    315deg,
-    #000 0%,
-    rgb(0 0 0 / 55%) 16%,
-    rgb(0 0 0 / 22%) 34%,
-    transparent 56%
-  );
-}
-.artifacts-type-tile > * {
-  position: relative;
-}
-.artifacts-type:hover,
-.artifacts-type[data-pressed] {
-  color: var(--color-text);
-}
-.artifacts-type:hover .artifacts-type-tile {
-  border-color: color-mix(in srgb, var(--tile-ink) 45%, transparent);
-}
-.artifacts-type[data-pressed] .artifacts-type-tile {
-  border-color: var(--tile-ink);
-  box-shadow: 0 0 0 1px var(--tile-ink);
 }
 .artifacts-card-image {
   display: block;
@@ -126,8 +76,27 @@
   height: 100%;
   object-fit: cover;
 }
-.artifacts-no-results {
+.artifacts-scroll:has(.artifacts-empty),
+.artifacts-scroll:has(.artifacts-empty) .artifacts-page,
+.artifacts-page:has(.artifacts-empty) > [data-analytics-private] {
+  display: flex;
+  flex-direction: column;
+}
+.artifacts-scroll:has(.artifacts-empty) .artifacts-page,
+.artifacts-page > [data-analytics-private]:has(.artifacts-empty) {
+  flex: 1;
+}
+.artifacts-empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  max-width: 40ch;
+  margin: auto;
   color: var(--color-text-tertiary);
+  text-align: center;
+}
+.artifacts-empty p {
+  margin: 0;
 }
 .artifacts-grid {
   display: grid;
@@ -158,10 +127,16 @@
   width: 100%;
   text-align: left;
 }
-.artifacts-card-delete {
+.artifacts-card-menu {
   position: absolute;
   right: 8px;
   bottom: 10px;
+  opacity: 0;
+  transition: opacity 120ms var(--ease-enter);
+}
+.artifacts-card:is(:hover, :focus-within) .artifacts-card-menu,
+.artifacts-card-menu:has([data-popup-open]) {
+  opacity: 1;
 }
 .artifacts-card-blank {
   display: grid;
@@ -193,38 +168,46 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.artifacts-empty {
-  display: grid;
-  justify-items: start;
-  gap: 8px;
-  max-width: 56ch;
-  margin-top: 32px;
-}
-.artifacts-empty-icon {
-  color: var(--color-text-tertiary);
-}
-.artifacts-empty h2 {
-  font-size: var(--text-body);
-  font-weight: 600;
-}
-.artifacts-empty p {
-  color: var(--color-text-tertiary);
-}
 .artifacts-grid.is-list {
   grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
+  gap: 0;
+}
+.artifacts-grid.is-list > li {
+  position: relative;
+}
+.artifacts-grid.is-list > li + li::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--color-border-secondary);
+  content: '';
+}
+.artifacts-grid.is-list > li:is(:hover, :focus-within, :has([data-popup-open]))::before,
+.artifacts-grid.is-list > li:is(:hover, :focus-within, :has([data-popup-open])) + li::before {
+  opacity: 0;
+}
+.artifacts-grid.is-list .artifacts-card {
+  border: 0;
+  border-radius: var(--card-radius);
+  background: transparent;
+}
+.artifacts-grid.is-list .artifacts-card:is(:hover, :focus-within),
+.artifacts-grid.is-list .artifacts-card:has([data-popup-open]) {
+  background: var(--color-bg-subtle);
 }
 .artifacts-grid.is-list .artifacts-card-open {
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 14px;
-  padding: 12px 56px 12px 14px;
+  padding: 14px 56px 14px 8px;
 }
 .artifacts-grid.is-list .artifacts-card-details {
   gap: 2px;
   padding: 0;
 }
-.artifacts-grid.is-list .artifacts-card-delete {
+.artifacts-grid.is-list .artifacts-card-menu {
   right: 12px;
   top: 50%;
   bottom: auto;
@@ -238,4 +221,16 @@
   border-radius: var(--control-radius);
   background: var(--tile, var(--color-bg-strong));
   color: var(--tile-ink, var(--color-text-tertiary));
+}
+.artifacts-workspace > .artifact-drawer:not(.is-overlay) {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  box-shadow: var(--shadow-menu);
+}
+@media (hover: none) {
+  .artifacts-card-menu {
+    opacity: 1;
+  }
 }

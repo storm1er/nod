@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { api, errorMessage } from '../lib/api';
 import { botsChanged, toast, type Bot } from '../lib/bots';
-import { Button, Dialog, DialogContent, DialogDescription, DialogTitle, Notice } from './ui';
+import { Button, Dialog, DialogContent, DialogDescription, DialogTitle, Notice } from '../ui/ui';
 
 async function removeBot(id: string) {
   await api(`/api/bots/${id}`, { method: 'DELETE' });
@@ -9,6 +10,7 @@ async function removeBot(id: string) {
 }
 
 export function RemoveBotDialog({ bot, onClose }: { bot: Bot; onClose(): void }) {
+  const { t } = useTranslation('settings');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   async function remove() {
@@ -16,7 +18,7 @@ export function RemoveBotDialog({ bot, onClose }: { bot: Bot; onClose(): void })
     setError('');
     try {
       await removeBot(bot.id);
-      toast(`Removed ${bot.name}`);
+      toast(t('botPanel.removeDone', { name: bot.name }));
       onClose();
     } catch (cause) {
       setError(errorMessage(cause));
@@ -26,17 +28,15 @@ export function RemoveBotDialog({ bot, onClose }: { bot: Bot; onClose(): void })
   return (
     <Dialog open onOpenChange={(next) => !next && !busy && onClose()}>
       <DialogContent className="delete-plan-dialog">
-        <DialogTitle>Remove {bot.name}?</DialogTitle>
-        <DialogDescription>
-          Stops its chat and work, and deletes its schedules. Its files and the notes it saved stay.
-        </DialogDescription>
+        <DialogTitle>{t('botPanel.removeTitle', { name: bot.name })}</DialogTitle>
+        <DialogDescription>{t('botPanel.removeBody')}</DialogDescription>
         {error && <Notice kind="error">{error}</Notice>}
         <div className="delete-plan-actions">
           <Button variant="ghost" disabled={busy} onClick={onClose}>
-            Cancel
+            {t('common:cancel')}
           </Button>
           <Button variant="destructive" disabled={busy} onClick={() => void remove()}>
-            {busy ? 'Removing…' : 'Remove'}
+            {busy ? t('botPanel.removing') : t('common:remove')}
           </Button>
         </div>
       </DialogContent>

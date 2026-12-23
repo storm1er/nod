@@ -1,5 +1,6 @@
 import { Component, Suspense, createRef, type ReactNode } from 'react';
 import { hideOpening } from '../lib/opening';
+import i18n from '../lib/i18n';
 import { useSession } from '../hooks/use-session';
 import { desktopRendererReady } from '../lib/desktop';
 import { captureAnalytics } from '../lib/analytics';
@@ -25,13 +26,13 @@ class AppBoundary extends Component<
     if (this.state.failed)
       return (
         <main className="empty-state">
-          <h1>Let’s try that again.</h1>
-          <p>The workspace could not be displayed.</p>
+          <h1>{i18n.t('boundary.title')}</h1>
+          <p>{i18n.t('boundary.body')}</p>
           <button
             className="button button-primary button-default"
             onClick={() => window.location.reload()}
           >
-            Reload Nod
+            {i18n.t('boundary.reload')}
           </button>
           {this.props.ownerId && (
             <>
@@ -40,7 +41,7 @@ class AppBoundary extends Component<
                 className="button button-outline button-default"
                 onClick={() => this.setState({ feedbackOpen: true })}
               >
-                Report bug
+                {i18n.t('feedback.reportBug')}
               </button>
               <Suspense fallback={null}>
                 <FeedbackDialog

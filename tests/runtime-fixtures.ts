@@ -46,3 +46,11 @@ export function fakeWorkspace(overrides: Partial<Workspace> = {}): Workspace {
     ...overrides,
   };
 }
+
+export const componentProcess = [
+  '--import',
+  'tsx',
+  '--import',
+  './scripts/css-imports.mjs',
+  '--input-type=module',
+];

@@ -1,3 +1,11 @@
 {$NOD_PUBLIC_URL} {
+	log {
+		output stdout
+		format filter {
+			request>uri delete
+			request>headers delete
+			resp_headers delete
+		}
+	}
 	reverse_proxy server:{$PORT}
 }

@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { ownerText } from './texts.ts';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { PoolClient } from 'pg';
@@ -14,7 +15,7 @@ import type { SubmitMessageResponse } from '../shared/contracts.ts';
 import { appPages } from '../shared/app-links.ts';
 import { classifyVerificationReply, securityCodeIn } from '../shared/verification-code.ts';
 import { questionAnswerSchema } from '../shared/answer-choices.ts';
-import { messageTextLimit, messageTooLongError } from '../shared/message-limits.ts';
+import { messageTextLimit } from '../shared/message-limits.ts';
 import { validateRequestText } from './request-text.ts';
 
 const audioMessageOptions = { config: { rateLimit: { max: 120, timeWindow: '1 minute' } } };
@@ -228,7 +229,10 @@ export function registerAudioMessages(app: FastifyInstance, dependencies: AppDep
       const text = [input.text, transcript].filter(Boolean).join('\n\n');
       const displayText = input.displayText;
       if (text.length > messageTextLimit)
-        throw Object.assign(invalid(messageTooLongError), { code: 'message_too_long' });
+        throw Object.assign(
+          invalid(ownerText()('chat.messageTooLong', { limit: messageTextLimit })),
+          { code: 'message_too_long' },
+        );
       const codeLike =
         classifyVerificationReply(text).kind !== 'ordinary' || Boolean(securityCodeIn(text));
       let verificationRequestId = input.verificationRequestId;

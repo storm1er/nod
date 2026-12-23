@@ -263,7 +263,23 @@ export interface IntegrationBackoff {
   status: number;
   code?: IntegrationConnectionError['code'];
 }
-export class ScheduledAppReadError extends Error {}
+export class ScheduledAppReadError extends Error {
+  readonly refused: boolean;
+  readonly outage: boolean;
+  constructor(message: string, refused = true, outage = false) {
+    super(message);
+    this.refused = refused;
+    this.outage = outage;
+  }
+}
+export function integrationResultSucceeded(action: string, value: unknown): boolean {
+  if (!value || typeof value !== 'object') return true;
+  if (action === 'CONNECTED_HTTP' && 'status' in value)
+    return typeof value.status === 'number' && value.status >= 200 && value.status < 300;
+  if (action === 'CONNECTED_CLI' && 'exitCode' in value) return value.exitCode === 0;
+  if (action === 'SEARCH_TOOLS' && 'status' in value && value.status === 'rejected') return false;
+  return !('isError' in value && value.isError === true);
+}
 export const scheduledReadRetryDelayMinMs = 15_000;
 export const scheduledReadRetryDelayMaxMs = 45_000;
 export function randomScheduledReadRetryDelayMs(random: () => number = Math.random): number {

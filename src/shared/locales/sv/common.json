@@ -1,0 +1,292 @@
+{
+  "automatic": "Automatiskt",
+  "backToChat": "Tillbaka till chatten",
+  "close": "Stäng",
+  "commands": "Kommandon",
+  "copy": "Kopiera",
+  "goTo": "Gå till {name}",
+  "openPage": "Öppna {name}",
+  "openKey": "↵ Öppna",
+  "pageNotFound": "Den här sidan finns inte här.",
+  "previewFile": "Förhandsvisning av {name}",
+  "reconnecting": "Återansluter…",
+  "remove": "Ta bort",
+  "settings": "Inställningar",
+  "sidebar": "Sidofält",
+  "resizeSidebar": "Ändra storlek på sidofältet",
+  "tryAgain": "Försök igen",
+  "audioMessage": "Röstmeddelande",
+  "messagesCount": "{count, plural, one {# meddelande} other {# meddelanden}}",
+  "commandsCount": "{count, plural, one {# kommando} other {# kommandon}}",
+  "navigateKeys": "↑ ↓ Navigera",
+  "noCommands": "Inga kommandon hittades.",
+  "noMessagesFound": "Inga matchande meddelanden",
+  "searchHint": "Sök efter ord, namn eller fras.",
+  "searchKeysHelp": "Använd pilarna upp och ner för att välja ett resultat, Enter för att öppna och Esc för att stänga.",
+  "searchResults": "Sökresultat",
+  "searching": "Söker…",
+  "searchingMessages": "Söker i meddelanden",
+  "skipToContent": "Hoppa till innehållet",
+  "tryAnotherPhrase": "Prova ett annat ord eller en annan fras.",
+  "useSelectedFile": "Använd den valda filen i meddelandet",
+  "you": "Du",
+  "composer": {
+    "placeholder": "Meddelande till {name}…",
+    "sendAnother": "Skicka ett till meddelande till {name}…",
+    "attachFiles": "Bifoga filer",
+    "attachFilesHint": "Bifoga filer eller klistra in en bild",
+    "cancelReply": "Avbryt svaret",
+    "checkFailed": "Kontrollen misslyckades",
+    "checking": "Kontrollerar…",
+    "chooseFileAgain": "Välj den här filen igen.",
+    "chooseFiles": "Välj filer",
+    "messageAttachments": "Meddelandebilagor",
+    "micCannotRecord": "Den här webbläsaren kan inte spela in ljud",
+    "micHoldHint": "Håll ned för att spela in\nHögerklicka för mikrofoninställningar",
+    "micNeedsAttention": "Ljudet behöver uppmärksamhet",
+    "micPreparing": "Förbereder inspelningen",
+    "micRecord": "Spela in ett röstmeddelande",
+    "micRecordAgain": "Spela in igen",
+    "micSettingsHint": "\nHögerklicka för mikrofoninställningar",
+    "micStopPreview": "Stoppa och förlyssna på inspelningen",
+    "micWaitingMic": "Väntar på mikrofonen",
+    "removeFile": "Ta bort {name}",
+    "replyCheckFailed": "Det här svaret kunde inte kontrolleras.",
+    "replyChecking": "Kontrollerar svarets tillgänglighet…",
+    "retry": "Försök igen",
+    "retryCheckingFile": "Försök kontrollera {name} igen",
+    "retryReplyAvailability": "Kontrollera svarets tillgänglighet igen",
+    "retryUploadingFile": "Försök ladda upp {name} igen",
+    "sendAudio": "Skicka röstmeddelande",
+    "sendHint": "Enter för att skicka. Shift eller Alt plus Enter för en ny rad eller listpunkt.",
+    "sendHintTouch": "Return för en ny rad eller listpunkt. Använd skickaknappen{command} för att skicka.",
+    "sendHintTouchMac": ", eller Command plus Return,",
+    "sendMessage": "Skicka meddelande",
+    "sendingAudio": "Skickar ljud",
+    "stopAllWork": "Stoppa allt arbete",
+    "uploadFailed": "Uppladdningen misslyckades",
+    "uploading": "Laddar upp…",
+    "uploadingFile": "Laddar upp {name}",
+    "waiting": "Väntar…",
+    "waitingToUploadFile": "Väntar på att ladda upp {name}",
+    "writeTo": "Meddelande till {name}"
+  },
+  "send": "Skicka",
+  "senderApps": {
+    "emailFromLead": "Du får också e-post från",
+    "joinAnd": " och ",
+    "joinComma": ", ",
+    "moreIdeas": "Vill du ha fler idéer? Be mig bara.",
+    "offerClose": "{count, plural, one {Anslut den och jag kan hjälpa till med vad som händer där också.} other {Anslut dem och jag kan hjälpa till med vad som händer där också.}}"
+  },
+  "cancel": "Avbryt",
+  "save": "Spara",
+  "edit": "Redigera",
+  "back": "Tillbaka",
+  "chat": {
+    "backToLatest": "Till det senaste",
+    "backToLatestCount": "Till det senaste, {count, plural, one {# nytt svar} other {# nya svar}}",
+    "newReplies": "{count, plural, one {# nytt svar} other {# nya svar}}",
+    "newRepliesPlus": "99+ nya svar",
+    "returnToPrevious": "Tillbaka till föregående position",
+    "repeats": "Upprepningar",
+    "statusOnIt": "Jobbar på det…",
+    "statusWaitingForYou": "Väntar på Te",
+    "statusWaiting": "Väntar",
+    "statusRequestSent": "Förfrågan skickad",
+    "statusSetUp": "Konfigurerad",
+    "statusDone": "Klar",
+    "reconnectModel": "Koppla Er modell på nytt för att fortsätta chatta",
+    "chooseModelToStart": "Välj en modell för att börja chatta",
+    "checkingModel": "Kontrollerar Er modellanslutning…",
+    "modelNeedsAttention": "Er modellanslutning behöver uppmärksamhet: {reason}.",
+    "modelLastFailed": "Er models senaste förfrågan misslyckades.",
+    "useModel": "Använd {name}",
+    "skeletonWelcome": "Vad funderar Ni på?",
+    "skeletonStill": "Jobbar fortfarande på det.",
+    "skeletonGettingReady": "Förbereder allt…",
+    "skeletonOpening": "Öppnar Nod…",
+    "preparingFiles": "Förbereder filer…",
+    "waitingToSend": "Väntar med att skicka…",
+    "openingChat": "Öppnar chatten…",
+    "newMessages": "Nya meddelanden",
+    "title": "Chatt"
+  },
+  "turnStatus": {
+    "queued": "Köad",
+    "running": "Aktiv",
+    "waiting": "Väntar på ditt svar",
+    "succeeded": "Klart",
+    "failed": "Kunde inte slutföra",
+    "cancelled": "Stoppad"
+  },
+  "loading": "Laddar…",
+  "retrying": "Försöker igen…",
+  "showAll": "Visa alla {count}",
+  "message": {
+    "attachment": "Bilaga",
+    "choiceDismissFailed": "Den här förfrågningen kunde inte avvisas. Försök igen.",
+    "choiceSendFailed": "Ditt val kunde inte skickas. Försök igen.",
+    "choiceUnavailable": "Det här valet är inte längre tillgängligt.",
+    "copied": "Kopierat",
+    "copyCode": "Kopiera kod",
+    "copyMarkdown": "Kopiera som Markdown",
+    "copyMessage": "Kopiera meddelande",
+    "copyTable": "Kopiera tabell",
+    "copyTextFailed": "Kopieringen misslyckades. Markera texten och kopiera.",
+    "goToMessage": "Gå till originalmeddelandet",
+    "goToTask": "Gå till uppgiften",
+    "image": "Bild",
+    "messageActions": "Meddelandehandlingar",
+    "messageCopied": "Meddelandet kopierat",
+    "moreActions": "Fler meddelandehandlingar",
+    "nodReacted": "Nod reagerade: {name}",
+    "react": "Reagera",
+    "reactAria": "Reagera på meddelandet",
+    "removeReaction": "Ta bort din {name}-reaktion",
+    "reply": "Svara",
+    "replyAria": "Svara på meddelandet",
+    "replyToSelection": "Svara på markeringen",
+    "replyingTo": "Svar till ",
+    "responding": "{name} svarar",
+    "seeSchedule": "Visa schema",
+    "seeSchedules": "Visa scheman",
+    "yourReaction": "Din reaktion: {name}. Klicka för att ta bort",
+    "yourself": "dig själv"
+  },
+  "feedback": {
+    "dismissHint": "Dölj det här tipset",
+    "helpShapeNod": "Hjälp oss forma Nod",
+    "hintBody": "Berätta för oss vad som fungerar, vad som gick fel eller vad du skulle vilja se. Vi läser alla meddelanden.",
+    "reportBug": "Rapportera fel"
+  },
+  "reactions": {
+    "chooseReaction": "Välj en reaktion",
+    "loadingEmoji": "Laddar emoji…",
+    "moreEmoji": "Fler emoji",
+    "quickReactions": "Snabba reaktioner"
+  },
+  "taskCard": {
+    "details": "Detaljer",
+    "done": "Uppgiften klar",
+    "failed": "Uppgiften misslyckades",
+    "finishing": "Avslutar",
+    "fromNodShowRequest": "Från Nod · Visa förfrågan",
+    "needsYou": "Behöver dig",
+    "open": "Öppna",
+    "reply": "Svara",
+    "running": "Uppgiften pågår",
+    "seeAnswer": "Visa svaret",
+    "show": "Visa",
+    "stopped": "Uppgiften stoppad",
+    "waiting": "Uppgiften väntar"
+  },
+  "boundary": {
+    "body": "Arbetsytan kunde inte visas.",
+    "reload": "Ladda om Nod",
+    "title": "Vi försöker igen."
+  },
+  "emoji": {
+    "categories": {
+      "activities": "Aktiviteter",
+      "animalsNature": "Djur och natur",
+      "flags": "Flaggor",
+      "foodDrink": "Mat och dryck",
+      "objects": "Objekt",
+      "symbols": "Symboler",
+      "smileysPeople": "Smileys och människor",
+      "travelPlaces": "Resor och platser"
+    },
+    "search": "Sök emoji"
+  },
+  "chatTools": {
+    "goToPage": "Gå till en sida, fil eller uppgift",
+    "searchChat": "Sök i chatten",
+    "searchCommands": "Sök kommandon",
+    "searchMessages": "Sök meddelanden"
+  },
+  "onboarding": {
+    "suggestions": {
+      "choosing": "Väljer några förslag",
+      "fallbackIntro": "Här är en sak jag kan göra just nu och två saker jag kan fortsätta göra för dig. Tryck på ett förslag så börjar jag.",
+      "greeting": "Hej! Jag är Nod. **Berätta vad du vill slippa göra**, eller börja med ett av förslagen nedan. Jag kontrollerar med dig innan jag skickar, köper eller tar bort något som du inte har bett om.",
+      "greetingNamed": "Hej {name}! Jag är Nod. **Berätta vad du vill slippa göra**, eller börja med ett av förslagen nedan. Jag kontrollerar med dig innan jag skickar, köper eller tar bort något som du inte har bett om.",
+      "learnedIntro": "Jag tittade på dina senaste {sources} och valde de två första förslagen utifrån det jag såg. Tryck på ett så börjar jag.",
+      "reading": "Läser {apps}",
+      "askNow": "Vill du att jag börjar?",
+      "askOngoing": "Ska jag ställa in det?",
+      "closingSeveral": "Svara med ett nummer så börjar jag.",
+      "closingSeveralConnected": "Svara med ett nummer, eller {more}",
+      "closingSingleConnected": "Eller {more}",
+      "introSeveral": "Här är {count, select, 2 {två} other {tre}} saker jag kan göra:",
+      "introSeveralOpening": "{opening} Här är {count, select, 2 {två} other {tre}} saker jag kan göra:",
+      "introSingle": "Jag kan också {pitch}. {ask}",
+      "introSingleOpening": "{opening} Jag kan {pitch}. {ask}",
+      "introSingleTitle": "Här är en sak jag kan göra: ”{title}”. {ask}",
+      "introSingleTitleOpening": "{opening} Här är en sak jag kan göra: ”{title}”. {ask}",
+      "moreIdeas": "be mig gräva djupare efter fler idéer.",
+      "openingConnected": "Klart, anslutningen till {app} fungerar. Jag tittade snabbt igenom.",
+      "openingNamed": "Jag utgick från det jag såg i {app}.",
+      "sourceCalendar": "kalender",
+      "sourceEmail": "e-post",
+      "tasks": {
+        "briefDay": {
+          "pitch": "ge dig en översikt över din dag varje morgon",
+          "title": "Ge mig en översikt över min dag varje morgon"
+        },
+        "briefNewEmailMorning": {
+          "pitch": "ge dig en översikt över ny e-post varje morgon",
+          "title": "Ge mig en översikt över ny e-post varje morgon"
+        },
+        "checkBillsMonthly": {
+          "pitch": "kolla dina räkningar varje månad och hitta billigare abonnemang",
+          "title": "Kolla mina räkningar varje månad och hitta billigare abonnemang"
+        },
+        "checkInFriday": {
+          "pitch": "höra av mig till dig varje fredag",
+          "title": "Hör av dig till mig varje fredag"
+        },
+        "draftReplies": {
+          "pitch": "skriva utkast till de svar som väntar på dig",
+          "title": "Skriv utkast till svar som väntar på mig"
+        },
+        "findCheaperPlan": {
+          "pitch": "hitta ett billigare abonnemang för en räkning du betalar",
+          "title": "Hitta ett billigare abonnemang för en räkning jag betalar"
+        },
+        "planNextTwoWeeks": {
+          "pitch": "planera dina kommande två veckor",
+          "title": "Planera mina kommande två veckor"
+        },
+        "planWeekMonday": {
+          "pitch": "planera din vecka varje måndag morgon",
+          "title": "Planera min vecka varje måndag morgon"
+        },
+        "recapFriday": {
+          "pitch": "skicka en sammanfattning till dig varje fredag",
+          "title": "Skicka en sammanfattning till mig varje fredag"
+        },
+        "scanNewsMonday": {
+          "pitch": "gå igenom nyheter inom ditt område varje måndag",
+          "title": "Gå igenom nyheter inom mitt område varje måndag"
+        },
+        "summarizeRepliesEvening": {
+          "pitch": "sammanfatta vad som väntar på ditt svar varje kväll",
+          "title": "Sammanfatta vad som väntar på mitt svar varje kväll"
+        }
+      }
+    }
+  },
+  "onboardingFrame": {
+    "stepOf": "Steg {current} av {total}",
+    "steps": {
+      "about": "Om dig",
+      "brain": "Anslut en AI-leverantör",
+      "email": "Anslut din e-post",
+      "join": "Håll dig uppdaterad",
+      "notifications": "Aviseringar",
+      "privacy": "Hjälp till att förbättra Nod",
+      "welcome": "Välkommen till Nod"
+    }
+  }
+}

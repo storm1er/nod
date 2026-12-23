@@ -277,17 +277,6 @@
   animation: artifact-fade 180ms ease-out;
 }
 
-.artifact-loading {
-  display: grid;
-  align-content: start;
-  gap: 16px;
-  padding: 40px 32px;
-}
-
-.artifact-loading .skeleton {
-  height: 12px;
-}
-
 .artifact-empty {
   display: flex;
   flex: 1;
@@ -329,4 +318,17 @@
   .artifact-drawer-body {
     animation: none;
   }
+}
+.artifact-stage.is-presentation {
+  display: block;
+  overflow: auto;
+  padding: 24px;
+}
+.artifact-retained {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
 }

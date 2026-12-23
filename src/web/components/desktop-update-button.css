@@ -1,0 +1,56 @@
+.sidebar-rail .bot-foot-update {
+  width: 36px;
+  margin-inline: auto;
+  justify-content: center;
+  padding: 0;
+}
+.bot-foot-update {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 36px;
+  margin-top: 6px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    opacity 150ms ease;
+}
+.bot-foot-update:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+.bot-foot-update:active:not(:disabled) {
+  background: var(--primary-pressed);
+}
+:where(:root:not([data-theme='dark'])) .bot-foot-update:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--primary), var(--black) 10%);
+}
+:where(:root:not([data-theme='dark'])) .bot-foot-update:active:not(:disabled) {
+  background: color-mix(in srgb, var(--primary), var(--black) 18%);
+}
+.bot-foot-update:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.bot-foot-update:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (max-width: 760px) {
+  .bot-foot-update {
+    width: 40px;
+    margin-top: 0;
+    justify-content: center;
+    padding: 0;
+  }
+}

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import type { Connection } from '../../shared/contracts';
 import { integrationMetadata } from '../../shared/integrations';
 import { reconnectable } from '../../shared/onboarding';
@@ -7,7 +8,7 @@ import { usePageData } from '../hooks/use-page-data';
 import { navigate } from '../lib/navigation';
 import { ConnectRow, SignInActions, signInIssue } from './connect-row';
 import { ServiceLogo } from './service-logo';
-import { Button, Notice } from './ui';
+import { Button, Notice } from '../ui/ui';
 import type { Ref } from 'react';
 
 export function ConnectApps({
@@ -17,6 +18,7 @@ export function ConnectApps({
   visual: Extract<Presentation, { type: 'apps' }>;
   analyticsRef?: Ref<HTMLElement>;
 }) {
+  const { t } = useTranslation('common');
   const apps = usePageData<Connection[]>('/api/apps');
   const catalog = usePageData<Connection[]>('/api/apps/catalog');
   const entry = (slug: string) =>
@@ -60,18 +62,21 @@ export function ConnectApps({
               error={mine ? signInIssue(signIn) || signIn.error : ''}
               actions={
                 linked(slug) ? (
-                  <span className="connect-row-done">Connected</span>
+                  <span className="connect-row-done">{t('settings:apps.connected')}</span>
                 ) : mine && signIn.pending ? (
                   <SignInActions signIn={signIn} onRestart={() => start(slug)} />
                 ) : (
                   <Button
                     variant="secondary"
                     size="sm"
-                    aria-label={`${mine && signIn.error ? 'Try again' : 'Connect'} ${name(slug)}`}
+                    aria-label={t('presentation.connectAria', {
+                      action: t(mine && signIn.error ? 'tryAgain' : 'settings:apps.connect'),
+                      name: name(slug),
+                    })}
                     disabled={Boolean(signIn.pending)}
                     onClick={() => start(slug)}
                   >
-                    {mine && signIn.error ? 'Try again' : 'Connect'}
+                    {mine && signIn.error ? t('tryAgain') : t('settings:apps.connect')}
                   </Button>
                 )
               }

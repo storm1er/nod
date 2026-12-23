@@ -1,5 +1,6 @@
-import { Tooltip } from './tooltip';
+import { Tooltip } from '../ui/tooltip';
 import type { ReactNode } from 'react';
+import './integration-card.css';
 
 export function IntegrationCard({
   id,

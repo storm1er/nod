@@ -2,6 +2,13 @@ import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { chmod, link, lstat, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
+import { isLanguageCode, type LanguageCode } from '../shared/locales/index.ts';
+import { ownerText } from './texts.ts';
+
+export type SaveAccessLanguage = (
+  language: LanguageCode,
+  initializeOnly: boolean,
+) => Promise<unknown>;
 
 const token = /^[A-Za-z0-9_-]{43}$/;
 
@@ -32,7 +39,13 @@ export const accessCookie = (port: number) => `nod-access-${port}`;
 export function registerLocalAccess(
   app: FastifyInstance,
   port: number,
-  access: { key: string; desktop?: boolean; origin?: string; bearer?: boolean },
+  access: {
+    key: string;
+    desktop?: boolean;
+    origin?: string;
+    bearer?: boolean;
+    saveLanguage?: SaveAccessLanguage;
+  },
 ) {
   const desktop = access.desktop === true;
   const origin = access.origin ? new URL(access.origin) : undefined;
@@ -184,8 +197,22 @@ export function registerLocalAccess(
   });
   if (!desktop)
     app.post('/api/access', { bodyLimit: 4096 }, async (request, reply) => {
-      if (!matches((request.body as { key?: unknown } | undefined)?.key))
+      const body = request.body as
+        { key?: unknown; language?: unknown; languageChanged?: unknown } | undefined;
+      if (!matches(body?.key))
         return reply.code(401).send({ error: 'This link is no longer valid.' });
+      if (body?.language !== undefined) {
+        if (
+          !isLanguageCode(body.language) ||
+          (body.languageChanged !== undefined && typeof body.languageChanged !== 'boolean')
+        )
+          return reply
+            .code(400)
+            .send({ error: ownerText()('server.validation.checkSuppliedValues') });
+        if (!access.saveLanguage)
+          return reply.code(503).send({ error: 'Language preferences are not available.' });
+        await access.saveLanguage(body.language, body.languageChanged !== true);
+      }
       return reply
         .header(
           'Set-Cookie',

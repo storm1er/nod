@@ -1,0 +1,41 @@
+.task-mark {
+  flex: none;
+  overflow: visible;
+}
+.task-mark-ring {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 4;
+}
+.task-mark-dot {
+  fill: var(--primary);
+}
+.task-mark-orbit {
+  transform-box: view-box;
+  transform-origin: 16px 16px;
+  animation: ob-spin 1.6s linear infinite;
+}
+.task-mark-fill {
+  fill: var(--accent-soft);
+}
+.task-mark-ask {
+  fill: var(--accent);
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 600;
+}
+.task-mark[data-status='done'] .task-mark-ring {
+  stroke: var(--success);
+}
+.task-mark-check {
+  fill: none;
+  stroke: var(--success);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (prefers-reduced-motion: reduce) {
+  .task-mark-orbit {
+    animation: none;
+  }
+}

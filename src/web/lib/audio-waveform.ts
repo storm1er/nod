@@ -1,4 +1,5 @@
 import { apiBytes, requestAccountVersion } from './api';
+import i18n from './i18n';
 import { ownedArtifactUrl } from './attachment-url';
 
 const oggCrc = Uint32Array.from({ length: 256 }, (_, index) => {
@@ -213,7 +214,7 @@ function boundedMp3(bytes: Uint8Array) {
 function boundedM4a(bytes: Uint8Array, view: DataView) {
   type Box = { type: string; start: number; end: number };
   const invalid = () => {
-    throw new Error('Waveform unavailable.');
+    throw new Error(i18n.t('voiceRecorder.waveformUnavailable'));
   };
   const boxes = (start: number, end: number) => {
     const result: Box[] = [];
@@ -346,7 +347,7 @@ function boundedM4a(bytes: Uint8Array, view: DataView) {
 function boundedWebm(bytes: Uint8Array, view: DataView) {
   type Element = { id: number; start: number; end: number; unknown: boolean };
   const invalid = () => {
-    throw new Error('Waveform unavailable.');
+    throw new Error(i18n.t('voiceRecorder.waveformUnavailable'));
   };
   let elements = 0;
   const vint = (offset: number, id = false) => {
@@ -549,7 +550,7 @@ export function loadAudioWaveform(
   const load = previous.then(async () => {
     signal.throwIfAborted();
     if (account !== requestAccountVersion())
-      throw new DOMException('The account changed.', 'AbortError');
+      throw new DOMException(i18n.t('session.accountChanged'), 'AbortError');
     const limit = 25 * 1024 * 1024;
     if (
       !ownedArtifactUrl(url) ||
@@ -560,21 +561,21 @@ export function loadAudioWaveform(
       duration < 0 ||
       duration > 600
     )
-      throw new Error('Waveform unavailable.');
+      throw new Error(i18n.t('voiceRecorder.waveformUnavailable'));
     const bytes = await apiBytes(url, limit, { signal, redirect: 'error' });
     signal.throwIfAborted();
-    if (!boundedAudio(bytes)) throw new Error('Waveform unavailable.');
+    if (!boundedAudio(bytes)) throw new Error(i18n.t('voiceRecorder.waveformUnavailable'));
     const decoded = await new OfflineAudioContext(1, 1, 8000).decodeAudioData(bytes.buffer);
     signal.throwIfAborted();
     if (account !== requestAccountVersion())
-      throw new DOMException('The account changed.', 'AbortError');
+      throw new DOMException(i18n.t('session.accountChanged'), 'AbortError');
     if (
       !Number.isFinite(decoded.duration) ||
       decoded.duration <= 0 ||
       decoded.duration > 600 ||
       ![1, 2].includes(decoded.numberOfChannels)
     )
-      throw new Error('Waveform unavailable.');
+      throw new Error(i18n.t('voiceRecorder.waveformUnavailable'));
     const channels = Array.from({ length: decoded.numberOfChannels }, (_, index) =>
       decoded.getChannelData(index),
     );
@@ -590,7 +591,7 @@ export function loadAudioWaveform(
           sample += stride
         ) {
           const value = channel[sample] ?? 0;
-          if (!Number.isFinite(value)) throw new Error('Waveform unavailable.');
+          if (!Number.isFinite(value)) throw new Error(i18n.t('voiceRecorder.waveformUnavailable'));
           sum += value ** 2;
           count++;
         }

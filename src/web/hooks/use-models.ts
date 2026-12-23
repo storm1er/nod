@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import i18n from '../lib/i18n';
 import type {
   ModelConnection,
   ModelProvider,
@@ -8,6 +9,7 @@ import type {
   SignInModelProvider,
 } from '../../shared/models';
 import { usePageData } from './use-page-data';
+import { pageDataCache } from '../lib/page-data-cache';
 import { defaultEffort, defaultModel } from '../../shared/model-defaults';
 import { ApiError, api, errorMessage, post } from '../lib/api';
 import { connectionUrl } from '../lib/connection-url';
@@ -72,6 +74,16 @@ export function keyConnection(provider: ModelProvider, key: string, settings: Ke
   };
 }
 
+let latestChange = 0;
+
+export async function saveModels(request: () => Promise<ModelsResponse>) {
+  const ticket = ++latestChange;
+  const result = await request();
+  if (ticket === latestChange) pageDataCache.update('/api/models', () => result);
+  else void pageDataCache.refresh('/api/models', true);
+  return result;
+}
+
 export function useModels() {
   const page = usePageData<ModelsResponse>('/api/models');
   const pending = useRef(false);
@@ -87,11 +99,12 @@ export function useModels() {
     setBusy(true);
     setError('');
     try {
-      const result = await api<ModelsResponse>(path, {
-        method,
-        ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-      });
-      page.update(() => result);
+      await saveModels(() =>
+        api<ModelsResponse>(path, {
+          method,
+          ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+        }),
+      );
       if (path === '/api/models/keys') setWorkspaces([]);
       return true;
     } catch (cause) {
@@ -99,7 +112,7 @@ export function useModels() {
         message:
           cause instanceof ApiError
             ? errorMessage(cause)
-            : 'The change couldn’t be saved. Check your connection and try again.',
+            : i18n.t('settings:models.changeNotSaved'),
         path,
       });
       if (path === '/api/models/keys' && cause instanceof ApiError && cause.workspaces)
@@ -198,7 +211,7 @@ export function useModelSignIn(
           return;
         }
         if (result.status === 'failed') {
-          models.setError(result.error ?? 'Sign-in failed. Start a new connection.');
+          models.setError(result.error ?? i18n.t('settings:models.signInFailed'));
           void models.refresh();
           finish();
           return;
@@ -208,7 +221,7 @@ export function useModelSignIn(
         models.setError(errorMessage(cause));
       }
       if (Date.now() >= expires) {
-        models.setError('Sign-in expired. Start a new connection.');
+        models.setError(i18n.t('settings:models.signInExpired'));
         void api(`/api/models/oauth/${signIn!.attempt}`, { method: 'DELETE' }).catch(() => {});
         finish();
       } else timer = setTimeout(() => void check(), 2000);

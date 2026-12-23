@@ -1,0 +1,25 @@
+.bot-mention-list {
+  position: fixed;
+  z-index: 200;
+  width: min(300px, calc(100vw - 24px));
+  max-height: min(280px, 40vh);
+  overflow-y: auto;
+}
+.bot-mention-list .menu-item > span:last-child {
+  min-width: 0;
+}
+.bot-mention-list strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 550;
+}
+.bot-mention-list small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}

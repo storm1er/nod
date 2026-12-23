@@ -1,0 +1,30 @@
+.choice-card-count {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 18px;
+}
+.choice-card-input {
+  gap: 12px;
+  padding-right: 16px;
+}
+.choice-card-input input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  color: var(--color-text);
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+}
+.choice-card-input input::placeholder {
+  color: var(--color-text-placeholder);
+}
+.choice-card-input {
+  align-items: center;
+  padding-block: 10px;
+  font-weight: 400;
+}

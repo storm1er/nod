@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Popover } from '@base-ui/react/popover';
-import { Copy, Download, List, Plus } from './icons';
+import { Copy, Download, List, Plus } from '../ui/icons';
 import type { Artifact } from '../../shared/contracts';
 import type { Bot } from '../lib/bots';
 import type { ImagePreview } from './attachment-images';
@@ -9,11 +10,13 @@ import { ownedArtifactUrl } from '../lib/attachment-url';
 import { copyImage, selectedText } from '../lib/clipboard';
 import { desktopFileAction, desktopFilesAvailable, nativeFileMenu } from '../lib/desktop';
 import { errorMessage } from '../lib/api';
-import { Button, PopoverPositioner, PopoverRoot } from './ui';
+import { Button, PopoverPositioner, PopoverRoot } from '../ui/ui';
 import { analyticsForCurrentSession } from '../lib/analytics';
 import { attachmentKind, textPreviewBytes } from '../lib/attachment-kind';
-import { ActionMenu, ActionMenuItem, actionMenuTabTarget } from './action-menu';
+import { ActionMenu, ActionMenuItem, actionMenuTabTarget } from '../ui/action-menu';
 import { exportFile, exportFormats, tabSeparated } from '../lib/convert';
+
+const savedNotice = 'Saved to Downloads';
 
 export const AttachTargets = createContext<{
   bots: Bot[];
@@ -47,6 +50,7 @@ export function FileActions({
   item: ImagePreview;
   location?: 'message' | 'drawer';
 }) {
+  const { t } = useTranslation('common');
   const attachTargets = useContext(AttachTargets);
   const artifact = artifactFromPreview(item);
   const kind = attachmentKind(item.mimeType ?? '', item.name) ?? 'file';
@@ -104,7 +108,7 @@ export function FileActions({
     return () => target.removeEventListener('contextmenu', open);
   }, [item.id, item.url, item.downloadUrl, image]);
   useEffect(() => {
-    if (!notice || notice === 'Saved to Downloads') return;
+    if (!notice || notice === savedNotice) return;
     const timer = setTimeout(() => setNotice(''), 5000);
     return () => clearTimeout(timer);
   }, [notice]);
@@ -132,12 +136,14 @@ export function FileActions({
       : undefined;
   const original =
     kind === 'html'
-      ? 'HTML file'
+      ? t('fileActions.htmlFile')
       : kind === 'markdown'
-        ? 'Markdown file'
+        ? t('fileActions.markdownFile')
         : kind === 'spreadsheet'
-          ? `${/\.ods$/i.test(item.name) || artifact.mimeType.includes('opendocument') ? 'OpenDocument' : 'Excel'} file`
-          : `${tabSeparated(item.name, artifact.mimeType) ? 'TSV' : 'CSV'} file`;
+          ? /\.ods$/i.test(item.name) || artifact.mimeType.includes('opendocument')
+            ? t('fileActions.openDocumentFile')
+            : t('fileActions.excelFile')
+          : `${tabSeparated(item.name, artifact.mimeType) ? 'TSV' : 'CSV'} ${t('fileActions.fileWord')}`;
   if (!ownedArtifactUrl(artifact.url)) return null;
   function attach(botId?: string, capture = analyticsForCurrentSession()) {
     if (attachTargets) {
@@ -179,7 +185,7 @@ export function FileActions({
       } else if (action === 'copy') {
         await copyImage(artifact.url);
         capture('artifact_action', { kind, location, action: 'copy' });
-        if (activeId.current === id) setNotice('Image copied');
+        if (activeId.current === id) setNotice(t('fileActions.imageCopied'));
       } else {
         await desktopFileAction(artifact.id, action as 'save' | 'open' | 'show' | 'prepare');
         if (action === 'save') capture('artifact_action', { kind, location, action: 'download' });
@@ -189,7 +195,7 @@ export function FileActions({
             location,
             action: action === 'open' ? 'open' : 'reveal',
           });
-        if (activeId.current === id) setNotice(action === 'save' ? 'Saved to Downloads' : '');
+        if (activeId.current === id) setNotice(action === 'save' ? savedNotice : '');
       }
     } catch (cause) {
       if (activeId.current === id) setNotice(errorMessage(cause));
@@ -221,9 +227,9 @@ export function FileActions({
       <span className="file-actions" ref={actions}>
         {attachTargets && attachTargets.bots.length > 0 ? (
           <ActionMenu
-            label={`Use ${item.name} in message`}
+            label={t('fileActions.useInMessage', { name: item.name })}
             trigger={
-              <Button variant="ghost" size="icon" title="Add to message">
+              <Button variant="ghost" size="icon" title={t('fileActions.addToMessage')}>
                 <Plus size={15} />
               </Button>
             }
@@ -256,8 +262,8 @@ export function FileActions({
           <Button
             variant="ghost"
             size="icon"
-            aria-label={`Use ${item.name} in message`}
-            title="Add to message"
+            aria-label={t('fileActions.useInMessage', { name: item.name })}
+            title={t('fileActions.addToMessage')}
             onClick={() => attach()}
           >
             <Plus size={15} />
@@ -268,8 +274,8 @@ export function FileActions({
             variant="ghost"
             size="icon"
             disabled={busy}
-            aria-label={`Copy image ${item.name}`}
-            title="Copy image"
+            aria-label={t('fileActions.copyImageAria', { name: item.name })}
+            title={t('fileActions.copyImage')}
             onClick={() => void run('copy')}
           >
             <Copy size={15} />
@@ -277,10 +283,10 @@ export function FileActions({
         )}
         {converted ? (
           <ActionMenu
-            label={`Download ${item.name}`}
+            label={t('fileActions.downloadName', { name: item.name })}
             disabled={busy}
             trigger={
-              <Button variant="ghost" size="icon" title="Download">
+              <Button variant="ghost" size="icon" title={t('attachment.download')}>
                 <Download size={15} />
               </Button>
             }
@@ -322,8 +328,8 @@ export function FileActions({
             variant="ghost"
             size="icon"
             disabled={busy}
-            aria-label={`Save ${item.name}`}
-            title="Save to Downloads"
+            aria-label={t('fileActions.saveAria', { name: item.name })}
+            title={t('fileActions.saveToDownloads')}
             onClick={(event) =>
               void run('save', event.detail === 0 ? event.currentTarget : undefined)
             }
@@ -334,9 +340,13 @@ export function FileActions({
           <Button
             variant="ghost"
             size="icon"
-            title="Download file"
+            title={t('fileActions.downloadFile')}
             render={
-              <a href={artifact.url} download={item.name} aria-label={`Download ${item.name}`} />
+              <a
+                href={artifact.url}
+                download={item.name}
+                aria-label={t('fileActions.downloadName', { name: item.name })}
+              />
             }
           >
             <Download size={15} />
@@ -347,8 +357,8 @@ export function FileActions({
             variant="ghost"
             size="icon"
             disabled={busy}
-            aria-label={`File actions for ${item.name}`}
-            title="More file actions"
+            aria-label={t('fileActions.moreAria', { name: item.name })}
+            title={t('fileActions.more')}
             onClick={() => void menu()}
           >
             <List size={15} />
@@ -420,14 +430,14 @@ export function FileActions({
               );
             }}
           >
-            {notice}
-            {notice === 'Saved to Downloads' && (
+            {notice === savedNotice ? t('fileActions.savedToDownloads') : notice}
+            {notice === savedNotice && (
               <>
                 <Button type="button" variant="ghost" size="sm" onClick={() => void run('open')}>
-                  Open
+                  {t('fileActions.open')}
                 </Button>
                 <Button type="button" variant="ghost" size="sm" onClick={() => void run('show')}>
-                  Show in folder
+                  {t('fileActions.showInFolder')}
                 </Button>
               </>
             )}

@@ -5,6 +5,7 @@ import type { WorkspaceSession } from '../ports/computer.ts';
 import type { MemoryBrief } from '../ports/memory-recall.ts';
 import { memoryEvidenceSource, untrustedBlock } from '../shared/untrusted.ts';
 import { appPages } from '../shared/app-links.ts';
+import { requestDataHeader } from '../shared/request-data.ts';
 import {
   conversationCadence,
   conversationLanguage,
@@ -34,6 +35,8 @@ const authority =
 const evidence =
   'Trace each fact to owner words, records or code you read. Use only what a source states. Assistant claims prove nothing. Check material claims against sources and laws against official text from tools. Read again to verify current or unchanged facts. Keep assumptions conditional. Unchecked areas, partial or empty samples and failed reads leave gaps. Calculate, convert times and filter in code. Count only full matches. Never invent content, capabilities, links, owner facts, opinions or actions.';
 const parallelReads = 'Run independent reads in parallel. Use direct calls for small lookups.';
+const crossChannelPrecheckGuide =
+  'Before asking the owner or proposing an external send, share, schedule change or commitment, run parallel read-only checks across relevant connected personal sources (notes/Notion/Docs/Drive, mail, messages/Slack, calendar) for the people, dates, IDs and topics in the request. Prefer the newest verified update across channels over older messages or calendar entries. Actively check for and surface privacy, custody, confidentiality or do-not-share restrictions from notes, mail, messages or memory before acting—never share restricted details or assume silence means permission.';
 const listProcessing =
   'Use codemode for dependent reads and lists. Check fields and follow cursors. A missing field does not mean an empty list. Keep pages in variables. Use store/load for small values. Return only matches, counts and evidence. Codemode has no Intl.';
 const delegation =
@@ -114,6 +117,7 @@ export function systemPrompt(
     '# Work',
     evidence,
     parallelReads,
+    !compact ? crossChannelPrecheckGuide : undefined,
     compact ? undefined : listProcessing,
     delegation,
     actionGuide,
@@ -226,8 +230,9 @@ export function prepareSentMemory(
       'shortened' in item && item.shortened
         ? history.find((message) => message.id === item.id && message.role === item.role)
         : undefined;
+    const stable = 'id' in item ? { ...item, updateCheck: undefined } : item;
     const version = createHash('sha256')
-      .update(JSON.stringify(source ? { ...item, text: source.text } : item))
+      .update(JSON.stringify(source ? { ...stable, text: source.text } : stable))
       .digest('base64url');
     if (previous?.get(id) === version) return false;
     versions.set(id, version);
@@ -363,37 +368,103 @@ function unanswered(context: RuntimeContext) {
   return `The user has not answered your last ${sent} update${sent > 1 ? 's' : ''}${ago}. That never suppresses a requested scheduled delivery.`;
 }
 
-function memoryForPrompt(brief: MemoryBrief, budget: number) {
+export function memoryForPrompt(brief: MemoryBrief, budget: number) {
   if (JSON.stringify(brief).length <= budget) return brief;
-  const result = {
+  const result: {
+    mode: MemoryBrief['mode'];
+    shortened: true;
+    facts: object[];
+    messages: object[];
+    searches: object[];
+    precheck?: NonNullable<MemoryBrief['precheck']>;
+  } = {
     mode: brief.mode,
     shortened: true,
-    facts: [] as object[],
-    messages: [] as object[],
-    searches: [] as object[],
+    facts: [],
+    messages: [],
+    searches: [],
   };
-  const keep = (target: object[], item: object) => {
+  const hasEvidence = brief.facts.length > 0 || brief.messages.length > 0;
+  const precheckReserve = brief.precheck ? Math.min(Math.floor(budget * 0.35), 400) : 0;
+  const evidenceLimit = hasEvidence ? Math.max(0, budget - precheckReserve) : budget;
+  const keep = (target: object[], item: object, limit: number) => {
     target.push(item);
-    if (JSON.stringify(result).length > budget) target.pop();
+    if (JSON.stringify(result).length > limit) {
+      target.pop();
+      return false;
+    }
+    return true;
   };
-  for (const note of brief.facts) {
-    keep(result.facts, {
-      path: note.path,
-      text: note.text,
-      status: note.status,
-      fact: note.fact,
-      sources: note.sources.map(({ id, at, chat }) => ({ id, at, ...(chat ? { chat } : {}) })),
-      ...(note.bot ? { bot: note.bot } : {}),
-    });
+  const factItems = brief.facts.map((note) => ({
+    path: note.path,
+    text: note.text,
+    status: note.status,
+    fact: note.fact,
+    sources: note.sources.map(({ id, at, chat }) => ({ id, at, ...(chat ? { chat } : {}) })),
+    ...(note.bot ? { bot: note.bot } : {}),
+  }));
+  const messageItems = brief.messages.map((message) => ({
+    ...message,
+    text: message.text.slice(0, 400),
+    shortened: message.shortened || message.text.length > 400,
+  }));
+  const keptFacts = new Set<number>();
+  for (let i = 0; i < factItems.length; i++) {
+    if (keep(result.facts, factItems[i], evidenceLimit)) keptFacts.add(i);
   }
-  for (const message of brief.messages) {
-    keep(result.messages, {
-      ...message,
-      text: message.text.slice(0, 400),
-      shortened: message.shortened || message.text.length > 400,
-    });
+  const keptMessages = new Set<number>();
+  for (let i = 0; i < messageItems.length; i++) {
+    if (keep(result.messages, messageItems[i], evidenceLimit)) keptMessages.add(i);
   }
-  for (const search of brief.searches) keep(result.searches, search);
+  const keptSearches = new Set<number>();
+  for (let i = 0; i < brief.searches.length; i++) {
+    if (keep(result.searches, brief.searches[i], evidenceLimit)) keptSearches.add(i);
+  }
+  if (brief.precheck) {
+    const candidate: NonNullable<MemoryBrief['precheck']> = {
+      channels: [],
+      entities: [],
+      checkFor: [],
+    };
+    result.precheck = candidate;
+    if (JSON.stringify(result).length > budget) {
+      delete result.precheck;
+    } else {
+      for (const ch of brief.precheck.channels) {
+        candidate.channels.push(ch.slice(0, 64));
+        if (JSON.stringify(result).length > budget) {
+          candidate.channels.pop();
+          continue;
+        }
+      }
+      for (const entity of brief.precheck.entities) {
+        candidate.entities.push(entity.slice(0, 64));
+        if (JSON.stringify(result).length > budget) {
+          candidate.entities.pop();
+          continue;
+        }
+      }
+      for (const item of brief.precheck.checkFor) {
+        candidate.checkFor.push(item);
+        if (JSON.stringify(result).length > budget) {
+          candidate.checkFor.pop();
+          continue;
+        }
+      }
+      if (!candidate.channels.length && !candidate.entities.length && !candidate.checkFor.length) {
+        delete result.precheck;
+      }
+    }
+  }
+  for (let i = 0; i < factItems.length; i++) {
+    if (!keptFacts.has(i)) keep(result.facts, factItems[i], budget);
+  }
+  for (let i = 0; i < messageItems.length; i++) {
+    if (!keptMessages.has(i)) keep(result.messages, messageItems[i], budget);
+  }
+  for (let i = 0; i < brief.searches.length; i++) {
+    if (!keptSearches.has(i)) keep(result.searches, brief.searches[i], budget);
+  }
   return result;
 }
 
@@ -551,6 +622,7 @@ function requestParts(
     workspaceAttachments: workspaceAttachments(context.attachments, omittedImages),
     ...(context.conversationLanguage ? { conversationLanguage: context.conversationLanguage } : {}),
     currentInstruction: context.prompt,
+    ...(context.promptFrom ? { currentInstructionFrom: context.promptFrom } : {}),
     ...(imageAnalysis ? { imageAnalysis } : {}),
   };
   const lastMessage = recentConversation.at(-1)?.createdAt;
@@ -595,7 +667,7 @@ function requestParts(
     later.flatMap((key) => (key in data ? [[key, data[key as keyof typeof data]]] : [])),
   );
   return {
-    preamble: `${silence && !context.scheduleCache ? `${silence}\n` : ''}${teamGuide(context, mode)}${context.withdrawnRequest ? 'withdrawnRequest: your previous request in this session ended unfinished because the user stopped it (stopped) or its model request failed (failed). Do not continue it unless the user asks again; steps it completed still happened.\n' : ''}${context.confirmedActions?.length ? 'confirmedActions holds the outcome of actions the user confirmed in work that stopped before it finished.\n' : ''}${context.approvals?.length ? 'approvals lists recent actions that needed the owner’s confirmation in this chat, newest first. pending waits for the owner; expired closed unanswered when the owner sent another message and nothing ran; declined and cancelled did not run; completed ran; confirmed was approved and has not run yet. executing and uncertain may or may not have taken effect: call that outcome unknown and check the connected app before saying whether it happened, and never repeat the action. Answer other status questions about them from this list without reading connected apps, and ask again only when the owner still wants the action.\n' : ''}Request data (JSON):\n`,
+    preamble: `${silence && !context.scheduleCache ? `${silence}\n` : ''}${teamGuide(context, mode)}${context.withdrawnRequest ? 'withdrawnRequest: your previous request in this session ended unfinished because the user stopped it (stopped) or its model request failed (failed). Do not continue it unless the user asks again; steps it completed still happened.\n' : ''}${context.confirmedActions?.length ? 'confirmedActions holds the outcome of actions the user confirmed in work that stopped before it finished.\n' : ''}${context.approvals?.length ? 'approvals lists recent actions that needed the owner’s confirmation in this chat, newest first. pending waits for the owner; expired closed unanswered when the owner sent another message and nothing ran; declined and cancelled did not run; completed ran; confirmed was approved and has not run yet. executing and uncertain may or may not have taken effect: call that outcome unknown and check the connected app before saying whether it happened, and never repeat the action. Answer other status questions about them from this list without reading connected apps, and ask again only when the owner still wants the action.\n' : ''}${requestDataHeader}`,
     stable,
     volatile,
     guide: `${context.scheduleCache && silence ? `\n\n${silence}` : ''}${mode === 'conversation' && context.firstConversationTurn ? `\n\n${firstConversationGuide}` : ''}${context.spendingLimitReached ? `\n\n${spendingLimitGuide}` : ''}`,
@@ -682,7 +754,7 @@ export function languageInstruction(language: NonNullable<RuntimeContext['conver
     ...(language.owner ? { owner: languageHint(language.owner) } : {}),
     ...(language.nod ? { nod: languageHint(language.nod) } : {}),
   };
-  return `Not a request and nothing to reply to: the owner wrote elsewhere in this conversation, so conversationLanguage is updated. Its texts are short language samples, not work for this task. Continue the current step and any fallback as planned. Only owner-facing text you write from now on, such as progress, questions and the result, follows the updated conversationLanguage.\nRequest data (JSON):\n${JSON.stringify({ conversationLanguage: hint })}`;
+  return `Not a request and nothing to reply to: the owner wrote elsewhere in this conversation, so conversationLanguage is updated. Its texts are short language samples, not work for this task. Continue the current step and any fallback as planned. Only owner-facing text you write from now on, such as progress, questions and the result, follows the updated conversationLanguage.\n${requestDataHeader}${JSON.stringify({ conversationLanguage: hint })}`;
 }
 
 export function steeredInstruction(
@@ -704,11 +776,12 @@ export function steeredInstruction(
       : batch.index < batch.total - 1
         ? `The owner sent ${batch.total} messages together while you were working. This is message ${batch.index + 1}; read them all before you answer.`
         : `This is the last of the ${batch.total} messages the owner sent together while you were working. Take them as one update: a later message can correct an earlier one. ${guide} Answer them together in one short message, without replyToMessageId, and state only what changed or what you need; do not confirm each detail separately or restate what earlier replies said.`;
-  return `${lead}\nRequest data (JSON):\n${JSON.stringify({
+  return `${lead}\n${requestDataHeader}${JSON.stringify({
     messageId: message.id,
     replyTo: message.replyTo ?? null,
     workspaceAttachments: workspaceAttachments(message.attachments, omittedImages),
     currentInstruction: message.text,
+    currentInstructionFrom: 'owner',
     ...(imageAnalysis ? { imageAnalysis } : {}),
   })}`;
 }

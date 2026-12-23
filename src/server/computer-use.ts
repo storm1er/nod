@@ -548,17 +548,17 @@ export function createComputerUse(
       throw new IntegrationError('This step has no checked window. Take a new snapshot.', 409);
   }
 
-  async function windowsOf(app: App, signal?: AbortSignal): Promise<App> {
+  async function windowsOf(app: App, signal?: AbortSignal, read = true): Promise<App> {
     const { windows } = await ask(
-      { op: 'windows', app: app.name, bundle: app.bundle, pid: app.pid },
+      { op: 'windows', app: app.name, bundle: app.bundle, pid: app.pid, ...(read ? { read } : {}) },
       signal,
     );
     return { ...app, windows: (windows as Window[]) ?? [] };
   }
 
-  async function windowsOrReason(app: App, signal?: AbortSignal): Promise<App> {
+  async function windowsOrReason(app: App, signal?: AbortSignal, read = true): Promise<App> {
     try {
-      return await windowsOf(app, signal);
+      return await windowsOf(app, signal, read);
     } catch (error) {
       signal?.throwIfAborted();
       const message = error instanceof Error ? error.message : String(error);
@@ -831,7 +831,7 @@ export function createComputerUse(
       const apps = await Promise.all(
         (await running(signal)).map((app) =>
           ruleFor(app, keptOut).kind !== 'blocked' && isGranted(root, app)
-            ? windowsOrReason(app, signal)
+            ? windowsOrReason(app, signal, false)
             : app,
         ),
       );

@@ -1,17 +1,8 @@
 import type { ReactNode, Ref } from 'react';
-import { Bug } from '../../components/icons';
+import { useTranslation } from 'react-i18next';
+import { Bug } from '../../ui/icons';
 import { onboardingSteps, type OnboardingStep } from '../../../shared/onboarding';
-import { Button } from '../../components/ui';
-
-const stepNames: Record<OnboardingStep, string> = {
-  welcome: 'Welcome to Nod',
-  about: 'About you',
-  email: 'Connect your email',
-  brain: 'Connect an AI provider',
-  notifications: 'Notifications',
-  privacy: 'Help improve Nod',
-  join: 'Stay up to date',
-};
+import { Button } from '../../ui/ui';
 
 export function OnboardingFrame({
   step,
@@ -28,6 +19,7 @@ export function OnboardingFrame({
   footer?: ReactNode;
   children: ReactNode;
 }) {
+  const { t } = useTranslation('common');
   const welcome = step === 'welcome';
   const progressSteps = steps.filter((item) => item !== 'welcome');
   const index = progressSteps.findIndex((item) => item === step);
@@ -42,7 +34,10 @@ export function OnboardingFrame({
           <div
             className="ob-dots"
             role="img"
-            aria-label={`Step ${index + 1} of ${progressSteps.length}`}
+            aria-label={t('onboardingFrame.stepOf', {
+              current: index + 1,
+              total: progressSteps.length,
+            })}
           >
             {progressSteps.map((dot, at) => (
               <span
@@ -59,16 +54,21 @@ export function OnboardingFrame({
                 size="sm"
                 className="ob-feedback"
                 onClick={onFeedback}
-                aria-label="Report bug"
+                aria-label={t('feedback.reportBug')}
               >
                 <Bug size={16} aria-hidden="true" />
-                <span className="ob-header-label">Report bug</span>
+                <span className="ob-header-label">{t('feedback.reportBug')}</span>
               </Button>
             )}
           </div>
         </header>
       )}
-      <main className="ob-main" ref={mainRef} tabIndex={-1} aria-label={stepNames[step]}>
+      <main
+        className="ob-main"
+        ref={mainRef}
+        tabIndex={-1}
+        aria-label={t(`onboardingFrame.steps.${step}`)}
+      >
         {children}
       </main>
       {footer && <footer className="ob-frame-footer">{footer}</footer>}

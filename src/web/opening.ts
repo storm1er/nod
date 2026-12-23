@@ -1,4 +1,5 @@
 import { sessionReady } from './bootstrap';
+import i18n from './lib/i18n';
 import './theme.css';
 import { recordFeedbackError } from './lib/feedback-errors';
 import type { createChatEditor } from './lib/composer-editor';
@@ -105,12 +106,12 @@ function openChat(
   const files: File[] = [];
   function update() {
     send.disabled = editor.isEmpty || files.length > 0;
-    send.textContent = chat.queued ? 'Cancel' : 'Send';
+    send.textContent = chat.queued ? i18n.t('cancel') : i18n.t('send');
     status.textContent = files.length
-      ? 'Preparing files…'
+      ? i18n.t('opening.preparingFiles')
       : chat.queued
-        ? 'Waiting to send…'
-        : 'Opening chat…';
+        ? i18n.t('opening.waitingToSend')
+        : i18n.t('opening.openingChat');
   }
   function toggle() {
     if (editor.isEmpty || files.length) return;
@@ -124,7 +125,7 @@ function openChat(
       files.push(...items);
       update();
     },
-    placeholder: () => 'Message Nod…',
+    placeholder: () => i18n.t('composer.placeholder', { name: 'Nod' }),
   };
   const editor = makeEditor('Nod', content, actions);
   let timer: number | undefined;
@@ -220,7 +221,7 @@ async function start() {
     hideOpening();
     recordFeedbackError('error', error);
     const button = document.createElement('button');
-    button.textContent = 'The workspace could not load. Reload Nod.';
+    button.textContent = i18n.t('opening.loadFailed');
     button.onclick = () => location.reload();
     document.getElementById('root')!.append(button);
   }

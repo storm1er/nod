@@ -1,6 +1,6 @@
-import { X } from './icons';
-import { Button } from './ui';
-import { SettingRow } from './setting-row';
+import { X } from '../ui/icons';
+import { Button } from '../ui/ui';
+import { SettingRow } from '../ui/setting-row';
 
 export function KeepOutList({
   title,

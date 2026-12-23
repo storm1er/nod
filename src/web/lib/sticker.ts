@@ -1,10 +1,11 @@
 import { textPreviewBytes } from './attachment-kind';
+import i18n from './i18n';
 
 export const stickerBytes = 64 * 1024;
 
 export async function decodeSticker(bytes: Uint8Array, signal: AbortSignal) {
   signal.throwIfAborted();
-  if (!bytes.length || bytes.length > stickerBytes) throw new Error('Sticker preview unavailable.');
+  if (!bytes.length || bytes.length > stickerBytes) throw new Error(i18n.t('sticker.failed'));
   const reader = new Blob([new Uint8Array(bytes)])
     .stream()
     .pipeThrough(new DecompressionStream('gzip'))
@@ -17,7 +18,7 @@ export async function decodeSticker(bytes: Uint8Array, signal: AbortSignal) {
       const next = await reader.read();
       if (next.done) break;
       length += next.value.length;
-      if (length > textPreviewBytes) throw new Error('Sticker preview unavailable.');
+      if (length > textPreviewBytes) throw new Error(i18n.t('sticker.failed'));
       chunks.push(next.value);
     }
   } finally {
@@ -52,12 +53,12 @@ export async function decodeSticker(bytes: Uint8Array, signal: AbortSignal) {
         Array.isArray(animation.slots) ||
         Object.keys(animation.slots).length > 0))
   )
-    throw new Error('Sticker preview unavailable.');
+    throw new Error(i18n.t('sticker.failed'));
   const pending: Array<{ value: unknown; depth: number }> = [{ value: animation, depth: 0 }];
   let nodes = 0;
   while (pending.length) {
     const { value, depth } = pending.pop()!;
-    if (depth > 64) throw new Error('Sticker preview unavailable.');
+    if (depth > 64) throw new Error(i18n.t('sticker.failed'));
     if (!value || typeof value !== 'object') continue;
     const record = value as Record<string, unknown>;
     if (
@@ -71,7 +72,7 @@ export async function decodeSticker(bytes: Uint8Array, signal: AbortSignal) {
         (!Array.isArray(record.masksProperties) || record.masksProperties.length > 0)) ||
       record.ddd === 1
     )
-      throw new Error('Sticker preview unavailable.');
+      throw new Error(i18n.t('sticker.failed'));
     if (record.g && typeof record.g === 'object') {
       const stops = (record.g as { p?: unknown }).p;
       if (
@@ -80,13 +81,13 @@ export async function decodeSticker(bytes: Uint8Array, signal: AbortSignal) {
         stops < 1 ||
         stops * 4 + nodes > 100_000
       )
-        throw new Error('Sticker preview unavailable.');
+        throw new Error(i18n.t('sticker.failed'));
       nodes += stops * 4;
     }
     for (const key in value) {
       if (!Object.hasOwn(value, key)) continue;
       const child = (value as Record<string, unknown>)[key];
-      if (++nodes > 100_000) throw new Error('Sticker preview unavailable.');
+      if (++nodes > 100_000) throw new Error(i18n.t('sticker.failed'));
       if (
         key.startsWith('__') ||
         ['prototype', 'constructor', 'completed'].includes(key) ||
@@ -97,7 +98,7 @@ export async function decodeSticker(bytes: Uint8Array, signal: AbortSignal) {
         (typeof child === 'number' && !Number.isFinite(child)) ||
         (key === 'x' && typeof child === 'string')
       )
-        throw new Error('Sticker preview unavailable.');
+        throw new Error(i18n.t('sticker.failed'));
       if (child && typeof child === 'object') pending.push({ value: child, depth: depth + 1 });
     }
   }
@@ -109,12 +110,12 @@ export async function decodeSticker(bytes: Uint8Array, signal: AbortSignal) {
           !asset || asset.p !== undefined || asset.u !== undefined,
       ))
   )
-    throw new Error('Sticker preview unavailable.');
+    throw new Error(i18n.t('sticker.failed'));
   const assets = new Map<string, unknown>();
   const compositions: Array<Array<Record<string, unknown>>> = [animation.layers];
   for (const asset of animation.assets ?? []) {
     if (typeof asset.id !== 'string' || assets.has(asset.id) || !Array.isArray(asset.layers))
-      throw new Error('Sticker preview unavailable.');
+      throw new Error(i18n.t('sticker.failed'));
     assets.set(asset.id, asset);
     compositions.push(asset.layers);
   }
@@ -122,14 +123,14 @@ export async function decodeSticker(bytes: Uint8Array, signal: AbortSignal) {
     const indices = new Map<number, Record<string, unknown>>();
     for (const layer of layers) {
       if (!layer || typeof layer !== 'object' || Array.isArray(layer))
-        throw new Error('Sticker preview unavailable.');
+        throw new Error(i18n.t('sticker.failed'));
       if (layer.ind !== undefined) {
         if (
           typeof layer.ind !== 'number' ||
           !Number.isSafeInteger(layer.ind) ||
           indices.has(layer.ind)
         )
-          throw new Error('Sticker preview unavailable.');
+          throw new Error(i18n.t('sticker.failed'));
         indices.set(layer.ind, layer);
       }
     }
@@ -138,10 +139,10 @@ export async function decodeSticker(bytes: Uint8Array, signal: AbortSignal) {
       let current = layer;
       while (current.parent !== undefined) {
         if (typeof current.parent !== 'number' || !Number.isSafeInteger(current.parent))
-          throw new Error('Sticker preview unavailable.');
+          throw new Error(i18n.t('sticker.failed'));
         const parent = indices.get(current.parent);
         if (!parent || parents.has(parent) || parents.size >= 64)
-          throw new Error('Sticker preview unavailable.');
+          throw new Error(i18n.t('sticker.failed'));
         parents.add(parent);
         current = parent;
       }
@@ -155,30 +156,30 @@ export async function decodeSticker(bytes: Uint8Array, signal: AbortSignal) {
     shapes = false,
   ): number => {
     expanded += typeof value === 'string' ? value.length + 1 : 1;
-    if (expanded > 100_000 || depth > 64) throw new Error('Sticker preview unavailable.');
+    if (expanded > 100_000 || depth > 64) throw new Error(i18n.t('sticker.failed'));
     let work = typeof value === 'string' ? value.length + 1 : 1;
     if (!value || typeof value !== 'object') return work;
     for (const [key, child] of Object.entries(value)) {
       if (key === 'refId') {
         if (typeof child !== 'string' || references.has(child) || !assets.has(child))
-          throw new Error('Sticker preview unavailable.');
+          throw new Error(i18n.t('sticker.failed'));
         work += expand(assets.get(child), depth + 1, new Set([...references, child]));
       } else work += expand(child, depth + 1, references, key === 'shapes' || key === 'it');
-      if (work > 100_000) throw new Error('Sticker preview unavailable.');
+      if (work > 100_000) throw new Error(i18n.t('sticker.failed'));
     }
     if (shapes && Array.isArray(value)) {
       work *= 1 + value.filter((shape) => ['fl', 'st', 'gf'].includes(shape?.ty)).length;
       for (const shape of value) {
         if (shape?.ty === 'rd') work *= 3;
         if (shape?.ty === 'tm') work *= 5;
-        if (work > 100_000) throw new Error('Sticker preview unavailable.');
+        if (work > 100_000) throw new Error(i18n.t('sticker.failed'));
       }
     }
-    if (work > 100_000) throw new Error('Sticker preview unavailable.');
+    if (work > 100_000) throw new Error(i18n.t('sticker.failed'));
     return work;
   };
   let work = expand(animation.layers, 0, new Set());
   for (const [id, asset] of assets) work += expand(asset, 0, new Set([id]));
-  if (work > 100_000) throw new Error('Sticker preview unavailable.');
+  if (work > 100_000) throw new Error(i18n.t('sticker.failed'));
   return animation as Record<string, unknown>;
 }

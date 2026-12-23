@@ -1,0 +1,292 @@
+{
+  "automatic": "Uathoibríoch",
+  "backToChat": "Ar ais chuig an gcomhrá",
+  "close": "Dún",
+  "commands": "Orduithe",
+  "copy": "Cóipeáil",
+  "goTo": "Téigh go {name}",
+  "openPage": "Oscail {name}",
+  "openKey": "↵ Oscail",
+  "pageNotFound": "Níl an leathanach seo anseo.",
+  "previewFile": "Réamhamharc {name}",
+  "reconnecting": "Ag athcheangal…",
+  "remove": "Bain",
+  "settings": "Socruithe",
+  "sidebar": "Taobhbharra",
+  "resizeSidebar": "Athmhéadaigh an taobhbharra",
+  "tryAgain": "Bain triail eile as",
+  "audioMessage": "Teachtaireacht gutha",
+  "messagesCount": "{count, plural, one {# teachtaireacht} other {# teachtaireachtaí}}",
+  "commandsCount": "{count, plural, one {# ordu} other {# orduithe}}",
+  "navigateKeys": "↑ ↓ Bog",
+  "noCommands": "Níl aon ordu aimsithe.",
+  "noMessagesFound": "Níl aon teachtaireacht ag teacht leis",
+  "searchHint": "Cuardaigh de réir focail, ainm nó frása.",
+  "searchKeysHelp": "Úsáid na saigheada suas agus síos chun toradh a roghnú, Enter chun oscailt agus Esc chun dúnadh.",
+  "searchResults": "Torthaí cuardaigh",
+  "searching": "Ag cuardach…",
+  "searchingMessages": "Ag cuardach teachtaireachtaí",
+  "skipToContent": "Léim go dtí an t-ábhar",
+  "tryAnotherPhrase": "Bain triail as focal nó frása eile.",
+  "useSelectedFile": "Úsáid an comhad roghnaithe sa teachtaireacht",
+  "you": "Tú",
+  "composer": {
+    "placeholder": "Teachtaireacht go {name}…",
+    "sendAnother": "Seol teachtaireacht eile chuig {name}…",
+    "attachFiles": "Ceangail comhaid",
+    "attachFilesHint": "Ceangail comhaid nó greamaigh íomhá",
+    "cancelReply": "Cealaigh an freagra",
+    "checkFailed": "Theip ar an tseiceáil",
+    "checking": "Ag seiceáil…",
+    "chooseFileAgain": "Roghnaigh an comhad seo arís.",
+    "chooseFiles": "Roghnaigh comhaid",
+    "messageAttachments": "Iarscríbhinní an teachtaireachta",
+    "micCannotRecord": "Ní féidir leis an mbrabhsálaí seo fuaime a thaifeadadh",
+    "micHoldHint": "Coinnigh síos chun taifeadadh\nCliceáil dheas do shocruithe micreafóin",
+    "micNeedsAttention": "Teastaíonn aire ón bhfuaim",
+    "micPreparing": "An taifeadadh á ullmhú",
+    "micRecord": "Taifead teachtaireacht gutha",
+    "micRecordAgain": "Taifead arís",
+    "micSettingsHint": "\nCliceáil dheas do shocruithe micreafóin",
+    "micStopPreview": "Stad agus réamhamhla an taifeadadh",
+    "micWaitingMic": "Ag fanacht leis an micreafón",
+    "removeFile": "Bain {name}",
+    "replyCheckFailed": "Níorbh fhéidir an freagra seo a sheiceáil.",
+    "replyChecking": "Ar fáil an fhreagra á sheiceáil…",
+    "retry": "Athtriail",
+    "retryCheckingFile": "Athtriail seiceáil {name}",
+    "retryReplyAvailability": "Seiceáil ar fáil an fhreagra arís",
+    "retryUploadingFile": "Athtriail uaslódáil {name}",
+    "sendAudio": "Seol teachtaireacht gutha",
+    "sendHint": "Enter chun seoladh. Shift nó Alt móide Enter le haghaidh líne nó míre liosta nua.",
+    "sendHintTouch": "Return le haghaidh líne nó míre liosta nua. Úsáid an cnaipe seolta{command} chun seoladh.",
+    "sendHintTouchMac": ", nó Command móide Return,",
+    "sendMessage": "Seol teachtaireacht",
+    "sendingAudio": "Fuaim á seoladh",
+    "stopAllWork": "Cuir stop leis an obair ar fad",
+    "uploadFailed": "Theip ar an uaslódáil",
+    "uploading": "Á uaslódáil…",
+    "uploadingFile": "{name} á uaslódáil",
+    "waiting": "Ag fanacht…",
+    "waitingToUploadFile": "{name} ag fanacht le huaslódáil",
+    "writeTo": "Teachtaireacht go {name}"
+  },
+  "send": "Seol",
+  "senderApps": {
+    "emailFromLead": "Faigheann tú ríomhphost freisin ó",
+    "joinAnd": " agus ",
+    "joinComma": ", ",
+    "moreIdeas": "Má theastaíonn tuilleadh smaointe uait, iarr orm.",
+    "offerClose": "{count, plural, one {Ceangail leis agus is féidir liom cabhrú leis an méid a tharlaíonn ann freisin.} other {Ceangail leo agus is féidir liom cabhrú leis na rudaí a tharlaíonn ann.}}"
+  },
+  "cancel": "Cealaigh",
+  "save": "Sábháil",
+  "edit": "Cuir in eagar",
+  "back": "Ar ais",
+  "chat": {
+    "backToLatest": "Ar ais go dtí an teachtaireacht is déanaí",
+    "backToLatestCount": "Ar ais go dtí an teachtaireacht is déanaí, {count, plural, one {# fhreagra nua} two {# fhreagra nua} few {# fhreagra nua} many {# bhfreagra nua} other {# freagra nua}}",
+    "newReplies": "{count, plural, one {# fhreagra nua} two {# fhreagra nua} few {# fhreagra nua} many {# bhfreagra nua} other {# freagra nua}}",
+    "newRepliesPlus": "99+ freagra nua",
+    "returnToPrevious": "Fill ar an suíomh roimhe seo",
+    "repeats": "Arís",
+    "statusOnIt": "Ag obair air…",
+    "statusWaitingForYou": "Ag fanacht leat",
+    "statusWaiting": "Ag fanacht",
+    "statusRequestSent": "Iarratas seolta",
+    "statusSetUp": "Socraithe",
+    "statusDone": "Déanta",
+    "reconnectModel": "Athcheangail do mhúnra chun leanúint den chomhrá",
+    "chooseModelToStart": "Roghnaigh múnra chun tús a chur leis an gcomhrá",
+    "checkingModel": "Do cheangal múnra á sheiceáil…",
+    "modelNeedsAttention": "Tá aire de dhíth ar do cheangal múnra: {reason}.",
+    "modelLastFailed": "Theip ar an iarratas deireanach ar do mhúnra.",
+    "useModel": "Úsáid {name}",
+    "skeletonWelcome": "Cad atá ar do meabhair?",
+    "skeletonStill": "Fós ag obair air.",
+    "skeletonGettingReady": "Ag ullmhú rudaí…",
+    "skeletonOpening": "Nod á oscailt…",
+    "preparingFiles": "Comhaid á n-ullmhú…",
+    "waitingToSend": "Ag fanacht le seoladh…",
+    "openingChat": "Comhrá á oscailt…",
+    "newMessages": "Teachtaireachtaí nua",
+    "title": "Comhrá"
+  },
+  "turnStatus": {
+    "queued": "Sa scuaine",
+    "running": "Ag obair",
+    "waiting": "Teastaíonn do chur isteach",
+    "succeeded": "Críochnaithe",
+    "failed": "Níorbh fhéidir a chur i gcrích",
+    "cancelled": "Cuirthe ar stop"
+  },
+  "loading": "Á lódáil…",
+  "retrying": "Ag iarraidh arís…",
+  "showAll": "Taispeáin an {count} go léir",
+  "message": {
+    "attachment": "Iarscríbhinn",
+    "choiceDismissFailed": "Níorbh fhéidir an iarratas seo a dhíbheailsiú. Bain triail eile as.",
+    "choiceSendFailed": "Níorbh fhéidir do rogha a sheoladh. Bain triail eile as.",
+    "choiceUnavailable": "Níl an rogha seo ar fáil a thuilleadh.",
+    "copied": "Cóipeáilte",
+    "copyCode": "Cóipeáil cód",
+    "copyMarkdown": "Cóipeáil mar Markdown",
+    "copyMessage": "Cóipeáil teachtaireacht",
+    "copyTable": "Cóipeáil tábla",
+    "copyTextFailed": "Níor éirigh leis an gcóipeáil. Roghnaigh an téacs agus cóipeáil.",
+    "goToMessage": "Téigh go dtí an buntheachtaireacht",
+    "goToTask": "Téigh go dtí an tasc",
+    "image": "Íomhá",
+    "messageActions": "Gníomhartha teachtaireachta",
+    "messageCopied": "Teachtaireacht cóipeáilte",
+    "moreActions": "Tuilleadh gníomhartha teachtaireachta",
+    "nodReacted": "Rinne No athghníomh: {name}",
+    "react": "Athghníomhaigh",
+    "reactAria": "Athghníomhaigh don teachtaireacht",
+    "removeReaction": "Bain d’athghníomh {name}",
+    "reply": "Freagair",
+    "replyAria": "Freagair an teachtaireacht",
+    "replyToSelection": "Freagair an roghnú",
+    "replyingTo": "Freagra do ",
+    "responding": "Tá {name} ag freagairt",
+    "seeSchedule": "Féach ar an sceideal",
+    "seeSchedules": "Féach ar na sceidil",
+    "yourReaction": "D’athghníomh: {name}. Cliceáil chun bhaint",
+    "yourself": "tú fhéin"
+  },
+  "feedback": {
+    "dismissHint": "Díbir an leide seo",
+    "helpShapeNod": "Cabhraigh linn Nod a mhúnlú",
+    "hintBody": "Inis dúinn cad atá ag obair, cad a chuaigh in olcas nó a ba mhaith leat a fheiceáil. Léimid gach teachtaireacht.",
+    "reportBug": "Tuairiscigh locht"
+  },
+  "reactions": {
+    "chooseReaction": "Roghnaigh athghníomh",
+    "loadingEmoji": "Emoji á lódáil…",
+    "moreEmoji": "Tuilleadh emoji",
+    "quickReactions": "Athghníomhartha tapa"
+  },
+  "taskCard": {
+    "details": "Sonraí",
+    "done": "Tasc críochnaithe",
+    "failed": "Theip ar an tasc",
+    "finishing": "Ag críochnú",
+    "fromNodShowRequest": "Ó Nod · Taispeáin an t-iarratas",
+    "needsYou": "Teastaíonn tú",
+    "open": "Oscail",
+    "reply": "Freagair",
+    "running": "Tasc ar siúl",
+    "seeAnswer": "Féach ar an bhfreagra",
+    "show": "Taispeáin",
+    "stopped": "Tasc curtha ar sos",
+    "waiting": "Tasc ar fanacht"
+  },
+  "boundary": {
+    "body": "Níorbh fhéidir an spás oibre a thaispeáint.",
+    "reload": "Athuaslódáil Nod",
+    "title": "Déanaimis arís."
+  },
+  "emoji": {
+    "categories": {
+      "activities": "Gníomhaíochtaí",
+      "animalsNature": "Ainmhithe agus nádúr",
+      "flags": "Bratacha",
+      "foodDrink": "Bia agus deoch",
+      "objects": "Rudaí",
+      "symbols": "Siombailí",
+      "smileysPeople": "Meangair agus daoine",
+      "travelPlaces": "Taisteal agus áiteanna"
+    },
+    "search": "Cuardaigh emoji"
+  },
+  "chatTools": {
+    "goToPage": "Téigh go leathanach, comhad nó tasc",
+    "searchChat": "Cuardaigh sa chomhrá",
+    "searchCommands": "Cuardaigh orduithe",
+    "searchMessages": "Cuardaigh teachtaireachtaí"
+  },
+  "onboarding": {
+    "suggestions": {
+      "choosing": "Ag roghnú roinnt smaointe",
+      "fallbackIntro": "Seo rud amháin is féidir liom a dhéanamh anois, agus dhá cheann eile is féidir liom a dhéanamh duit go leanúnach. Brúigh ceann acu agus tosóidh mé.",
+      "greeting": "Haigh! Is mise Nod. **Inis dom cad is mian leat a fhágaint liom**, nó tosú le ceann de na smaointe thíos. Seiceálfaidh mé leat sular seol mé, sular cheannaím nó sular scrios mé rud ar bith nach iarr tú.",
+      "greetingNamed": "Haigh {name}! Is mise Nod. **Inis dom cad is mian leat a fhágaint liom**, nó tosú le ceann de na smaointe thíos. Seiceálfaidh mé leat sular seol mé, sular cheannaím nó sular scrios mé rud ar bith nach iarr tú.",
+      "learnedIntro": "Rinne mé breathnú ar do {sources} is déanaí agus roghnaigh mé na chéad dhá smaoine a chonaic mé. Brúigh ceann acu agus tosóidh mé.",
+      "reading": "Ag léamh {apps}",
+      "askNow": "Ar mhaith leat go dtosóinn?",
+      "askOngoing": "Ar mhaith leat go socraím é?",
+      "closingSeveral": "Freagair le huimhir agus tosóidh mé.",
+      "closingSeveralConnected": "Freagair le huimhir, nó {more}",
+      "closingSingleConnected": "Nó {more}",
+      "introSeveral": "Anseo tá {count, select, 2 {dhá} other {trí}} rud is féidir liom a dhéanamh:",
+      "introSeveralOpening": "{opening} anseo tá {count, select, 2 {dhá} other {trí}} rud is féidir liom a dhéanamh:",
+      "introSingle": "Is féidir liom freisin {pitch}. {ask}",
+      "introSingleOpening": "{opening} is féidir liom {pitch}. {ask}",
+      "introSingleTitle": "Seo rud amháin is féidir liom a dhéanamh: “{title}”. {ask}",
+      "introSingleTitleOpening": "{opening} seo rud amháin is féidir liom a dhéanamh: “{title}”. {ask}",
+      "moreIdeas": "iarr orm gráfaáil níos doimhne le haghaidh tuilleadh smaointe.",
+      "openingConnected": "Déanta, tá {app} nasctha. Rinne mé breathnú tapa air agus",
+      "openingNamed": "Óna chonaic mé i do {app},",
+      "sourceCalendar": "féilire",
+      "sourceEmail": "ríomhphost",
+      "tasks": {
+        "briefDay": {
+          "pitch": "tábhair eolas dom ar mo lá gach maidin",
+          "title": "Tábhair eolas dom ar mo lá gach maidin"
+        },
+        "briefNewEmailMorning": {
+          "pitch": "tábhair eolas dom ar ríomhphost nua gach maidin",
+          "title": "Tábhair eolas dom ar ríomhphost nua gach maidin"
+        },
+        "checkBillsMonthly": {
+          "pitch": "seiceáil do bhillí le haghaidh pleananna níos saoire gach mí",
+          "title": "Seiceáil mo bhillí le haghaidh pleananna níos saoire gach mí"
+        },
+        "checkInFriday": {
+          "pitch": "déan teagmháil liom gach Dé hAoine",
+          "title": "Déan teagmháil liom gach Dé hAoine"
+        },
+        "draftReplies": {
+          "pitch": "scríobh dréach na freagraí atá ag fanacht ort",
+          "title": "Scrígh dréach na freagraí atá ag fanacht orm"
+        },
+        "findCheaperPlan": {
+          "pitch": "faigh plean níos saoire do bhille a íocann tú",
+          "title": "Faigh plean níos saoire do bhille a íocann mé"
+        },
+        "planNextTwoWeeks": {
+          "pitch": "pleanáil do dhá sheachtain amach romhat",
+          "title": "Pleanáil mo dhá sheachtain amach romham"
+        },
+        "planWeekMonday": {
+          "pitch": "pleanáil do sheachtain gach maidin Dé Luain",
+          "title": "Pleanáil mo sheachtain gach maidin Dé Luain"
+        },
+        "recapFriday": {
+          "pitch": "seol achoimre chugat gach Dé hAoine",
+          "title": "Seol achoimre chugam gach Dé hAoine"
+        },
+        "scanNewsMonday": {
+          "pitch": "déan iniúchadh ar nuacht i do réimse gach maidin Dé Luain",
+          "title": "Déan iniúchadh ar nuacht i mo réimse gach maidin Dé Luain"
+        },
+        "summarizeRepliesEvening": {
+          "pitch": "déan achomair ar an méid a theastaíonn freagra uaidh gach tráthnóna",
+          "title": "Déan achomair ar an méid a theastaíonn freagra uaim gach tráthnóna"
+        }
+      }
+    }
+  },
+  "onboardingFrame": {
+    "stepOf": "Céim {current} as {total}",
+    "steps": {
+      "about": "Fút féin",
+      "brain": "Nasc le soláthraí AI",
+      "email": "Nasc le do ríomhphost",
+      "join": "Fan cothrom le dáta",
+      "notifications": "Fógraí",
+      "privacy": "Cabhraigh le Nod a fheabhsú",
+      "welcome": "Fáilte go Nod"
+    }
+  }
+}

@@ -1,0 +1,65 @@
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  min-height: 64px;
+  padding: 14px 0;
+}
+.setting-row + .setting-row {
+  border-top: 1px solid var(--color-border-secondary);
+}
+.setting-row-text {
+  flex: 1;
+  min-width: 0;
+}
+.setting-row-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.setting-row-description {
+  margin: 2px 0 0;
+  max-width: 560px;
+  color: var(--color-text-tertiary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.setting-row-control {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: 60%;
+}
+.setting-row-stacked {
+  min-height: 0;
+  padding-bottom: 12px;
+}
+.setting-row-description a {
+  display: inline;
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.setting-row-description a:hover {
+  color: var(--link-hover);
+  background: none;
+}
+.setting-row-control svg {
+  flex: none;
+}
+@container account-settings (max-width: 560px) {
+  .setting-row {
+    flex-wrap: wrap;
+    gap: 10px 16px;
+  }
+  .setting-row:not(.setting-row-compact) > .setting-row-control:not(:has(> .switch:only-child)) {
+    flex-basis: 100%;
+    max-width: 100%;
+    justify-content: flex-start;
+  }
+}

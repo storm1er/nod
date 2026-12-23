@@ -1,0 +1,292 @@
+{
+  "automatic": "Automatisk",
+  "backToChat": "Tilbage til chatten",
+  "close": "Luk",
+  "commands": "Kommandoer",
+  "copy": "Kopiér",
+  "goTo": "Gå til {name}",
+  "openPage": "Åbn {name}",
+  "openKey": "↵ Åbn",
+  "pageNotFound": "Denne side er ikke her.",
+  "previewFile": "Forhåndsvisning af {name}",
+  "reconnecting": "Opretter forbindelse igen…",
+  "remove": "Fjern",
+  "settings": "Indstillinger",
+  "sidebar": "Sidepanel",
+  "resizeSidebar": "Ændr størrelsen på sidepanelet",
+  "tryAgain": "Prøv igen",
+  "audioMessage": "Talebesked",
+  "messagesCount": "{count, plural, one {# besked} other {# beskeder}}",
+  "commandsCount": "{count, plural, one {# kommando} other {# kommandoer}}",
+  "navigateKeys": "↑ ↓ Navigér",
+  "noCommands": "Ingen kommandoer fundet.",
+  "noMessagesFound": "Ingen matchende beskeder",
+  "searchHint": "Søg efter ord, navn eller frase.",
+  "searchKeysHelp": "Brug pilene op og ned til at vælge et resultat, Enter til at åbne og Esc til at lukke.",
+  "searchResults": "Søgeresultater",
+  "searching": "Søger…",
+  "searchingMessages": "Søger i beskeder",
+  "skipToContent": "Gå til indholdet",
+  "tryAnotherPhrase": "Prøv et andet ord eller en anden frase.",
+  "useSelectedFile": "Brug den valgte fil i beskeden",
+  "you": "Du",
+  "composer": {
+    "placeholder": "Skriv til {name}…",
+    "sendAnother": "Send en ny besked til {name}…",
+    "attachFiles": "Vedhæft filer",
+    "attachFilesHint": "Vedhæft filer eller indsæt et billede",
+    "cancelReply": "Annuller svar",
+    "checkFailed": "Tjek fejlede",
+    "checking": "Tjekker…",
+    "chooseFileAgain": "Vælg denne fil igen.",
+    "chooseFiles": "Vælg filer",
+    "messageAttachments": "Beskedvedhæftninger",
+    "micCannotRecord": "Denne browser kan ikke optage lyd",
+    "micHoldHint": "Hold nede for at optage\nHøjreklik for mikrofonindstillinger",
+    "micNeedsAttention": "Lyd kræver opmærksomhed",
+    "micPreparing": "Forbereder optagelse",
+    "micRecord": "Optag en talebesked",
+    "micRecordAgain": "Optag igen",
+    "micSettingsHint": "\nHøjreklik for mikrofonindstillinger",
+    "micStopPreview": "Stop og afspil optagelsen",
+    "micWaitingMic": "Venter på mikrofon",
+    "removeFile": "Fjern {name}",
+    "replyCheckFailed": "Svaret kunne ikke tjekkes.",
+    "replyChecking": "Tjekker svarets tilgængelighed…",
+    "retry": "Prøv igen",
+    "retryCheckingFile": "Prøv at tjekke {name} igen",
+    "retryReplyAvailability": "Tjek svarets tilgængelighed igen",
+    "retryUploadingFile": "Prøv at uploade {name} igen",
+    "sendAudio": "Send talebesked",
+    "sendHint": "Enter for at sende. Shift eller Alt plus Enter for en ny linje eller punkt.",
+    "sendHintTouch": "Return for en ny linje eller punkt. Brug sendeknappen{command} for at sende.",
+    "sendHintTouchMac": ", eller Command plus Return,",
+    "sendMessage": "Send besked",
+    "sendingAudio": "Sender lyd",
+    "stopAllWork": "Stop alt arbejde",
+    "uploadFailed": "Upload fejlede",
+    "uploading": "Uploader…",
+    "uploadingFile": "Uploader {name}",
+    "waiting": "Venter…",
+    "waitingToUploadFile": "Venter på at uploade {name}",
+    "writeTo": "Besked til {name}"
+  },
+  "send": "Send",
+  "senderApps": {
+    "emailFromLead": "Du får også e-mails fra",
+    "joinAnd": " og ",
+    "joinComma": ", ",
+    "moreIdeas": "Hvis du vil have flere idéer, så bare spørg mig.",
+    "offerClose": "{count, plural, one {Tilslut den, og jeg kan også hjælpe med, hvad der sker der.} other {Tilslut dem, og jeg kan også hjælpe med, hvad der sker der.}}"
+  },
+  "cancel": "Annuller",
+  "save": "Gem",
+  "edit": "Rediger",
+  "back": "Tilbage",
+  "chat": {
+    "backToLatest": "Til seneste",
+    "backToLatestCount": "Til seneste, {count, plural, one {# nyt svar} other {# nye svar}}",
+    "newReplies": "{count, plural, one {# nyt svar} other {# nye svar}}",
+    "newRepliesPlus": "99+ nye svar",
+    "returnToPrevious": "Tilbage til forrige position",
+    "repeats": "Gentagelser",
+    "statusOnIt": "På sagen…",
+    "statusWaitingForYou": "Venter på Dem",
+    "statusWaiting": "Venter",
+    "statusRequestSent": "Anmodning sendt",
+    "statusSetUp": "Konfigureret",
+    "statusDone": "Færdig",
+    "reconnectModel": "Tilslut Deres model igen for at fortsætte chatten",
+    "chooseModelToStart": "Vælg en model for at starte chatten",
+    "checkingModel": "Tjekker Deres modelforbindelse…",
+    "modelNeedsAttention": "Deres modelforbindelse skal have opmærksomhed: {reason}.",
+    "modelLastFailed": "Deres models sidste anmodning fejlede.",
+    "useModel": "Brug {name}",
+    "skeletonWelcome": "Hvad tænker De på?",
+    "skeletonStill": "Arbejder stadig på det.",
+    "skeletonGettingReady": "Gør klar…",
+    "skeletonOpening": "Åbner Nod…",
+    "preparingFiles": "Forbereder filer…",
+    "waitingToSend": "Venter med at sende…",
+    "openingChat": "Åbner chatten…",
+    "newMessages": "Nye beskeder",
+    "title": "Chat"
+  },
+  "turnStatus": {
+    "queued": "I kø",
+    "running": "Aktiv",
+    "waiting": "Mangler dit svar",
+    "succeeded": "Færdig",
+    "failed": "Kunne ikke gennemføre",
+    "cancelled": "Stoppet"
+  },
+  "loading": "Indlæser…",
+  "retrying": "Prøver igen…",
+  "showAll": "Vis alle {count}",
+  "message": {
+    "attachment": "Vedhæftning",
+    "choiceDismissFailed": "Denne anmodning kunne ikke afvises. Prøv igen.",
+    "choiceSendFailed": "Dit valg kunne ikke sendes. Prøv igen.",
+    "choiceUnavailable": "Dette valg er ikke længere tilgængeligt.",
+    "copied": "Kopieret",
+    "copyCode": "Kopiér kode",
+    "copyMarkdown": "Kopiér som Markdown",
+    "copyMessage": "Kopiér besked",
+    "copyTable": "Kopiér tabel",
+    "copyTextFailed": "Kopiering mislykkedes. Markér teksten og kopiér.",
+    "goToMessage": "Gå til original besked",
+    "goToTask": "Gå til opgave",
+    "image": "Billede",
+    "messageActions": "Beskedhandlinger",
+    "messageCopied": "Besked kopieret",
+    "moreActions": "Flere beskedhandlinger",
+    "nodReacted": "Nod reagerede: {name}",
+    "react": "Reagér",
+    "reactAria": "Reagér på besked",
+    "removeReaction": "Fjern din {name}-reaktion",
+    "reply": "Svar",
+    "replyAria": "Svar på besked",
+    "replyToSelection": "Svar på markering",
+    "replyingTo": "Svar til ",
+    "responding": "{name} svarer",
+    "seeSchedule": "Se plan",
+    "seeSchedules": "Se planer",
+    "yourReaction": "Din reaktion: {name}. Klik for at fjerne",
+    "yourself": "dig selv"
+  },
+  "feedback": {
+    "dismissHint": "Skjul dette tip",
+    "helpShapeNod": "Vær med til at forme Nod",
+    "hintBody": "Fortæl os, hvad der virker, hvad der gik galt, eller hvad du gerne vil se. Vi læser alle beskeder.",
+    "reportBug": "Rapportér fejl"
+  },
+  "reactions": {
+    "chooseReaction": "Vælg reaktion",
+    "loadingEmoji": "Indlæser emoji…",
+    "moreEmoji": "Flere emoji",
+    "quickReactions": "Hurtige reaktioner"
+  },
+  "taskCard": {
+    "details": "Detaljer",
+    "done": "Opgave udført",
+    "failed": "Opgave fejlede",
+    "finishing": "Gør færdig",
+    "fromNodShowRequest": "Fra Nod · Vis anmodning",
+    "needsYou": "Har brug for dig",
+    "open": "Åbn",
+    "reply": "Svar",
+    "running": "Opgave i gang",
+    "seeAnswer": "Se svar",
+    "show": "Vis",
+    "stopped": "Opgave stoppet",
+    "waiting": "Opgave venter"
+  },
+  "boundary": {
+    "body": "Arbejdsområdet kunne ikke vises.",
+    "reload": "Genindlæs Nod",
+    "title": "Lad os prøve igen."
+  },
+  "emoji": {
+    "categories": {
+      "activities": "Aktiviteter",
+      "animalsNature": "Dyr og natur",
+      "flags": "Flag",
+      "foodDrink": "Mad og drikke",
+      "objects": "Genstande",
+      "symbols": "Symboler",
+      "smileysPeople": "Smileys og mennesker",
+      "travelPlaces": "Rejser og steder"
+    },
+    "search": "Søg emoji"
+  },
+  "chatTools": {
+    "goToPage": "Gå til en side, fil eller opgave",
+    "searchChat": "Søg i chatten",
+    "searchCommands": "Søg kommandoer",
+    "searchMessages": "Søg beskeder"
+  },
+  "onboarding": {
+    "suggestions": {
+      "choosing": "Vælger nogle idéer",
+      "fallbackIntro": "Her er én ting, jeg kan gøre lige nu, og to ting, jeg kan blive ved med at gøre for dig. Tryk på en af dem, så går jeg i gang.",
+      "greeting": "Hej! Jeg er Nod. **Fortæl mig, hvad du gerne vil have taget af din tallerken**, eller begynd med en af idéerne nedenfor. Jeg spørger dig, før jeg sender, køber eller sletter noget, du ikke har bedt om.",
+      "greetingNamed": "Hej {name}! Jeg er Nod. **Fortæl mig, hvad du gerne vil have taget af din tallerken**, eller begynd med en af idéerne nedenfor. Jeg spørger dig, før jeg sender, køber eller sletter noget, du ikke har bedt om.",
+      "learnedIntro": "Jeg har kigget på dine seneste {sources} og valgt de to første idéer ud fra, hvad jeg så. Tryk på en, så går jeg i gang.",
+      "reading": "Læser {apps}",
+      "askNow": "Skal jeg gå i gang?",
+      "askOngoing": "Skal jeg sætte det op?",
+      "closingSeveral": "Svar med et tal, så går jeg i gang.",
+      "closingSeveralConnected": "Svar med et tal, eller {more}",
+      "closingSingleConnected": "Eller {more}",
+      "introSeveral": "Her er {count, select, 2 {to} other {tre}} ting, jeg kan hjælpe med:",
+      "introSeveralOpening": "{opening} her er {count, select, 2 {to} other {tre}} ting, jeg kan hjælpe med:",
+      "introSingle": "Jeg kan også {pitch}. {ask}",
+      "introSingleOpening": "{opening} jeg kan også {pitch}. {ask}",
+      "introSingleTitle": "Her er én ting, jeg kan hjælpe med: »{title}«. {ask}",
+      "introSingleTitleOpening": "{opening} her er én ting, jeg kan hjælpe med: »{title}«. {ask}",
+      "moreIdeas": "sig til, hvis du vil have mig til at grave dybere efter flere idéer.",
+      "openingConnected": "Færdig, {app} er tilsluttet. Jeg har lige kigget i den, og",
+      "openingNamed": "Jeg har kigget i din {app}, og",
+      "sourceCalendar": "kalender",
+      "sourceEmail": "e-mail",
+      "tasks": {
+        "briefDay": {
+          "pitch": "give dig en oversigt over din dag hver morgen",
+          "title": "Giv mig en oversigt over min dag hver morgen"
+        },
+        "briefNewEmailMorning": {
+          "pitch": "give dig en oversigt over nye e-mails hver morgen",
+          "title": "Giv mig en oversigt over nye e-mails hver morgen"
+        },
+        "checkBillsMonthly": {
+          "pitch": "tjekke dine regninger for billigere abonnementer hver måned",
+          "title": "Tjek mine regninger for billigere abonnementer hver måned"
+        },
+        "checkInFriday": {
+          "pitch": "give lyd fra dig hver fredag",
+          "title": "Tjek ind hos mig hver fredag"
+        },
+        "draftReplies": {
+          "pitch": "udforme svar, der venter på dig",
+          "title": "Udarbejd svar, der venter på mig"
+        },
+        "findCheaperPlan": {
+          "pitch": "finde en billigere plan for en regning, du betaler",
+          "title": "Find en billigere plan for en regning, jeg betaler"
+        },
+        "planNextTwoWeeks": {
+          "pitch": "planlægge dine næste to uger",
+          "title": "Planlæg mine næste to uger"
+        },
+        "planWeekMonday": {
+          "pitch": "planlægge din uge hver mandag morgen",
+          "title": "Planlæg min uge hver mandag morgen"
+        },
+        "recapFriday": {
+          "pitch": "sende dig en opsummering hver fredag",
+          "title": "Send mig en opsummering hver fredag"
+        },
+        "scanNewsMonday": {
+          "pitch": "gennemgå nyheder i dit område hver mandag",
+          "title": "Gennemgå nyheder i mit område hver mandag"
+        },
+        "summarizeRepliesEvening": {
+          "pitch": "opsummere, hvad der kræver dit svar hver aften",
+          "title": "Opsummer, hvad der kræver mit svar hver aften"
+        }
+      }
+    }
+  },
+  "onboardingFrame": {
+    "stepOf": "Trin {current} af {total}",
+    "steps": {
+      "about": "Om dig",
+      "brain": "Tilslut en AI-udbyder",
+      "email": "Tilslut din e-mail",
+      "join": "Hold dig opdateret",
+      "notifications": "Notifikationer",
+      "privacy": "Hjælp med at gøre Nod bedre",
+      "welcome": "Velkommen til Nod"
+    }
+  }
+}

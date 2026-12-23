@@ -1,10 +1,12 @@
-import { Tooltip } from './tooltip';
+import { Tooltip } from '../ui/tooltip';
 import { useEffect, useId, useRef, useState, type RefObject } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Slider } from '@base-ui/react/slider';
-import { Download, LoaderCircle, Pause, Play, RotateCcw } from './icons';
+import { Download, LoaderCircle, Pause, Play, RotateCcw } from '../ui/icons';
 import { loadAudioWaveform } from '../lib/audio-waveform';
 import type { ImagePreview } from './attachment-images';
-import { Button } from './ui';
+import { Button } from '../ui/ui';
+import './audio-player.css';
 
 function audioTime(seconds: number) {
   const value = Math.max(0, Math.floor(seconds));
@@ -20,6 +22,7 @@ export function AudioControls({
   onDuration?(duration: number): void;
   container: RefObject<HTMLDivElement | null>;
 }) {
+  const { t } = useTranslation('common');
   const audio = useRef<HTMLAudioElement>(null);
   const frame = useRef(0);
   const clip = useId();
@@ -92,7 +95,11 @@ export function AudioControls({
     setCurrent(element.currentTime);
   };
   const progress = duration ? Math.min(1, current / duration) : 0;
-  const playLabel = failed ? 'Retry audio' : playing ? 'Pause audio' : 'Play audio';
+  const playLabel = failed
+    ? t('audioPlayer.retryAudio')
+    : playing
+      ? t('audioPlayer.pauseAudio')
+      : t('audioPlayer.playAudio');
   const bars = peaks ? (
     peaks.map((peak, index) => (
       <rect key={index} x={index * 5} y={24 - peak * 16} width="3" height={peak * 32} rx="1.5" />
@@ -190,8 +197,10 @@ export function AudioControls({
           </svg>
           <Slider.Thumb
             className="audio-player-position"
-            aria-label="Seek audio"
-            getAriaValueText={() => `${audioTime(current)} of ${audioTime(duration)}`}
+            aria-label={t('audioPlayer.seekAudio')}
+            getAriaValueText={() =>
+              t('voiceRecorder.timeOf', { current: audioTime(current), total: audioTime(duration) })
+            }
             onKeyDown={(event) => {
               if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
               event.preventDefault();
@@ -203,18 +212,21 @@ export function AudioControls({
       <div className="audio-player-info">
         <span
           className="audio-player-time"
-          aria-label={`${audioTime(current)} of ${audioTime(duration)}`}
+          aria-label={t('voiceRecorder.timeOf', {
+            current: audioTime(current),
+            total: audioTime(duration),
+          })}
         >
           <span className="audio-player-current">{audioTime(current)}</span>
           <span className="audio-player-separator"> / </span>
           <span className="audio-player-total">{duration ? audioTime(duration) : '–:––'}</span>
         </span>
-        <Tooltip content="Change playback speed">
+        <Tooltip content={t('audioPlayer.changeSpeed')}>
           <button
             type="button"
             className="audio-player-rate"
             disabled={failed}
-            aria-label={`Playback speed ${rate}×. Change speed`}
+            aria-label={t('audioPlayer.speedAria', { rate })}
             onClick={() => {
               const speeds = [1, 1.25, 1.5, 2, 0.75];
               if (audio.current)
@@ -228,15 +240,21 @@ export function AudioControls({
           variant="ghost"
           size="icon"
           className="audio-player-download"
-          title="Download audio"
-          render={<a href={item.url} download={item.name} aria-label={`Download ${item.name}`} />}
+          title={t('audioPlayer.downloadAudio')}
+          render={
+            <a
+              href={item.url}
+              download={item.name}
+              aria-label={t('audioPlayer.downloadName', { name: item.name })}
+            />
+          }
         >
           <Download size={16} aria-hidden="true" />
         </Button>
       </div>
       {failed && (
         <p className="audio-player-error" role="status">
-          Audio unavailable. Retry or download the file.
+          {t('audioPlayer.unavailable')}
         </p>
       )}
     </>

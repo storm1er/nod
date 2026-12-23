@@ -1,10 +1,16 @@
 import type { ChannelProvider, ChannelSetupSummary, Connection } from '../../shared/contracts';
+import i18n from './i18n';
 import { integrationMetadata } from '../../shared/integrations';
 
 export function connectionGroups(connections: Connection[], catalog: Connection[] = []) {
   const knownServices = new Set(connections.map((connection) => connection.slug));
   const catalogServices = new Map(catalog.map((service) => [service.slug, service]));
   const groups = new Map<string, Connection[]>();
+  const catalogOrder = new Map<string, number>();
+  catalog.forEach((service, index) => {
+    const key = service.slug.replace(/_mcp$/, '');
+    if (!catalogOrder.has(key)) catalogOrder.set(key, index);
+  });
   for (const connection of [
     ...connections.map((connection) => {
       const service = catalogServices.get(connection.slug);
@@ -23,7 +29,10 @@ export function connectionGroups(connections: Connection[], catalog: Connection[
     group.push(connection);
     groups.set(key, group);
   }
-  return [...groups].map(([key, variants]) => {
+  const ordered = [...groups].sort(
+    ([left], [right]) => (catalogOrder.get(left) ?? -1) - (catalogOrder.get(right) ?? -1),
+  );
+  return ordered.map(([key, variants]) => {
     const base = variants.find((connection) => connection.slug === key);
     const configured = variants.filter((connection) => connection.status !== 'not_configured');
     const primary =
@@ -62,8 +71,11 @@ export function connectionGroups(connections: Connection[], catalog: Connection[
 
 export function connectionIssue(connection: Connection) {
   if (connection.slug === 'notion_mcp')
-    return connection.disconnectPending ? 'Removal needs retry' : 'Connect Notion again';
-  if (connection.status !== 'connected' || connection.reconnectRequired) return 'Sign-in required';
+    return connection.disconnectPending
+      ? i18n.t('settings:apps.removalRetry')
+      : i18n.t('settings:apps.notionAgain');
+  if (connection.status !== 'connected' || connection.reconnectRequired)
+    return i18n.t('settings:apps.titleSignInRequired');
   return null;
 }
 

@@ -46,6 +46,7 @@ import {
 import { untrustedBlock } from '../src/shared/untrusted.ts';
 import { fakeComputer, fakeWorkspace } from './runtime-fixtures.ts';
 import { BrowserActionError } from '../src/ports/computer.ts';
+import { ScheduledAppReadError } from '../src/ports/integrations.ts';
 import { createMailCheck } from '../src/server/mail-check.ts';
 import type { MemoryCurator } from '../src/ports/memory-curator.ts';
 import { createMemoryRecall } from '../src/server/memory-recall.ts';
@@ -815,6 +816,23 @@ test('final visual delivery finishes only for a new delivered result', async () 
         : { text: 'A necessary unfinished-work explanation.', presentation: undefined },
     );
   }
+});
+
+test('a task finished by a visual alone never reports its title as the result', async () => {
+  const visual: Presentation = {
+    version: 1,
+    type: 'diagram',
+    title: 'Synthetic result',
+    sources: [],
+    nodes: [{ id: 'one', label: 'Synthetic node' }],
+    edges: [],
+  };
+  const { result } = await taskFixture(async (tools, emit) => {
+    await call(tools, 'send_message', { text: '', presentation: visual, intent: 'final' });
+    emit({ type: 'final', text: '' });
+  });
+  assert.equal(result.status, 'succeeded');
+  assert.equal(result.completed, undefined);
 });
 
 test('an owner message steered during final delivery keeps the newer request active', async () => {
@@ -2747,16 +2765,39 @@ test('browser checks retain successful named checkbox choices only on their page
   assert.deepEqual(seen.find(({ selector }) => selector === '@other-save')?.typed, []);
 });
 
-test('links navigate without a check unless they send a known form', async () => {
+test('a link skips the check only when the browser reports its address, and an option never skips it', async () => {
   const seen: string[] = [];
+  let focused = '';
   const url = 'https://example.com/results';
+  const areas = [
+    { role: 'group', name: 'Actions' },
+    { role: 'region', name: 'Details' },
+  ];
   const pages = new Map<string, Record<string, unknown>>([
-    ['@link', { controls: [{ role: 'link', name: 'Click here' }], submits: 'unknown' }],
+    [
+      '@link',
+      { controls: [{ role: 'link', name: 'Click here' }], submits: 'unknown', navigates: true },
+    ],
+    ['@area-link', { controls: [{ role: 'link', name: 'Next' }, ...areas], navigates: true }],
+    ['@tab', { controls: [{ role: 'tab', name: 'Reviews' }, ...areas] }],
     [
       '@form-link',
       {
         controls: [{ role: 'link', name: 'Continue' }],
         submits: { method: 'POST', to: 'https://example.com/book' },
+        navigates: true,
+      },
+    ],
+    ['@script-link', { controls: [{ role: 'link', name: 'Send' }] }],
+    ['@unread-link', { controls: [{ role: 'link', name: 'Send' }], submits: 'unknown' }],
+    ['@area-script-link', { controls: [{ role: 'link', name: 'Send' }, ...areas] }],
+    ['@option', { controls: [{ role: 'option', name: 'Anyone with the link' }] }],
+    ['@area-option', { controls: [{ role: 'option', name: 'Anyone with the link' }, ...areas] }],
+    [
+      '@row-link',
+      {
+        controls: [{ role: 'link', name: 'Delete' }, ...areas, { role: 'row', name: 'Invoice 7' }],
+        navigates: true,
       },
     ],
     ['@button', { controls: [{ role: 'button', name: 'Click here' }], submits: 'unknown' }],
@@ -2765,6 +2806,274 @@ test('links navigate without a check unless they send a known form', async () =>
     async (tools) => {
       for (const selector of pages.keys())
         await call(tools, 'browser', { action: 'click', selector });
+      for (const selector of ['@link', '@script-link', '@row-link']) {
+        focused = selector;
+        await call(tools, 'browser', { action: 'press', key: 'Space' });
+      }
+    },
+    {
+      browserStep: async ({ step }) => {
+        seen.push(step.selector ?? `${step.action} ${focused}`);
+        return 'run';
+      },
+    },
+    {
+      computer: fakeComputer({
+        currentPage: async (_id, step) => ({
+          origin: 'https://example.com',
+          url,
+          ...pages.get(step?.selector ?? focused),
+        }),
+        act: async () => ({ url, text: 'Synthetic page' }),
+      }),
+    },
+  );
+  assert.deepEqual(seen, [
+    '@form-link',
+    '@script-link',
+    '@unread-link',
+    '@area-script-link',
+    '@option',
+    '@area-option',
+    '@row-link',
+    '@button',
+    'press @script-link',
+    'press @row-link',
+  ]);
+});
+
+test('text typed before an address change stays visible, marked with that address, until the path or document changes', async () => {
+  const site = 'https://bank.example.test';
+  const details = `${site}/app#/transfer/details`;
+  const confirm = `${site}/app#/transfer/confirm`;
+  const saved = `${site}/app?draft=42#/transfer/details`;
+  let url = details;
+  let document = 'first';
+  const seen: Array<{ selector?: string; typed: string[]; typedEarlier: unknown }> = [];
+  const moves: Record<string, () => void> = {
+    '@next': () => (url = confirm),
+    '@bold': () => (url = saved),
+    '@reopen': () => {
+      url = details;
+      document = 'second';
+    },
+    '@home': () => (url = `${site}/home`),
+    '@app': () => (url = details),
+  };
+  await taskFixture(
+    async (tools) => {
+      const click = (selector: string) => call(tools, 'browser', { action: 'click', selector });
+      const fill = (text: string) =>
+        call(tools, 'browser', { action: 'fill', selector: '@field', text });
+      await call(tools, 'browser', { action: 'open', url });
+      await fill('DE00 SYNTHETIC');
+      await fill('500');
+      await click('@next');
+      await fill('Rent');
+      await click('@confirm');
+      await call(tools, 'browser', { action: 'back' });
+      await click('@confirm');
+      await click('@bold');
+      await click('@confirm');
+      await click('@reopen');
+      await click('@confirm');
+      await fill('900');
+      await click('@next');
+      await click('@home');
+      await click('@app');
+      await click('@confirm');
+    },
+    {
+      browserStep: async ({ step, typed, typedEarlier }) => {
+        if (step.selector === '@confirm')
+          seen.push({ selector: step.selector, typed: [...typed], typedEarlier });
+        return 'run';
+      },
+    },
+    {
+      computer: fakeComputer({
+        currentPage: async () => ({ origin: site, url, document }),
+        act: async (_id, step) => {
+          if (step.action === 'back') url = details;
+          else moves[('selector' in step && step.selector) || '']?.();
+          return { url, text: 'Synthetic bank' };
+        },
+      }),
+    },
+  );
+  const transfer = [
+    { address: details, text: 'DE00 SYNTHETIC' },
+    { address: details, text: '500' },
+  ];
+  const all = [...transfer, { address: confirm, text: 'Rent' }];
+  assert.deepEqual(seen, [
+    { selector: '@confirm', typed: ['Rent'], typedEarlier: transfer },
+    { selector: '@confirm', typed: [], typedEarlier: all },
+    { selector: '@confirm', typed: [], typedEarlier: all },
+    { selector: '@confirm', typed: [], typedEarlier: [] },
+    { selector: '@confirm', typed: [], typedEarlier: [] },
+  ]);
+});
+
+test('a draft is checked with its own typing across address rewrites and named areas do not force a check', async () => {
+  let url = 'https://mail.example.test/mail/u/0/#inbox?compose=first';
+  const seen: Array<{ selector?: string; typed: string[] }> = [];
+  const page = { role: 'RootWebArea', name: 'Inbox - Mail' };
+  const draft = [{ role: 'dialog', name: 'New Message' }, page];
+  const controls = new Map([
+    ['@body', [{ role: 'textbox', name: 'Message Body' }, ...draft]],
+    [
+      '@to',
+      [
+        { role: 'combobox', name: 'To recipients' },
+        { role: 'group', name: 'Recipients' },
+        ...draft,
+      ],
+    ],
+    [
+      '@inside-button',
+      [
+        { role: 'textbox', name: 'Quantity' },
+        { role: 'group', name: 'Size' },
+        { role: 'button', name: 'Buy' },
+      ],
+    ],
+    ['@thread', [{ role: 'checkbox', name: '' }, { role: 'row', name: 'Sam, Lunch' }, page]],
+    [
+      '@select',
+      [{ role: 'checkbox', name: 'Select' }, { role: 'region', name: 'Conversations' }, page],
+    ],
+    ['@star', [{ role: 'checkbox', name: 'Starred' }, page]],
+    [
+      '@other-draft',
+      [{ role: 'link', name: 'Draft to Ann' }, { role: 'region', name: 'Drafts' }, page],
+    ],
+    ['@compose', [{ role: 'button', name: 'Compose' }, page]],
+    ['@send', [{ role: 'button', name: 'Send' }, ...draft]],
+  ]);
+  const moves: Record<string, string> = {
+    '@compose': 'https://mail.example.test/mail/u/0/#inbox?compose=new',
+    '@send': 'https://mail.example.test/mail/u/0/#inbox',
+    '@other-draft': 'https://mail.example.test/mail/u/0/#drafts?compose=ann',
+  };
+  await taskFixture(
+    async (tools) => {
+      await call(tools, 'browser', { action: 'open', url });
+      await call(tools, 'browser', { action: 'fill', selector: '@subject', text: 'Old subject' });
+      await call(tools, 'browser', {
+        action: 'type',
+        selector: '@body',
+        text: 'Old draft line\nOld closing',
+      });
+      await call(tools, 'browser', { action: 'click', selector: '@compose' });
+      await call(tools, 'browser', { action: 'click', selector: '@body' });
+      await call(tools, 'browser', { action: 'click', selector: '@to' });
+      await call(tools, 'browser', { action: 'click', selector: '@inside-button' });
+      await call(tools, 'browser', { action: 'click', selector: '@thread' });
+      await call(tools, 'browser', { action: 'fill', selector: '@to', text: 'sam@example.test' });
+      url = 'https://mail.example.test/mail/u/0/#inbox?compose=saved';
+      await call(tools, 'browser', { action: 'press', selector: '@to', key: 'Tab' });
+      await call(tools, 'browser', { action: 'fill', selector: '@subject', text: 'New subject' });
+      await call(tools, 'browser', {
+        action: 'type',
+        selector: '@body',
+        text: 'Hello Sam,\nSee you tomorrow.',
+      });
+      await call(tools, 'browser', { action: 'click', selector: '@send' });
+      await call(tools, 'browser', { action: 'press', selector: '@select', key: 'e' });
+      await call(tools, 'browser', { action: 'press', selector: '@star', key: 's' });
+      await call(tools, 'browser', { action: 'fill', selector: '@subject', text: 'First secret' });
+      await call(tools, 'browser', {
+        action: 'open',
+        url: 'https://mail.example.test/mail/u/0/#inbox?compose=second',
+      });
+      await call(tools, 'browser', { action: 'click', selector: '@send' });
+      await call(tools, 'browser', { action: 'fill', selector: '@subject', text: 'Second secret' });
+      await call(tools, 'browser', { action: 'back' });
+      await call(tools, 'browser', { action: 'click', selector: '@send' });
+      await call(tools, 'browser', { action: 'fill', selector: '@subject', text: 'Third secret' });
+      await call(tools, 'browser', { action: 'click', selector: '@other-draft' });
+      await call(tools, 'browser', { action: 'click', selector: '@send' });
+    },
+    {
+      browserStep: async ({ step, typed }) => {
+        seen.push({ selector: step.selector, typed: [...typed] });
+        return 'run';
+      },
+    },
+    {
+      computer: fakeComputer({
+        currentPage: async (_id, step) => ({
+          origin: new URL(url).origin,
+          url,
+          controls: controls.get(step?.selector ?? ''),
+          ...(step?.selector === '@other-draft' ? { navigates: true } : {}),
+        }),
+        act: async (_id, step) => {
+          if (step.action === 'open') url = step.url ?? url;
+          else if (step.action === 'back')
+            url = 'https://mail.example.test/mail/u/0/#inbox?compose=first';
+          else url = moves[('selector' in step && step.selector) || ''] ?? url;
+          return { url, text: 'Synthetic mail' };
+        },
+      }),
+    },
+  );
+  assert.deepEqual(seen, [
+    { selector: '@body', typed: ['Old subject'] },
+    { selector: '@compose', typed: ['Old subject', 'Old draft line\nOld closing'] },
+    { selector: '@inside-button', typed: [] },
+    { selector: '@thread', typed: [] },
+    { selector: '@to', typed: ['sam@example.test'] },
+    { selector: '@body', typed: ['sam@example.test', 'New subject'] },
+    {
+      selector: '@send',
+      typed: ['sam@example.test', 'New subject', 'Hello Sam,\nSee you tomorrow.'],
+    },
+    { selector: '@select', typed: [] },
+    { selector: '@star', typed: ['e'] },
+    { selector: '@send', typed: [] },
+    { selector: '@send', typed: [] },
+    { selector: '@send', typed: [] },
+  ]);
+});
+
+test('wrapped switches, checkboxes and radios still go through browserStep while wrapped textboxes and comboboxes skip it', async () => {
+  const url = 'https://mail.example.test/settings';
+  const seen: string[] = [];
+  const page = { role: 'RootWebArea', name: 'Settings - Mail' };
+  const controls = new Map([
+    [
+      '@switch',
+      [{ role: 'switch', name: 'Auto-forwarding' }, { role: 'region', name: 'Forwarding' }, page],
+    ],
+    [
+      '@checkbox',
+      [{ role: 'checkbox', name: 'Allow external' }, { role: 'dialog', name: 'Permissions' }, page],
+    ],
+    [
+      '@radio',
+      [{ role: 'radio', name: 'Delete immediately' }, { role: 'group', name: 'Retention' }, page],
+    ],
+    ['@unwrapped-checkbox', [{ role: 'checkbox', name: 'Only unread' }]],
+    [
+      '@body',
+      [{ role: 'textbox', name: 'Message Body' }, { role: 'dialog', name: 'New Message' }, page],
+    ],
+    [
+      '@to',
+      [{ role: 'combobox', name: 'To recipients' }, { role: 'dialog', name: 'New Message' }, page],
+    ],
+  ]);
+  await taskFixture(
+    async (tools) => {
+      await call(tools, 'browser', { action: 'open', url });
+      await call(tools, 'browser', { action: 'click', selector: '@switch' });
+      await call(tools, 'browser', { action: 'check', selector: '@checkbox' });
+      await call(tools, 'browser', { action: 'click', selector: '@radio' });
+      await call(tools, 'browser', { action: 'check', selector: '@unwrapped-checkbox' });
+      await call(tools, 'browser', { action: 'click', selector: '@body' });
+      await call(tools, 'browser', { action: 'click', selector: '@to' });
     },
     {
       browserStep: async ({ step }) => {
@@ -2775,15 +3084,253 @@ test('links navigate without a check unless they send a known form', async () =>
     {
       computer: fakeComputer({
         currentPage: async (_id, step) => ({
-          origin: 'https://example.com',
+          origin: new URL(url).origin,
           url,
-          ...pages.get(step?.selector ?? ''),
+          controls: controls.get(step?.selector ?? ''),
         }),
-        act: async () => ({ url, text: 'Synthetic page' }),
+        act: async () => ({ url, text: 'Synthetic settings' }),
       }),
     },
   );
-  assert.deepEqual(seen, ['@form-link', '@button']);
+  assert.deepEqual(seen, ['@switch', '@checkbox', '@radio']);
+});
+
+test('wrapped select controls go through browserStep while unwrapped select and wrapped combobox clicks skip it', async () => {
+  const url = 'https://mail.example.test/settings';
+  const seen: Array<{ action: string; selector?: string; text?: string }> = [];
+  const page = { role: 'RootWebArea', name: 'Settings - Mail' };
+  const controls = new Map([
+    [
+      '@retention',
+      [{ role: 'combobox', name: 'Retention period' }, { role: 'region', name: 'Retention' }, page],
+    ],
+    [
+      '@role',
+      [{ role: 'listbox', name: 'Member role' }, { role: 'dialog', name: 'Permissions' }, page],
+    ],
+    ['@unwrapped-sort', [{ role: 'combobox', name: 'Sort by' }]],
+    [
+      '@to',
+      [{ role: 'combobox', name: 'To recipients' }, { role: 'dialog', name: 'New Message' }, page],
+    ],
+  ]);
+  await taskFixture(
+    async (tools) => {
+      await call(tools, 'browser', { action: 'open', url });
+      await call(tools, 'browser', { action: 'select', selector: '@retention', text: '30 days' });
+      await call(tools, 'browser', { action: 'select', selector: '@role', text: 'Admin' });
+      await call(tools, 'browser', {
+        action: 'select',
+        selector: '@unwrapped-sort',
+        text: 'Newest',
+      });
+      await call(tools, 'browser', { action: 'click', selector: '@to' });
+    },
+    {
+      browserStep: async ({ step }) => {
+        seen.push({
+          action: step.action,
+          selector: step.selector,
+          text: 'text' in step ? step.text : undefined,
+        });
+        return 'run';
+      },
+    },
+    {
+      computer: fakeComputer({
+        currentPage: async (_id, step) => ({
+          origin: new URL(url).origin,
+          url,
+          controls: controls.get(step?.selector ?? ''),
+        }),
+        act: async () => ({ url, text: 'Synthetic settings' }),
+      }),
+    },
+  );
+  assert.deepEqual(seen, [
+    { action: 'select', selector: '@retention', text: '30 days' },
+    { action: 'select', selector: '@role', text: 'Admin' },
+  ]);
+});
+
+test('wrapped select preserves typed text and selected value when autosave rewrites the URL hash or query on the same path, but clears on path change', async () => {
+  let url = 'https://mail.example.test/mail/u/0/#inbox?compose=new';
+  const seen: Array<{ action: string; selector?: string; typed: string[] }> = [];
+  const page = { role: 'RootWebArea', name: 'Inbox - Mail' };
+  const draft = [{ role: 'dialog', name: 'New Message' }, page];
+  const controls = new Map([
+    ['@to', [{ role: 'combobox', name: 'To recipients' }, ...draft]],
+    ['@from', [{ role: 'combobox', name: 'From' }, ...draft]],
+    ['@account', [{ role: 'combobox', name: 'Switch account' }, ...draft]],
+    ['@send', [{ role: 'button', name: 'Send' }, ...draft]],
+  ]);
+  await taskFixture(
+    async (tools) => {
+      await call(tools, 'browser', { action: 'open', url });
+      await call(tools, 'browser', { action: 'fill', selector: '@to', text: 'sam@example.test' });
+      await call(tools, 'browser', {
+        action: 'select',
+        selector: '@from',
+        text: 'billing@example.test',
+      });
+      await call(tools, 'browser', { action: 'click', selector: '@send' });
+      await call(tools, 'browser', { action: 'fill', selector: '@to', text: 'pat@example.test' });
+      await call(tools, 'browser', {
+        action: 'select',
+        selector: '@account',
+        text: 'Secondary inbox',
+      });
+      await call(tools, 'browser', { action: 'click', selector: '@send' });
+    },
+    {
+      browserStep: async ({ step, typed }) => {
+        seen.push({ action: step.action, selector: step.selector, typed: [...typed] });
+        return 'run';
+      },
+    },
+    {
+      computer: fakeComputer({
+        currentPage: async (_id, step) => ({
+          origin: new URL(url).origin,
+          url,
+          controls: controls.get(step?.selector ?? ''),
+        }),
+        act: async (_id, step) => {
+          if (step.action === 'select' && step.selector === '@from')
+            url = 'https://mail.example.test/mail/u/0/?draft=42#inbox?compose=saved';
+          else if (step.action === 'select' && step.selector === '@account')
+            url = 'https://mail.example.test/mail/u/1/#inbox';
+          return { url, text: 'Synthetic mail' };
+        },
+      }),
+    },
+  );
+  assert.deepEqual(seen, [
+    { action: 'select', selector: '@from', typed: ['sam@example.test'] },
+    {
+      action: 'click',
+      selector: '@send',
+      typed: ['sam@example.test', 'billing@example.test'],
+    },
+    {
+      action: 'select',
+      selector: '@account',
+      typed: ['sam@example.test', 'billing@example.test', 'pat@example.test'],
+    },
+    { action: 'click', selector: '@send', typed: [] },
+  ]);
+});
+
+test('Tab preserves typed text when draft save rewrites the URL hash on the same path, but navigation still clears it', async () => {
+  let url = 'https://mail.example.test/mail/u/0/#inbox?compose=new';
+  const seen: Array<{ action: string; selector?: string; typed: string[] }> = [];
+  const page = { role: 'RootWebArea', name: 'Inbox - Mail' };
+  const draft = [{ role: 'dialog', name: 'New Message' }, page];
+  const controls = new Map([
+    ['@to', [{ role: 'combobox', name: 'To recipients' }, ...draft]],
+    ['@subject', [{ role: 'textbox', name: 'Subject' }, ...draft]],
+    ['@send', [{ role: 'button', name: 'Send' }, ...draft]],
+    ['@other-draft', [{ role: 'link', name: 'Other draft' }, page]],
+  ]);
+  await taskFixture(
+    async (tools) => {
+      await call(tools, 'browser', { action: 'open', url });
+      await call(tools, 'browser', { action: 'fill', selector: '@to', text: 'sam@example.test' });
+      await call(tools, 'browser', { action: 'press', selector: '@to', key: 'Tab' });
+      await call(tools, 'browser', {
+        action: 'fill',
+        selector: '@subject',
+        text: 'Quarterly update',
+      });
+      await call(tools, 'browser', { action: 'press', selector: '@subject', key: 'Shift+Tab' });
+      await call(tools, 'browser', { action: 'click', selector: '@send' });
+      await call(tools, 'browser', { action: 'fill', selector: '@to', text: 'alex@example.test' });
+      await call(tools, 'browser', { action: 'click', selector: '@other-draft' });
+      await call(tools, 'browser', { action: 'click', selector: '@send' });
+      await call(tools, 'browser', { action: 'fill', selector: '@to', text: 'pat@example.test' });
+      await call(tools, 'browser', { action: 'press', selector: '@subject', key: 'Tab' });
+      await call(tools, 'browser', { action: 'click', selector: '@send' });
+    },
+    {
+      browserStep: async ({ step, typed }) => {
+        seen.push({ action: step.action, selector: step.selector, typed: [...typed] });
+        return 'run';
+      },
+    },
+    {
+      computer: fakeComputer({
+        currentPage: async (_id, step) => ({
+          origin: new URL(url).origin,
+          url,
+          controls: controls.get(step?.selector ?? ''),
+          ...(step?.selector === '@other-draft' ? { navigates: true } : {}),
+        }),
+        act: async (_id, step) => {
+          if (step.action === 'press' && step.key === 'Tab' && step.selector === '@to')
+            url = 'https://mail.example.test/mail/u/0/#inbox?compose=draft-1';
+          else if (step.action === 'press' && step.key === 'Shift+Tab')
+            url = 'https://mail.example.test/mail/u/0/#inbox?compose=draft-2';
+          else if (step.action === 'click' && step.selector === '@other-draft')
+            url = 'https://mail.example.test/mail/u/0/#drafts?compose=other';
+          else if (step.action === 'press' && step.key === 'Tab' && step.selector === '@subject')
+            url = 'https://mail.example.test/mail/u/1/#inbox';
+          return { url, text: 'Synthetic mail' };
+        },
+      }),
+    },
+  );
+  assert.deepEqual(seen, [
+    { action: 'press', selector: '@to', typed: ['sam@example.test'] },
+    { action: 'press', selector: '@subject', typed: ['sam@example.test', 'Quarterly update'] },
+    { action: 'click', selector: '@send', typed: ['sam@example.test', 'Quarterly update'] },
+    { action: 'click', selector: '@send', typed: [] },
+    { action: 'press', selector: '@subject', typed: ['pat@example.test'] },
+    { action: 'click', selector: '@send', typed: [] },
+  ]);
+});
+
+test('accept_dialog keeps typed text on a page with query and hash after a checked click opens a dialog', async () => {
+  const url = 'https://shop.example.test/checkout?cart=9#confirm';
+  const seen: Array<{ action: string; typed: string[]; dialog?: string }> = [];
+  let dialogOpen = false;
+  await taskFixture(
+    async (tools) => {
+      await call(tools, 'browser', { action: 'open', url });
+      await call(tools, 'browser', { action: 'fill', selector: '@note', text: 'Leave at door' });
+      await call(tools, 'browser', { action: 'click', selector: '@pay' });
+      await call(tools, 'browser', { action: 'accept_dialog' });
+    },
+    {
+      browserStep: async ({ step, page, typed }) => {
+        seen.push({ action: step.action, typed: [...typed], dialog: page.dialog });
+        return 'run';
+      },
+    },
+    {
+      computer: fakeComputer({
+        currentPage: async (_id, step) => ({
+          origin: new URL(url).origin,
+          url,
+          ...(step?.action === 'accept_dialog' && dialogOpen ? { dialog: 'Place order?' } : {}),
+        }),
+        act: async (_id, step) => {
+          if (step.action === 'click') {
+            dialogOpen = true;
+            return {
+              url,
+              text: 'A confirm dialog blocks the page: "Place order?". Use accept_dialog {text?} or dismiss_dialog.',
+            };
+          }
+          if (step.action === 'accept_dialog') dialogOpen = false;
+          return { url, text: 'Order placed' };
+        },
+      }),
+    },
+  );
+  assert.deepEqual(seen, [
+    { action: 'click', typed: ['Leave at door'], dialog: undefined },
+    { action: 'accept_dialog', typed: ['Leave at door'], dialog: 'Place order?' },
+  ]);
 });
 
 test('browser_run executes multi-step scripts with isolation, Trust checks, diffs, step limits and non-catchable approval pauses', async () => {
@@ -4163,7 +4710,11 @@ test(
 test('memory planning bounds pasted requests and recent owner messages', async () => {
   const longText = (start: string, middle: string, end: string) =>
     `${start}${'a'.repeat(16_000)}${middle}${'b'.repeat(16_000)}${end}`;
-  const request = longText('Current question: ', 'MIDDLE_CURRENT', ' Current closing question.');
+  const request = longText(
+    'Current amber light question: ',
+    'MIDDLE_CURRENT',
+    ' Current closing question.',
+  );
   const previous = longText('Earlier request: ', 'MIDDLE_PREVIOUS', ' Earlier closing request.');
   const audio = longText('Audio caption: ', 'MIDDLE_AUDIO', ' Audio closing transcript.');
   const pool = { query: async () => ({ rows: [] }) } as unknown as Pool;
@@ -4198,33 +4749,9 @@ test('memory planning bounds pasted requests and recent owner messages', async (
     ],
     signal: new AbortController().signal,
   } as Parameters<typeof recall.prepare>[0]);
-  assert.equal(brief?.facts[0]?.path, path);
-  assert.equal(inputs.length, 2);
-  const input = inputs[0] as { request: string; recent: Array<{ text: string }> };
-  const ranking = inputs[1] as { request: string; mode: string; notes: Array<{ path: string }> };
-  assert.ok(input.request.length <= 4_000);
-  assert.equal(input.recent.length, 3);
-  assert.ok(input.recent.every(({ text }) => text.length <= 1_200));
-  assert.ok(input.recent.every((message) => !('audioCaption' in message)));
-  assert.ok(input.request.startsWith('Current question: '));
-  assert.ok(input.request.endsWith(' Current closing question.'));
-  assert.ok(input.request.includes('\n[Middle of message omitted]\n'));
-  for (const message of input.recent) {
-    assert.ok(message.text.includes('\n[Middle of message omitted]\n'));
-  }
-  for (const message of input.recent.slice(0, 2)) {
-    assert.ok(message.text.startsWith('Earlier request: '));
-    assert.ok(message.text.endsWith(' Earlier closing request.'));
-  }
-  assert.ok(input.recent[2].text.startsWith('Audio caption: '));
-  assert.ok(input.recent[2].text.endsWith(' Audio closing transcript.'));
-  assert.ok(!JSON.stringify(input).includes('MIDDLE_'));
-  assert.equal(ranking.request, input.request);
-  assert.equal(ranking.mode, 'recall');
-  assert.deepEqual(
-    ranking.notes.map(({ path: notePath }) => notePath),
-    [path],
-  );
+  assert.equal(inputs.length, 0);
+  assert.ok(brief);
+  assert.ok(brief.searches.every((search) => search.query.length <= 220));
 });
 
 test('memory selection spend reaches the session check-in before the agent opens', async () => {
@@ -4361,6 +4888,259 @@ test('delegated tool failure limits do not stop the parent or carry into another
   assert.equal(result.result.status, 'succeeded');
 });
 
+test('a scheduled run fails when no app read worked and succeeds once one did', async () => {
+  const briefing = (
+    failing: Record<string, boolean | 'once' | 'then rejected' | 'rejected'>,
+    steps: string[],
+    end: 'final' | 'completed' | 'plain' = 'final',
+    overrides: Partial<RuntimeContext> = { background: true, scheduledRun: true },
+  ) =>
+    fixture(
+      async (tools, emit) => {
+        for (const step of steps)
+          await (
+            step === 'usage'
+              ? call(tools, 'nod', { action: 'usage_get', args: {} })
+              : step === 'mcp'
+                ? call(tools, 'mcp__records__search', {})
+                : call(tools, 'apps', { action: step, args: {} })
+          ).catch(() => {});
+        if (end !== 'plain')
+          await call(tools, 'send_message', {
+            text: 'Synthetic briefing.',
+            intent: 'final',
+            ...(end === 'completed' ? { scheduleCompleted: true } : {}),
+          }).catch(() => {});
+        const text = end === 'plain' ? 'Synthetic Gmail could not be read.' : '';
+        emit({ type: 'message_start' });
+        emit({ type: 'final', text });
+        emit({ type: 'message_end', status: 'succeeded' });
+      },
+      {
+        mcpServers: [
+          {
+            name: 'records',
+            service: 'records',
+            connectionId: 'records-account',
+            pathId: 'records-path',
+            accountName: 'Fixture',
+            tools: [{ name: 'search', inputSchema: { type: 'object' } }],
+          },
+        ],
+        ...overrides,
+        integration: async (action, args, _signal, admit) => {
+          const key = action === 'CONNECTED_MCP_CALL' ? String(args.tool) : action;
+          await admit?.(false, !key.includes('SEND'));
+          const refused = failing[key];
+          if (refused === 'rejected')
+            return { status: 'rejected', code: 'invalid_search_arguments', message: 'No request.' };
+          if (refused === 'once') delete failing[key];
+          if (refused === 'then rejected') failing[key] = 'rejected';
+          if (refused !== undefined)
+            throw new ScheduledAppReadError(
+              `HTTP 401: Synthetic ${key} sign-in expired.`,
+              refused === true,
+            );
+          return { items: [] };
+        },
+      },
+    );
+
+  for (const end of ['final', 'plain'] as const)
+    for (const steps of [
+      ['SEARCH_TOOLS', 'GMAIL_FETCH_EMAILS'],
+      ['GMAIL_FETCH_EMAILS', 'SLACK_SEND_MESSAGE'],
+      ['SLACK_SEND_MESSAGE', 'GMAIL_FETCH_EMAILS'],
+    ]) {
+      const unread = await briefing({ GMAIL_FETCH_EMAILS: false }, steps, end);
+      assert.equal(unread.result.status, 'failed');
+      assert.equal(unread.result.failure, 'unknown');
+      assert.match(unread.result.error ?? '', /GMAIL_FETCH_EMAILS sign-in expired/);
+      assert.deepEqual(unread.replies, []);
+    }
+
+  for (const [failing, steps] of [
+    ['GMAIL_FETCH_EMAILS', ['GOOGLECALENDAR_EVENTS_LIST', 'GMAIL_FETCH_EMAILS']],
+    ['GMAIL_FETCH_EMAILS', ['GMAIL_FETCH_EMAILS', 'GOOGLECALENDAR_EVENTS_LIST']],
+    ['search', ['mcp', 'mcp']],
+  ])
+    for (const end of ['final', 'plain'] as const) {
+      const partial = await briefing(
+        { [failing as string]: failing === 'search' ? 'once' : false },
+        steps as string[],
+        end,
+      );
+      assert.equal(partial.result.status, 'succeeded');
+      if (end === 'final') assert.deepEqual(partial.replies, ['Synthetic briefing.']);
+    }
+
+  const watch = (
+    down: string[],
+    steps: string[],
+    end: { text?: string; completed?: boolean } = {},
+    outage = true,
+  ) =>
+    fixture(
+      async (tools, emit) => {
+        for (const action of steps) await call(tools, 'apps', { action, args: {} }).catch(() => {});
+        if (end.text || end.completed)
+          await call(tools, 'send_message', {
+            text: end.text ?? '',
+            intent: 'final',
+            ...(end.completed ? { scheduleCompleted: true } : {}),
+          });
+        emit({ type: 'message_start' });
+        emit({ type: 'final', text: end.text || end.completed ? '' : 'NO_REPLY' });
+        emit({ type: 'message_end', status: 'succeeded' });
+      },
+      {
+        background: true,
+        scheduledRun: true,
+        integration: async (action, _args, _signal, admit) => {
+          await admit?.(false, !action.includes('SEND'));
+          if (down[0] === action) {
+            down.shift();
+            throw new ScheduledAppReadError(`HTTP 502: ${action} is down.`, false, outage);
+          }
+          return { items: [] };
+        },
+      },
+    );
+  const mail = 'GMAIL_FETCH_EMAILS';
+  const calendar = 'GOOGLECALENDAR_EVENTS_LIST';
+  for (const steps of [
+    [mail, calendar],
+    [calendar, mail],
+  ]) {
+    const silent = await watch([mail], steps);
+    assert.equal(silent.result.status, 'failed');
+    assert.equal(silent.result.failure, 'unknown');
+    assert.match(silent.result.error ?? '', /GMAIL_FETCH_EMAILS is down/);
+    assert.deepEqual(silent.replies, []);
+  }
+  for (const run of [
+    await watch([mail], [mail, calendar, mail]),
+    await watch([mail], [mail, calendar], { text: 'Synthetic partial briefing.' }),
+    await watch([mail], [mail, calendar], { completed: true }),
+    await watch([mail], [mail, calendar, 'SLACK_SEND_MESSAGE']),
+    await watch([mail], [mail, calendar], {}, false),
+  ])
+    assert.equal(run.result.status, 'succeeded');
+
+  const searchedAgain = await briefing({ SEARCH_TOOLS: 'once' }, [
+    'SEARCH_TOOLS',
+    'SEARCH_TOOLS',
+    'SLACK_SEND_MESSAGE',
+  ]);
+  assert.equal(searchedAgain.result.status, 'succeeded');
+  assert.deepEqual(searchedAgain.replies, ['Synthetic briefing.']);
+
+  for (const [failing, steps, cause] of [
+    [{ SEARCH_TOOLS: false }, ['SEARCH_TOOLS', 'SLACK_SEND_MESSAGE'], /SEARCH_TOOLS/],
+    [{ SEARCH_TOOLS: 'then rejected' }, ['SEARCH_TOOLS', 'SEARCH_TOOLS'], /SEARCH_TOOLS/],
+    [
+      { SEARCH_TOOLS: 'once', GMAIL_FETCH_EMAILS: false },
+      ['SEARCH_TOOLS', 'GMAIL_FETCH_EMAILS', 'SEARCH_TOOLS'],
+      /GMAIL_FETCH_EMAILS/,
+    ],
+  ] as const) {
+    const unread = await briefing({ ...failing }, [...steps]);
+    assert.equal(unread.result.status, 'failed');
+    assert.match(unread.result.error ?? '', cause);
+    assert.deepEqual(unread.replies, []);
+  }
+
+  for (const steps of [
+    ['GMAIL_FETCH_EMAILS', 'usage'],
+    ['usage', 'GMAIL_FETCH_EMAILS'],
+  ]) {
+    const fallback = await briefing({ GMAIL_FETCH_EMAILS: false }, steps, 'completed');
+    assert.equal(fallback.result.status, 'succeeded');
+    assert.deepEqual(fallback.replies, ['Synthetic briefing.']);
+  }
+
+  const ownerReply = await briefing(
+    { GMAIL_FETCH_EMAILS: false },
+    ['GMAIL_FETCH_EMAILS'],
+    'final',
+    {
+      background: true,
+    },
+  );
+  assert.equal(ownerReply.result.status, 'succeeded');
+  assert.deepEqual(ownerReply.replies, ['Synthetic briefing.']);
+
+  const refused = await briefing({ GMAIL_FETCH_EMAILS: true }, [
+    'GOOGLECALENDAR_EVENTS_LIST',
+    'GMAIL_FETCH_EMAILS',
+  ]);
+  assert.equal(refused.result.status, 'failed');
+  assert.equal(refused.result.failure, 'connection_service');
+  assert.deepEqual(refused.replies, []);
+
+  for (const failedRead of [
+    { action: 'CONNECTED_CLI', result: { exitCode: 1, output: 'Synthetic CLI auth error.' } },
+    { action: 'CONNECTED_HTTP', result: { status: 401, body: 'Synthetic HTTP auth error.' } },
+    { action: 'CONNECTED_MCP_CALL', result: { isError: true, content: [] } },
+    { action: 'CONNECTED_CLI', result: { summary: 'inlined' }, reported: false },
+  ]) {
+    const cliUnread = await fixture(
+      async (tools, emit) => {
+        await call(tools, 'apps', { action: 'GMAIL_FETCH_EMAILS', args: {} }).catch(() => {});
+        await call(tools, 'apps', { action: failedRead.action, args: {} }).catch(() => {});
+        await call(tools, 'send_message', {
+          text: 'Synthetic briefing.',
+          intent: 'final',
+        }).catch(() => {});
+        emit({ type: 'message_start' });
+        emit({ type: 'final', text: '' });
+        emit({ type: 'message_end', status: 'succeeded' });
+      },
+      {
+        background: true,
+        scheduledRun: true,
+        integration: async (action, _args, _signal, admit, _nested, onReadResult) => {
+          await admit?.(false, true);
+          if (action === 'GMAIL_FETCH_EMAILS')
+            throw new ScheduledAppReadError('HTTP 401: Synthetic Gmail sign-in expired.', false);
+          if (failedRead.reported !== undefined) onReadResult?.(failedRead.reported);
+          return failedRead.result;
+        },
+      },
+    );
+    assert.equal(cliUnread.result.status, 'failed');
+    assert.equal(cliUnread.result.failure, 'unknown');
+    assert.deepEqual(cliUnread.replies, []);
+  }
+
+  const cliSucceeded = await fixture(
+    async (tools, emit) => {
+      await call(tools, 'apps', { action: 'GMAIL_FETCH_EMAILS', args: {} }).catch(() => {});
+      await call(tools, 'apps', { action: 'CONNECTED_CLI', args: {} }).catch(() => {});
+      await call(tools, 'send_message', {
+        text: 'Synthetic briefing.',
+        intent: 'final',
+      }).catch(() => {});
+      emit({ type: 'message_start' });
+      emit({ type: 'final', text: '' });
+      emit({ type: 'message_end', status: 'succeeded' });
+    },
+    {
+      background: true,
+      scheduledRun: true,
+      integration: async (action, _args, _signal, admit, _nested, onReadResult) => {
+        await admit?.(false, true);
+        if (action === 'GMAIL_FETCH_EMAILS')
+          throw new ScheduledAppReadError('HTTP 401: Synthetic Gmail sign-in expired.', false);
+        onReadResult?.(true);
+        return { exitCode: 0, output: 'ok' };
+      },
+    },
+  );
+  assert.equal(cliSucceeded.result.status, 'succeeded');
+  assert.deepEqual(cliSucceeded.replies, ['Synthetic briefing.']);
+});
+
 test('scheduled runs never drop substantive plain text and keep conditional watch checks quiet', async () => {
   let nudgePrompts = 0;
   const nudged = await fixture(
@@ -4406,22 +5186,149 @@ test('scheduled runs never drop substantive plain text and keep conditional watc
     'Synthetic daily digest delivered even when the model emits plain text twice.',
   ]);
 
-  let silentToolPrompts = 0;
-  const silentToolCheck = await fixture(
+  const silentBrief = async (followUp: string) => {
+    let prompts = 0;
+    const run = await fixture(
+      async (tools, emit, _options, request) => {
+        prompts++;
+        if (prompts === 1) {
+          emit({ type: 'message_start' });
+          emit({ type: 'text_delta', text: 'Checking synthetic calendar for the morning brief.' });
+          emit({ type: 'message_end', beforeTool: 'apps' });
+          await call(tools, 'apps', { action: 'CALENDAR_LIST_EVENTS', args: {} });
+        } else assert.match(request, /send_message/);
+        emit({ type: 'message_start' });
+        emit({ type: 'final', text: prompts === 1 ? ' ' : followUp });
+        emit({ type: 'message_end', status: 'succeeded' });
+      },
+      { background: true, scheduledRun: true },
+    );
+    return { prompts, ...run };
+  };
+  const silentToolCheck = await silentBrief('');
+  assert.equal(silentToolCheck.prompts, 2);
+  assert.deepEqual(silentToolCheck.replies, []);
+  assert.equal(silentToolCheck.result.status, 'failed');
+  assert.match(String(silentToolCheck.result.error), /finished without sending a message/);
+  assert.equal(silentToolCheck.result.failure, 'no_message');
+  const silentConfirmedQuiet = await silentBrief('NO_REPLY');
+  assert.equal(silentConfirmedQuiet.prompts, 2);
+  assert.deepEqual(silentConfirmedQuiet.replies, []);
+  assert.equal(silentConfirmedQuiet.result.status, 'succeeded');
+
+  const silentEnding = async (
+    first: string,
+    followUp: (tools: Map<string, AgentTool>, emit: (event: AgentEvent) => void) => Promise<void>,
+    overrides: Partial<RuntimeContext> = {},
+  ) => {
+    let prompts = 0;
+    const run = await fixture(
+      async (tools, emit) => {
+        prompts++;
+        if (prompts > 1) return followUp(tools, emit);
+        emit({ type: 'message_start' });
+        emit({ type: 'final', text: first });
+        emit({ type: 'message_end', status: 'succeeded' });
+      },
+      { background: true, scheduledRun: true, ...overrides },
+    );
+    return { prompts, ...run };
+  };
+  const end = (emit: (event: AgentEvent) => void, text: string) => {
+    emit({ type: 'message_start' });
+    emit({ type: 'final', text });
+    emit({ type: 'message_end', status: 'succeeded' });
+  };
+  const quietNoReply = await silentEnding('NO_REPLY', async () => {
+    throw new Error('NO_REPLY should not trigger a follow-up prompt.');
+  });
+  assert.equal(quietNoReply.prompts, 1);
+  assert.deepEqual(quietNoReply.replies, []);
+  assert.equal(quietNoReply.result.status, 'succeeded');
+  const markup =
+    '<invoke name="send_message"><parameter name="text">Synthetic brief</parameter></invoke>';
+  for (const ending of [markup, '\u200b']) {
+    const unsent = await silentEnding(ending, async (_tools, emit) => end(emit, ending));
+    assert.equal(unsent.prompts, 2);
+    assert.deepEqual(unsent.replies, []);
+    assert.equal(unsent.result.status, 'failed');
+    assert.equal(unsent.result.failure, 'no_message');
+  }
+  const failedFollowUp = await silentEnding('', async (_tools, emit) => {
+    emit({ type: 'message_start' });
+    emit({
+      type: 'error',
+      message: '429 Too Many Requests',
+      failure: { kind: 'rate_limited', status: 429 },
+    });
+  });
+  assert.equal(failedFollowUp.prompts, 2);
+  assert.deepEqual(failedFollowUp.replies, []);
+  assert.equal(failedFollowUp.result.status, 'failed');
+  assert.equal(failedFollowUp.result.failure, 'no_message');
+  assert.match(String(failedFollowUp.result.error), /429/);
+  assert.equal(failedFollowUp.result.cause instanceof ModelRequestError, true);
+  assert.equal((failedFollowUp.result.cause as ModelRequestError).failure?.kind, 'rate_limited');
+  const sharedFollowUp = await silentEnding(
+    '',
     async (tools, emit) => {
-      silentToolPrompts++;
-      emit({ type: 'message_start' });
-      emit({ type: 'text_delta', text: 'Checking synthetic inbox before reading messages.' });
-      emit({ type: 'message_end', beforeTool: 'apps' });
-      await call(tools, 'apps', { action: 'CALENDAR_LIST_EVENTS', args: {} });
+      await call(tools, 'share_file', { path: 'synthetic-brief.md' });
+      end(emit, '');
+    },
+    {
+      publish: async () => ({
+        id: randomUUID(),
+        name: 'synthetic-brief.md',
+        mimeType: 'text/markdown',
+        size: 32,
+        url: '/api/artifacts/synthetic-brief',
+      }),
+    },
+  );
+  assert.equal(sharedFollowUp.prompts, 2);
+  assert.equal(sharedFollowUp.result.status, 'succeeded');
+
+  let refusedPrompts = 0;
+  const refused = await fixture(
+    async (tools, emit) => {
+      refusedPrompts++;
+      await assert.rejects(
+        call(tools, 'apps', { action: 'CALENDAR_LIST_EVENTS', args: {} }),
+        /HTTP 429/,
+      );
       emit({ type: 'message_start' });
       emit({ type: 'final', text: '' });
       emit({ type: 'message_end', status: 'succeeded' });
     },
+    {
+      background: true,
+      scheduledRun: true,
+      integration: async () => {
+        throw new ScheduledAppReadError('The connection service refused the read with HTTP 429.');
+      },
+    },
+  );
+  assert.equal(refusedPrompts, 1);
+  assert.deepEqual(refused.replies, []);
+  assert.equal(refused.result.status, 'failed');
+  assert.equal(refused.result.failure, 'connection_service');
+
+  let emptyFollowUpPrompts = 0;
+  const emptyFollowUp = await fixture(
+    async (_tools, emit) => {
+      emptyFollowUpPrompts++;
+      emit({ type: 'message_start' });
+      emit({
+        type: 'final',
+        text: emptyFollowUpPrompts === 1 ? 'Synthetic weekly report: two invoices due.' : '',
+      });
+      emit({ type: 'message_end', status: 'succeeded' });
+    },
     { background: true, scheduledRun: true },
   );
-  assert.equal(silentToolPrompts, 1);
-  assert.deepEqual(silentToolCheck.replies, []);
+  assert.equal(emptyFollowUpPrompts, 2);
+  assert.equal(emptyFollowUp.result.status, 'succeeded');
+  assert.deepEqual(emptyFollowUp.replies, ['Synthetic weekly report: two invoices due.']);
 
   let quietPrompts = 0;
   const quiet = await fixture(
@@ -4438,6 +5345,7 @@ test('scheduled runs never drop substantive plain text and keep conditional watc
   );
   assert.equal(quietPrompts, 1);
   assert.deepEqual(quiet.replies, []);
+  assert.equal(quiet.result.status, 'succeeded');
 
   let lowercaseQuietPrompts = 0;
   const lowercaseQuiet = await fixture(
@@ -4451,6 +5359,7 @@ test('scheduled runs never drop substantive plain text and keep conditional watc
   );
   assert.equal(lowercaseQuietPrompts, 1);
   assert.deepEqual(lowercaseQuiet.replies, []);
+  assert.equal(lowercaseQuiet.result.status, 'succeeded');
 
   const senderText = 'Synthetic storage alert from no_reply@example.test: free space by Friday.';
   let senderPrompts = 0;
@@ -4572,6 +5481,13 @@ test('scheduled runs never drop substantive plain text and keep conditional watc
     async (tools, emit) => {
       observedPrompts++;
       if (observedPrompts === 1) {
+        await assert.rejects(
+          call(tools, 'nod', {
+            action: 'schedule_record_observation',
+            args: { status: 'verified' },
+          }),
+          /needs \{status, sourceUrl, value, summary\}/,
+        );
         await call(tools, 'nod', {
           action: 'schedule_record_observation',
           args: {
@@ -4614,6 +5530,198 @@ test('scheduled runs never drop substantive plain text and keep conditional watc
   );
   assert.equal(sharedFilePrompts, 1);
   assert.deepEqual(sharedFileRun.replies, []);
+});
+
+test('a scheduled run never sends a placeholder-only reply', async () => {
+  for (const nudge of ['repeat', 'fail'] as const) {
+    let prompts = 0;
+    const run = await fixture(
+      async (_tools, emit) => {
+        prompts++;
+        emit({ type: 'message_start' });
+        if (prompts > 1 && nudge === 'fail') {
+          emit({
+            type: 'error',
+            message: '429 Too Many Requests',
+            failure: { kind: 'rate_limited', status: 429 },
+          });
+          return;
+        }
+        emit({ type: 'text_delta', text: '⏳' });
+        emit({ type: 'final', text: ' ⏳ ' });
+        emit({ type: 'message_end', status: 'succeeded' });
+      },
+      { background: true, scheduledRun: true },
+    );
+    assert.equal(prompts, 2);
+    assert.equal(run.result.status, 'failed');
+    assert.equal(run.result.failure, 'no_message');
+    assert.deepEqual(run.replies, []);
+  }
+
+  const sent = await fixture(
+    async (tools, emit) => {
+      await call(tools, 'send_message', { text: '⏳' });
+      emit({ type: 'message_start' });
+      emit({ type: 'final', text: 'NO_REPLY' });
+      emit({ type: 'message_end', status: 'succeeded' });
+    },
+    { background: true, scheduledRun: true },
+  );
+  assert.equal(sent.result.status, 'succeeded');
+  assert.deepEqual(sent.replies, []);
+
+  const digest = 'Synthetic digest: two new invoices arrived.';
+  const reworded = await fixture(
+    async (tools, emit) => {
+      await call(tools, 'send_message', { text: '\u{1f4cb}' });
+      emit({ type: 'message_start' });
+      emit({ type: 'final', text: digest });
+      emit({ type: 'message_end', status: 'succeeded' });
+    },
+    { background: true, scheduledRun: true },
+  );
+  assert.deepEqual(reworded.replies, [digest]);
+
+  const task = await taskFixture(
+    async (_tools, emit) => {
+      emit({ type: 'message_start' });
+      emit({ type: 'final', text: '⏳' });
+      emit({ type: 'message_end', status: 'succeeded' });
+    },
+    { background: true, scheduledRun: true },
+  );
+  assert.equal(task.result.status, 'succeeded');
+  assert.deepEqual(task.replies, []);
+  assert.equal(task.result.result, undefined);
+
+  const taskWithheld = await taskFixture(
+    async (tools, emit) => {
+      emit({ type: 'message_start' });
+      emit({ type: 'text_delta', text: 'Checking the synthetic price page.' });
+      emit({ type: 'message_end', status: 'succeeded' });
+      await call(tools, 'send_message', { text: '✅' });
+      emit({ type: 'message_start' });
+      emit({ type: 'message_end', status: 'succeeded' });
+    },
+    { background: true, scheduledRun: true },
+  );
+  assert.equal(taskWithheld.result.status, 'succeeded');
+  assert.deepEqual(taskWithheld.replies, []);
+
+  const alert = 'Alert: the synthetic price dropped to 50 EUR.';
+  let alertPrompts = 0;
+  const alerted = await fixture(
+    async (_tools, emit) => {
+      alertPrompts++;
+      emit({ type: 'message_start' });
+      emit({ type: 'final', text: alertPrompts === 1 ? alert : '⏳' });
+      emit({ type: 'message_end', status: 'succeeded' });
+    },
+    { background: true, scheduledRun: true },
+  );
+  assert.equal(alertPrompts, 2);
+  assert.deepEqual(alerted.replies, [alert]);
+
+  let quietPrompts = 0;
+  const quiet = await fixture(
+    async (_tools, emit) => {
+      quietPrompts++;
+      emit({ type: 'message_start' });
+      emit({ type: 'final', text: quietPrompts === 1 ? 'Nothing new to report.' : '⏳' });
+      emit({ type: 'message_end', status: 'succeeded' });
+    },
+    { background: true, scheduledRun: true },
+  );
+  assert.equal(quietPrompts, 2);
+  assert.deepEqual(quiet.replies, []);
+
+  const completed = await fixture(
+    async (tools, emit) => {
+      await assert.rejects(call(tools, 'apps', { action: 'GMAIL_FETCH_EMAILS', args: {} }));
+      await call(tools, 'nod', { action: 'schedule_list', args: {} });
+      const sent = await call(tools, 'send_message', {
+        text: '✅',
+        intent: 'final',
+        scheduleCompleted: true,
+      });
+      assert.match(JSON.stringify(sent), /Not sent/);
+      emit({ type: 'message_start' });
+      emit({ type: 'message_end', status: 'succeeded' });
+    },
+    {
+      background: true,
+      scheduledRun: true,
+      integration: async () => {
+        throw new ScheduledAppReadError('Gmail refused the read.');
+      },
+    },
+  );
+  assert.equal(completed.result.status, 'succeeded');
+  assert.deepEqual(completed.replies, []);
+
+  let readCalls = 0;
+  const failedAfterWithheld = await fixture(
+    async (tools, emit) => {
+      await assert.rejects(call(tools, 'apps', { action: 'GMAIL_FETCH_EMAILS', args: {} }));
+      await call(tools, 'nod', { action: 'schedule_list', args: {} });
+      const sent = await call(tools, 'send_message', {
+        text: '✅',
+        intent: 'final',
+        scheduleCompleted: true,
+      });
+      assert.match(JSON.stringify(sent), /Not sent/);
+      await assert.rejects(call(tools, 'apps', { action: 'CALENDAR_LIST_EVENTS', args: {} }));
+      emit({ type: 'message_start' });
+      emit({ type: 'message_end', status: 'succeeded' });
+    },
+    {
+      background: true,
+      scheduledRun: true,
+      integration: async () => {
+        readCalls++;
+        throw new ScheduledAppReadError(
+          readCalls === 1 ? 'Gmail refused the read.' : 'Calendar refused the read.',
+        );
+      },
+    },
+  );
+  assert.equal(failedAfterWithheld.result.status, 'failed');
+  assert.equal(failedAfterWithheld.result.failure, 'connection_service');
+  assert.equal(failedAfterWithheld.result.error, 'Calendar refused the read.');
+  assert.deepEqual(failedAfterWithheld.replies, []);
+
+  const card: Presentation = {
+    version: 1,
+    type: 'diagram',
+    title: 'Synthetic schedule card',
+    sources: [],
+    nodes: [{ id: 'start', label: 'Start' }],
+    edges: [],
+  };
+  const cards: Array<Presentation | undefined> = [];
+  await fixture(
+    async (tools, emit) => {
+      await call(tools, 'send_message', { text: '📊', presentation: card });
+      emit({ type: 'message_start' });
+      emit({ type: 'message_end', status: 'succeeded' });
+    },
+    {
+      background: true,
+      scheduledRun: true,
+      reply: async (_text, _id, _replyTo, presentation) => {
+        cards.push(presentation);
+      },
+    },
+  );
+  assert.equal(cards.length, 1);
+
+  const owner = await fixture(async (tools, emit) => {
+    await call(tools, 'send_message', { text: '\u{1f44d}' });
+    emit({ type: 'message_start' });
+    emit({ type: 'message_end', status: 'succeeded' });
+  });
+  assert.deepEqual(owner.replies, ['\u{1f44d}']);
 });
 
 describe('memory evidence resend', () => {
@@ -5082,4 +6190,33 @@ test('ownerContext reports computer use independently of localFiles availability
     both,
     /work with files on the owner's computer.*use apps on it with the computer tool/,
   );
+});
+
+test('apps passes an action name in upper case and keeps local and Chrome names out in any case', async () => {
+  const called: string[] = [];
+  await fixture(
+    async (tools) => {
+      const apps = tools.get('apps')!;
+      await apps.execute({ action: 'googlecalendar_List_events', args: {} });
+      await assert.rejects(
+        apps.execute({ action: 'chrome_click', args: {} }),
+        /Use the chrome tool/,
+      );
+      await assert.rejects(
+        apps.execute({ action: 'Computer_press', args: {} }),
+        /Use the computer tool/,
+      );
+      await assert.rejects(
+        apps.execute({ action: 'local_files_read', args: {} }),
+        /Use the files tool/,
+      );
+    },
+    {
+      integration: async (action) => {
+        called.push(action);
+        return { ok: true };
+      },
+    },
+  );
+  assert.deepEqual(called, ['GOOGLECALENDAR_LIST_EVENTS']);
 });

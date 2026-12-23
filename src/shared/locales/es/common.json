@@ -1,0 +1,292 @@
+{
+  "automatic": "Automático",
+  "backToChat": "Volver al chat",
+  "close": "Cerrar",
+  "commands": "Comandos",
+  "copy": "Copiar",
+  "goTo": "Ir a {name}",
+  "openPage": "Abrir {name}",
+  "openKey": "↵ Abrir",
+  "pageNotFound": "Esta página no está aquí.",
+  "previewFile": "Vista previa de {name}",
+  "reconnecting": "Reconectando…",
+  "remove": "Quitar",
+  "settings": "Configuración",
+  "sidebar": "Barra lateral",
+  "resizeSidebar": "Cambiar el tamaño de la barra lateral",
+  "tryAgain": "Inténtalo de nuevo",
+  "audioMessage": "Mensaje de audio",
+  "messagesCount": "{count, plural, one {# mensaje} other {# mensajes}}",
+  "commandsCount": "{count, plural, one {# comando} other {# comandos}}",
+  "navigateKeys": "↑ ↓ Navegar",
+  "noCommands": "No se encontraron comandos.",
+  "noMessagesFound": "Ningún mensaje coincide",
+  "searchHint": "Busca por palabra, nombre o frase.",
+  "searchKeysHelp": "Usa las flechas arriba y abajo para elegir un resultado, Entrar para abrir y Escape para cerrar.",
+  "searchResults": "Resultados de la búsqueda",
+  "searching": "Buscando…",
+  "searchingMessages": "Buscando en los mensajes",
+  "skipToContent": "Saltar al contenido",
+  "tryAnotherPhrase": "Prueba con otra palabra o frase.",
+  "useSelectedFile": "Usar el archivo seleccionado en el mensaje",
+  "you": "Tú",
+  "composer": {
+    "placeholder": "Mensaje para {name}…",
+    "sendAnother": "Enviar otro mensaje a {name}…",
+    "attachFiles": "Adjuntar archivos",
+    "attachFilesHint": "Adjuntar archivos o pegar una imagen",
+    "cancelReply": "Cancelar respuesta",
+    "checkFailed": "Error de comprobación",
+    "checking": "Comprobando…",
+    "chooseFileAgain": "Vuelve a elegir este archivo.",
+    "chooseFiles": "Elegir archivos",
+    "messageAttachments": "Adjuntos del mensaje",
+    "micCannotRecord": "Este navegador no puede grabar audio",
+    "micHoldHint": "Mantén pulsado para grabar\nClic derecho para ajustes del micrófono",
+    "micNeedsAttention": "El audio necesita atención",
+    "micPreparing": "Preparando la grabación",
+    "micRecord": "Grabar un mensaje de voz",
+    "micRecordAgain": "Grabar de nuevo",
+    "micSettingsHint": "\nClic derecho para ajustes del micrófono",
+    "micStopPreview": "Detener y revisar la grabación",
+    "micWaitingMic": "Esperando el micrófono",
+    "removeFile": "Quitar {name}",
+    "replyCheckFailed": "No se pudo comprobar esta respuesta.",
+    "replyChecking": "Comprobando disponibilidad de la respuesta…",
+    "retry": "Reintentar",
+    "retryCheckingFile": "Reintentar comprobación de {name}",
+    "retryReplyAvailability": "Volver a comprobar disponibilidad de la respuesta",
+    "retryUploadingFile": "Reintentar subida de {name}",
+    "sendAudio": "Enviar mensaje de voz",
+    "sendHint": "Enter para enviar. Shift o Alt más Enter para una nueva línea o elemento de lista.",
+    "sendHintTouch": "Return para una nueva línea o elemento de lista. Usa el botón de envío{command} para enviar.",
+    "sendHintTouchMac": ", o Command más Return,",
+    "sendMessage": "Enviar mensaje",
+    "sendingAudio": "Enviando audio",
+    "stopAllWork": "Detener todo el trabajo",
+    "uploadFailed": "Error de subida",
+    "uploading": "Subiendo…",
+    "uploadingFile": "Subiendo {name}",
+    "waiting": "Esperando…",
+    "waitingToUploadFile": "Esperando para subir {name}",
+    "writeTo": "Mensaje a {name}"
+  },
+  "send": "Enviar",
+  "cancel": "Cancelar",
+  "save": "Guardar",
+  "edit": "Editar",
+  "back": "Atrás",
+  "chat": {
+    "backToLatest": "Volver al más reciente",
+    "backToLatestCount": "Volver al más reciente, {count, plural, one {# nueva respuesta} other {# nuevas respuestas}}",
+    "newReplies": "{count, plural, one {# nueva respuesta} other {# nuevas respuestas}}",
+    "newRepliesPlus": "99+ nuevas respuestas",
+    "returnToPrevious": "Volver a la posición anterior",
+    "repeats": "Repeticiones",
+    "statusOnIt": "En ello…",
+    "statusWaitingForYou": "Esperándole",
+    "statusWaiting": "Esperando",
+    "statusRequestSent": "Solicitud enviada",
+    "statusSetUp": "Configurado",
+    "statusDone": "Listo",
+    "reconnectModel": "Vuelva a conectar su modelo para seguir chateando",
+    "chooseModelToStart": "Elija un modelo para empezar a chatear",
+    "checkingModel": "Comprobando su conexión al modelo…",
+    "modelNeedsAttention": "Su conexión al modelo requiere atención: {reason}.",
+    "modelLastFailed": "La última solicitud a su modelo falló.",
+    "useModel": "Usar {name}",
+    "skeletonWelcome": "¿En qué está pensando?",
+    "skeletonStill": "Sigue trabajando en ello.",
+    "skeletonGettingReady": "Preparándolo todo…",
+    "skeletonOpening": "Abriendo Nod…",
+    "preparingFiles": "Preparando archivos…",
+    "waitingToSend": "Esperando para enviar…",
+    "openingChat": "Abriendo chat…",
+    "newMessages": "Mensajes nuevos",
+    "title": "Chat"
+  },
+  "turnStatus": {
+    "queued": "En cola",
+    "running": "Trabajando",
+    "waiting": "Necesita tu intervención",
+    "succeeded": "Listo",
+    "failed": "No se pudo terminar",
+    "cancelled": "Detenido"
+  },
+  "loading": "Cargando…",
+  "retrying": "Reintentando…",
+  "showAll": "Mostrar los {count} completos",
+  "message": {
+    "attachment": "Adjunto",
+    "choiceDismissFailed": "No se pudo descartar esta petición. Inténtalo de nuevo.",
+    "choiceSendFailed": "No se pudo enviar tu elección. Inténtalo de nuevo.",
+    "choiceUnavailable": "Esta elección ya no está disponible.",
+    "copied": "Copiado",
+    "copyCode": "Copiar código",
+    "copyMarkdown": "Copiar como Markdown",
+    "copyMessage": "Copiar mensaje",
+    "copyTable": "Copiar tabla",
+    "copyTextFailed": "No se pudo copiar. Selecciona el texto y cópialo.",
+    "goToMessage": "Ir al mensaje original",
+    "goToTask": "Ir a la tarea",
+    "image": "Imagen",
+    "messageActions": "Acciones del mensaje",
+    "messageCopied": "Mensaje copiado",
+    "moreActions": "Más acciones del mensaje",
+    "nodReacted": "Nod reaccionó: {name}",
+    "react": "Reaccionar",
+    "reactAria": "Reaccionar al mensaje",
+    "removeReaction": "Quitar tu reacción de {name}",
+    "reply": "Responder",
+    "replyAria": "Responder al mensaje",
+    "replyToSelection": "Responder a la selección",
+    "replyingTo": "Respuesta a ",
+    "responding": "{name} está respondiendo",
+    "seeSchedule": "Ver programación",
+    "seeSchedules": "Ver programaciones",
+    "yourReaction": "Tu reacción: {name}. Clic para quitar",
+    "yourself": "ti mismo"
+  },
+  "feedback": {
+    "dismissHint": "Ocultar esta sugerencia",
+    "helpShapeNod": "Ayúdanos a mejorar Nod",
+    "hintBody": "Cuéntanos qué funciona, qué falló o qué te gustaría ver. Leemos todos los mensajes.",
+    "reportBug": "Reportar error"
+  },
+  "reactions": {
+    "chooseReaction": "Elegir una reacción",
+    "loadingEmoji": "Cargando emojis…",
+    "moreEmoji": "Más emojis",
+    "quickReactions": "Reacciones rápidas"
+  },
+  "taskCard": {
+    "details": "Detalles",
+    "done": "Tarea hecha",
+    "failed": "Tarea fallida",
+    "finishing": "Terminando",
+    "fromNodShowRequest": "De Nod · Ver solicitud",
+    "needsYou": "Te necesita",
+    "open": "Abrir",
+    "reply": "Responder",
+    "running": "Tarea en curso",
+    "seeAnswer": "Ver respuesta",
+    "show": "Mostrar",
+    "stopped": "Tarea detenida",
+    "waiting": "Tarea en espera"
+  },
+  "boundary": {
+    "body": "No se pudo mostrar el espacio de trabajo.",
+    "reload": "Recargar Nod",
+    "title": "Inténtalo de nuevo."
+  },
+  "emoji": {
+    "categories": {
+      "activities": "Actividades",
+      "animalsNature": "Animales y naturaleza",
+      "flags": "Banderas",
+      "foodDrink": "Comida y bebida",
+      "objects": "Objetos",
+      "symbols": "Símbolos",
+      "smileysPeople": "Smileys y personas",
+      "travelPlaces": "Viajes y lugares"
+    },
+    "search": "Buscar emoji"
+  },
+  "chatTools": {
+    "goToPage": "Ir a una página, archivo o tarea",
+    "searchChat": "Buscar en el chat",
+    "searchCommands": "Buscar comandos",
+    "searchMessages": "Buscar mensajes"
+  },
+  "onboardingFrame": {
+    "stepOf": "Paso {current} de {total}",
+    "steps": {
+      "about": "Sobre ti",
+      "brain": "Conectar un proveedor de IA",
+      "email": "Conectar tu correo",
+      "join": "Mantente al día",
+      "notifications": "Notificaciones",
+      "privacy": "Ayuda a mejorar Nod",
+      "welcome": "Bienvenido a Nod"
+    }
+  },
+  "onboarding": {
+    "suggestions": {
+      "choosing": "Eligiendo algunas ideas",
+      "fallbackIntro": "Puedo hacer una cosa ahora y otras dos para ti. Elige una y me pongo en marcha.",
+      "greeting": "¡Hola! Soy Nod. **Dime qué te gustaría delegar**, o empieza con una de las ideas de abajo. Te consultaré antes de enviar, comprar o eliminar algo que no hayas pedido.",
+      "greetingNamed": "¡Hola, {name}! Soy Nod. **Dime qué te gustaría delegar**, o empieza con una de las ideas de abajo. Te consultaré antes de enviar, comprar o eliminar algo que no hayas pedido.",
+      "learnedIntro": "Revisé lo reciente de {sources} y elegí las dos primeras ideas de lo que vi. Elige una y me pongo en marcha.",
+      "reading": "Leyendo {apps}",
+      "askNow": "¿Quieres que empiece?",
+      "askOngoing": "¿Quieres que lo configure?",
+      "closingSeveral": "Responde con un número y me pongo en marcha.",
+      "closingSeveralConnected": "Responde con un número o {more}",
+      "closingSingleConnected": "O {more}",
+      "introSeveral": "Aquí tienes {count, select, 2 {dos} other {tres}} cosas que puedo hacer:",
+      "introSeveralOpening": "{opening} aquí tienes {count, select, 2 {dos} other {tres}} cosas que puedo hacer:",
+      "introSingle": "También puedo {pitch}. {ask}",
+      "introSingleOpening": "{opening} puedo {pitch}. {ask}",
+      "introSingleTitle": "Puedo hacer una cosa: «{title}». {ask}",
+      "introSingleTitleOpening": "{opening} puedo hacer una cosa: «{title}». {ask}",
+      "moreIdeas": "pídeme que profundice para darte más ideas.",
+      "openingConnected": "Listo, {app} está conectado. He echado un vistazo y",
+      "openingNamed": "De lo que vi en tu {app},",
+      "sourceCalendar": "calendario",
+      "sourceEmail": "correo",
+      "tasks": {
+        "briefDay": {
+          "pitch": "informarte sobre tu día cada mañana",
+          "title": "Infórmame sobre mi día cada mañana"
+        },
+        "briefNewEmailMorning": {
+          "pitch": "informarte sobre nuevos correos cada mañana",
+          "title": "Infórmame sobre nuevos correos cada mañana"
+        },
+        "checkBillsMonthly": {
+          "pitch": "revisar tus facturas para encontrar planes más baratos cada mes",
+          "title": "Revisa mis facturas para encontrar planes más baratos cada mes"
+        },
+        "checkInFriday": {
+          "pitch": "comunicarme contigo cada viernes",
+          "title": "Comunícate conmigo cada viernes"
+        },
+        "draftReplies": {
+          "pitch": "redactar las respuestas que te esperan",
+          "title": "Redacta las respuestas que me esperan"
+        },
+        "findCheaperPlan": {
+          "pitch": "encontrar un plan más barato para una factura que pagas",
+          "title": "Encuentra un plan más barato para una factura que pago"
+        },
+        "planNextTwoWeeks": {
+          "pitch": "planificar tus próximas dos semanas",
+          "title": "Planifica mis próximas dos semanas"
+        },
+        "planWeekMonday": {
+          "pitch": "planificar tu semana cada lunes por la mañana",
+          "title": "Planifica mi semana cada lunes por la mañana"
+        },
+        "recapFriday": {
+          "pitch": "enviarte un resumen cada viernes",
+          "title": "Envíame un resumen cada viernes"
+        },
+        "scanNewsMonday": {
+          "pitch": "revisar las noticias de tu área cada lunes",
+          "title": "Revisa las noticias de mi área cada lunes"
+        },
+        "summarizeRepliesEvening": {
+          "pitch": "resumir lo que necesita tu respuesta cada noche",
+          "title": "Resume lo que necesita mi respuesta cada noche"
+        }
+      }
+    }
+  },
+  "senderApps": {
+    "emailFromLead": "También recibes correo de",
+    "joinAnd": " y ",
+    "joinComma": ", ",
+    "moreIdeas": "Si quieres más ideas, solo pídemelas.",
+    "offerClose": "{count, plural, one {Conéctalo y puedo ayudarte también con lo que ocurra allí.} other {Conéctalos y puedo ayudarte también con lo que ocurra allí.}}"
+  }
+}

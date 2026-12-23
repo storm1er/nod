@@ -8,6 +8,7 @@
 !patches/**
 !tsconfig.json
 !vite.config.ts
+!scripts/css-imports.mjs
 !index.html
 !public/
 !public/**

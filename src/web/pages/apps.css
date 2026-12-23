@@ -1,39 +1,23 @@
 .apps-page {
-  --app-search-inset: min(20px, var(--page-inline));
   container-type: inline-size;
 }
 .apps-views {
   flex-wrap: wrap;
   min-height: var(--secondary-tab-height);
-  margin-bottom: var(--secondary-section-gap);
-}
-.apps-page .apps-group + .apps-group {
-  margin-top: 40px;
-}
-.apps-page .apps-group > h2 {
-  margin: 0 0 16px;
-  color: var(--color-text-tertiary);
-  font-size: var(--text-control);
-  font-weight: 500;
-  line-height: 1.5;
 }
 .apps-results:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 4px;
 }
-.app-catalog-search {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+.apps-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: 12px;
-  margin: -12px calc(-1 * var(--app-search-inset)) 12px;
-  padding: 12px var(--app-search-inset);
-  background: var(--color-bg-page);
-  isolation: isolate;
+  margin-bottom: var(--secondary-section-gap);
 }
-.app-catalog-search input::-webkit-search-cancel-button {
+.page-header-search input::-webkit-search-cancel-button {
   -webkit-appearance: none;
 }
 .app-category-trigger {
@@ -57,6 +41,15 @@
 }
 .app-catalog-end {
   height: 1px;
+}
+.apps-catalog-note {
+  margin: 0 0 20px;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-control);
+}
+.apps-catalog-note a {
+  color: inherit;
+  text-underline-offset: 2px;
 }
 .apps-empty {
   display: flex;
@@ -130,10 +123,12 @@
   .apps-page .app-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .app-catalog-search {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .app-category-trigger {
-    justify-self: start;
-  }
+}
+.apps-page .app-card {
+  min-height: 76px;
+  padding: 14px 16px;
+  gap: 14px;
+}
+.apps-page .app-card .integration-card-description {
+  margin-top: 1px;
 }

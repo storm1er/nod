@@ -1,0 +1,90 @@
+.av {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--color-bg-subtle);
+  box-shadow: inset 0 0 0 1px var(--color-border-secondary);
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  user-select: none;
+}
+.av-sm {
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+}
+.av-lg {
+  width: 56px;
+  height: 56px;
+  font-size: 24px;
+}
+.av-hero {
+  width: 80px;
+  height: 80px;
+  font-size: 32px;
+}
+.av-xl {
+  width: 136px;
+  height: 136px;
+}
+.av-mark {
+  font-size: 15px;
+}
+.av-sm.av-mark {
+  font-size: 12px;
+}
+.av-lg.av-mark {
+  font-size: 26px;
+}
+.av-nod {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+.av-changed {
+  animation: bot-avatar-in 280ms var(--ease-enter);
+}
+.av-image img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (prefers-reduced-motion: reduce) {
+  .av-changed {
+    animation-name: bot-fade;
+  }
+}
+.av-changed {
+  animation: bot-pop 220ms var(--ease-enter);
+}
+
+.av-clay {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  grid-template: 100% / 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .av-changed {
+    animation: none;
+  }
+}
+@keyframes bot-avatar-in {
+  from {
+    opacity: 0.4;
+    transform: scale(0.8);
+  }
+}

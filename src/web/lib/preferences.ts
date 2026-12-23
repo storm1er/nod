@@ -1,4 +1,5 @@
 import type { AccountPreferences } from '../../shared/account';
+import { webText } from './web-text';
 import { api } from './api';
 import { setDateFormat } from './date-format';
 import { pageDataCache } from './page-data-cache';
@@ -25,7 +26,10 @@ export function savePreferences(
   function checkAccount() {
     signal?.throwIfAborted();
     if (epoch !== sessionStore.getSnapshot().epoch)
-      throw new DOMException('The account changed.', 'AbortError');
+      throw new DOMException(
+        webText('session.accountChanged', 'The account changed.'),
+        'AbortError',
+      );
   }
   const write = writes
     .catch(() => {})

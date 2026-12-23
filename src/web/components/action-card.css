@@ -19,9 +19,6 @@
   gap: 10px;
   padding: 12px 16px;
 }
-.action-card-header .service-logo {
-  flex: none;
-}
 .action-card-title {
   flex: 1;
   min-width: 0;
@@ -116,10 +113,6 @@
 .action-card-settled .action-card-body .message-text {
   color: color-mix(in srgb, var(--color-text-tertiary) 82%, var(--color-bg-raised));
 }
-.action-card-settled .action-card-header .service-logo {
-  filter: grayscale(1);
-  opacity: 0.55;
-}
 .choice-card-heading {
   display: flex;
   flex-direction: column;
@@ -130,12 +123,6 @@
   font-size: 15px;
   font-weight: 600;
   line-height: 22px;
-}
-.choice-card-count {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: 13px;
-  line-height: 18px;
 }
 .choice-card-title .message-text {
   margin: 0;
@@ -151,31 +138,6 @@
   margin: 0;
   padding: 4px 0 0;
   background: transparent;
-}
-.choice-card-input {
-  gap: 12px;
-  padding-right: 16px;
-}
-.choice-card-input input {
-  flex: 1;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  outline: none;
-  color: var(--color-text);
-  background: transparent;
-  font: inherit;
-  font-size: 14px;
-  line-height: 20px;
-}
-.choice-card-input input::placeholder {
-  color: var(--color-text-placeholder);
-}
-.choice-card-written {
-  flex: 1;
-  min-width: 0;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
 }
 .choice-card-list + .action-card-note {
   margin-top: 0;
@@ -265,11 +227,6 @@
 .choice-card-row[data-chosen] {
   background: color-mix(in srgb, var(--primary) 6%, transparent);
 }
-.choice-card-input {
-  align-items: center;
-  padding-block: 10px;
-  font-weight: 400;
-}
 button.choice-card-row {
   cursor: pointer;
 }
@@ -299,11 +256,6 @@ button.choice-card-row[data-readonly] {
   color: var(--primary-foreground);
   background: var(--primary);
   box-shadow: none;
-}
-.choice-card-copy {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
 }
 .choice-card-chosen {
   color: var(--color-text-tertiary);
@@ -358,40 +310,11 @@ button.choice-card-row[data-readonly] {
   flex: none;
   margin-top: 2px;
 }
-.message-assistant .message-content:has(.action-card) {
-  flex: 1;
-}
 .action-card {
   max-width: 680px;
 }
-.chat-page .message .message-bubble:has(> .message-body > .action-card) {
-  width: 100%;
-  max-width: min(calc(100% - var(--message-action-space, 0px)), 680px);
-}
-.chat-page .message .message-bubble > .message-body:has(> .action-card) {
-  flex: 1;
-  width: 100%;
-  padding: 0;
-  border-radius: var(--chat-radius);
-  background: transparent;
-  overflow: visible;
-}
-.chat-page .message .message-bubble > .message-body:has(> .action-card) > .message-text {
-  width: fit-content;
-  max-width: 100%;
-  padding: 8px 16px;
-  border-radius: var(--chat-radius);
-  background: var(--color-bg-subtle);
-  margin-bottom: 8px;
-}
-.chat-page .message .message-bubble > .message-body:has(> .action-card) > .message-text:empty {
-  display: none;
-}
 .message-body > .action-card {
   margin-top: 0;
-}
-.chat-page .message .message-bubble:has(> .message-body > .action-card) > .message-time {
-  display: none;
 }
 
 .action-card-body:has(> .action-card-fields) {
@@ -424,11 +347,15 @@ button.choice-card-row[data-readonly] {
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
-.action-card-cut {
+.action-card-cut,
+.approval-reason {
   margin: 8px 0 0;
   color: var(--color-text-tertiary);
   font-size: 13px;
   line-height: 20px;
+}
+.choice-card-heading .approval-reason {
+  margin: 0;
 }
 .action-card-settled :is(.action-card-fields, .action-card-content) {
   color: color-mix(in srgb, var(--color-text-tertiary) 82%, var(--color-bg-raised));
@@ -448,37 +375,7 @@ button.choice-card-row[data-readonly] {
   background: none;
   font: inherit;
 }
-.bug-report-card-icon {
-  flex: none;
-  color: var(--color-text-secondary);
-}
-.bug-report-card-summary {
-  margin: 0;
-  font-size: 15px;
-  line-height: 24px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.bug-report-card-summary + .feedback-diagnostics {
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: 1px solid var(--color-border-quaternary);
-}
-.bug-report-card-note {
-  flex: 1 1 12rem;
-  min-width: 0;
-  margin: 0;
-  color: var(--color-text-tertiary);
-  font-size: 13px;
-  line-height: 18px;
-  overflow-wrap: anywhere;
-}
 .action-card-footer:has(.bug-report-card-link) {
   justify-content: space-between;
   gap: 12px;
-}
-.bug-report-card-link {
-  color: var(--link);
-  font-size: 14px;
-  line-height: 20px;
 }

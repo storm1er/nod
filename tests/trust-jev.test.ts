@@ -350,6 +350,14 @@ test('date checks include calendar dates, implicit years, clock suffixes and unc
   assert.ok(
     jevRequest(input).additionalQuestions?.some((question) => question.name === 'date_field'),
   );
+  assert.ok(jevRequest(input).question.choices.some(({ value }) => value === 'read'));
+  assert.equal(
+    jevRequest({
+      ...input,
+      action: { name: 'LOCAL_FILES_READ', arguments: { path: '/synthetic/notes.md' } },
+    }).question.choices.some(({ value }) => value === 'read'),
+    false,
+  );
   const questions = jevTimeQuestions('February 19 at 9 a.m. or 9pm', dates, 'event');
   assert.ok(questions.some((question) => question.name === 'owner_month'));
   assert.ok(questions.some((question) => question.name === 'owner_day'));

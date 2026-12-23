@@ -83,7 +83,7 @@ export default defineConfig({
           '../src/apps',
           '../src/web/theme.css',
           '../src/web/lib/clay',
-          '../src/web/components/icon-drawings.ts',
+          '../src/web/ui/icon-drawings.ts',
         ],
       },
     },

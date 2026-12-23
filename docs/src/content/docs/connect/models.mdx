@@ -19,7 +19,7 @@ A model discovery failure shows the service name, HTTP status and service reason
 
 ## Supported connections
 
-Select **Add connection** (or **Add** when you already have a connection), then search for a service. Regional and token-plan entries use the key issued for that particular service.
+Select **Add** beside **Providers**, then search for a service. Regional and token-plan entries use the key issued for that particular service.
 
 | Connection                         | Setup                                                     | Initial choice                           |
 | ---------------------------------- | --------------------------------------------------------- | ---------------------------------------- |
@@ -54,17 +54,15 @@ Claude plan sign-in is experimental. It runs through the person's own unmodified
 
 ## Connect a service
 
-Select **Settings** at the bottom of the sidebar, then **Models**. Select **Add connection** or **Add**, then choose a provider. Onboarding shows the same options before your first chat.
+Select **Settings** at the bottom of the sidebar, then **Models**. Select **Add** beside **Providers**, then choose a provider. Onboarding shows the same options before your first chat.
 
 If a key has a recognizable format for a different provider, Nod shows the mismatch beside the key field before sending or saving it. Choose the matching provider or paste that provider's key. Unfamiliar formats still use the provider's normal connection checks; a matching format alone does not prove a key works.
 
-In **Settings > Models**, select the model in **When you talk to Nod, it uses …** to open **Choose a model**. Search by model, provider or account, or filter by provider. Models are grouped by connection, with recommended choices first in each group. A check marks both your current model and its connection. Image, audio and thinking icons identify each model’s capabilities; hover over an icon for its label. You can use the arrow keys, Home and End to move through models, then Enter to choose one. During onboarding, **More providers** opens the full list to browse or search.
+In **Settings > Models**, select the model beside **Chat** to open **Choose a model**. Search by model, provider or account, or filter by provider. Models are grouped by connection, with recommended choices first in each group. A check marks both your current model and its connection. Image, audio and thinking icons identify each model’s capabilities; hover over an icon for its label. You can use the arrow keys, Home and End to move through models, then Enter to choose one. During onboarding, **More providers** opens the full list to browse or search.
 
-Select **Manage** beside a provider to see its accounts, add another connection or remove one. A provider with a connection that has a problem shows **Needs attention** under its name in the list, and **Models** in the Settings menu shows a dot. **Manage** shows which connection and, when Nod has one, the service's reason. If a connection stops working, **Reconnect** restores a sign-in. For a key or server, add the details again; remove the old connection if you no longer need it. When it's the connection you selected, chat links to that screen.
+Each provider shows **Connected** beside it. The **…** menu at the end of its row holds the actions for each of its accounts, such as **Remove**. To add another account, select **Add** beside **Providers** and choose the same provider. A provider with a connection that has a problem shows **Needs attention** in place of **Connected**, and **Models** in the Settings menu shows a dot. When Nod has the service's reason, it shows under the provider's name, with the account's name when the provider has more than one. If a connection stops working, **Reconnect** restores a sign-in. For a key or server, add the details again; remove the old connection if you no longer need it. When it's the connection you selected, chat links to that screen.
 
-The selected connection shows its current model name, or its model ID if the name is unavailable. Select **Change model** to open the model picker.
-
-Select **Reload models** beside a connection to update its models and thinking levels. If **Off** was the only option and the model now offers thinking, Nod selects the starting effort. Nod keeps a supported choice, including **Off** if you could choose it before. The same rules apply when you save the connection again.
+Select **Reload models** in a provider's **…** menu to update its models and thinking levels. If **Off** was the only option and the model now offers thinking, Nod selects the starting effort. Nod keeps a supported choice, including **Off** if you could choose it before. The same rules apply when you save the connection again.
 
 To change the effort, tell Nod which model and level to use. For example, ask “Use Opus through Bifrost with high effort for chat.” More thinking can increase response time and cost.
 
@@ -80,7 +78,7 @@ Nod checks your selected model with a tiny request when you choose it, including
 
 After a model fails a request, automatic work stops using that model on that connection. This includes background checks, background helpers and cache warming, and recurring schedules skip their runs. A one-time schedule still runs and reports the failure. Errors Nod retries on its own, such as an overload, and a conversation too long for the model's context don't count. Nod tries automatic work again after 2 minutes, and each further failure waits longer: 6, 18, 54 and 162 minutes, then 6 hours at most. A request that succeeds clears that model's failure. When a failing model works again, the connection's other paused models try again too. Requests you start always go through, and so does work that continues after you approve, sign in, pay, hand back the browser or connect an app. The failure survives a restart, and other connections stay available. With [backup models](#backup-models), an automatic turn starts on the first backup that isn't paused instead. A recurring schedule then skips its run only when its model is paused and its connection needs attention, or no connected backup that can stand in is unpaused.
 
-The exception is a key or sign-in the service rejects with HTTP 401, for example because it expired or was revoked. The connection then shows **Needs attention** and Nod stops sending requests through it, including yours. If it's your selected connection, chat asks you to reconnect. Add the key again or reconnect in **Manage**. A connection set in the server settings shows **Needs attention** with the service's reason when its key fails the check at startup. **Try again** checks it again and replaces the reason when it fails. Change its key in the server settings and [apply the change](/deploy/configuration/#apply-configuration-changes).
+The exception is a key or sign-in the service rejects with HTTP 401, for example because it expired or was revoked. The connection then shows **Needs attention** and Nod stops sending requests through it, including yours. If it's your selected connection, chat asks you to reconnect. Add the key again or select **Reconnect** in the provider's **…** menu. A connection set in the server settings shows **Needs attention** with the service's reason when its key fails the check at startup. **Try again** checks it again and replaces the reason when it fails. Change its key in the server settings and [apply the change](/deploy/configuration/#apply-configuration-changes).
 
 To change to an available model, you can also tell Nod which model and service to use. This works in Nod, Telegram, and WhatsApp. Nod changes the saved selection for the next turn. Connecting a new service or signing in again still needs the private flow in the app.
 
@@ -194,7 +192,7 @@ The key is separate from Google identity sign-in. Free-tier quotas can limit lon
 
 <Steps>
 
-1. Select **Add connection** or **Add**, then search for your provider.
+1. Select **Add** beside **Providers**, then search for your provider.
 2. Open its key page if you need a key, then paste the key into the private field.
 3. Select **Save key** or **Connect**, then use the recommended model or choose another.
 
@@ -293,26 +291,26 @@ You can connect several accounts of one service, such as two ChatGPT accounts or
 
 If your selected connection is removed or needs reconnecting, the next connection you add or reconnect in **Models** becomes your model. If only your model disappears from a working connection, Nod keeps your choice and asks you to choose another. Nod doesn't switch by itself after a failed request.
 
-| To                        | Do this                                                                                                      |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Switch model              | Open **Settings → Models**, then pick a model for chat, or for schedules and work Nod starts on its own.     |
-| Load a missing model list | Select **Manage** beside the provider, then **Load models** or **Try again**.                                |
-| Fix a broken connection   | Open **Manage** and **Reconnect** a sign-in, or add the key or server details again.                         |
-| Remove a connection       | Open **Manage** and select **Remove connection** beside the account. If it was selected, choose a new model. |
+| To                        | Do this                                                                                             |
+| ------------------------- | --------------------------------------------------------------------------------------------------- |
+| Switch model              | Open **Settings → Models**, then pick a model beside **Chat** or **Schedules and tasks**.           |
+| Load a missing model list | Open the **…** menu beside the provider, then select **Load models** or **Try again**.              |
+| Fix a broken connection   | Open the **…** menu and select **Reconnect** for a sign-in, or add the key or server details again. |
+| Remove a connection       | Open the **…** menu and select **Remove** for the account. If it was selected, choose a new model.  |
 
 ## Models for each kind of work
 
-Nod uses your model when you talk to it, in the app, Telegram and WhatsApp, and for tasks you start unless you give one its own model. Schedules and work Nod starts on its own, such as checking your apps and the tasks it starts from them, share one other model. In **Settings > Models**, select the model after **Schedules and work Nod starts on its own use**:
+Nod uses your model when you talk to it, in the app, Telegram and WhatsApp, and for tasks you start unless you give one its own model. Schedules and work Nod starts on its own, such as checking your apps and the tasks it starts from them, share one other model. In **Settings > Models**, select the model beside **Schedules and tasks**:
 
-- **The same model** uses your model.
-- **The light model** uses the smaller model on your model's connection, such as Claude Haiku 5.5 or GPT-6 Luna, when it costs no more than your model. Without one, Nod uses your model.
+- **Same as chat** uses your model.
+- **Light, picked by Nod** uses the smaller model on your model's connection, such as Claude Haiku 5.5 or GPT-6 Luna, when it costs no more than your model. Without one, Nod uses your model.
 - Any connected text model.
 
 A lighter model costs much less, but in Nod's evals it read less and flagged fewer time-sensitive things for you than your main model.
 
-Subagents, the helpers Nod hands part of a turn to, use the light model in every kind of work, including chat, so they finish faster. Without a light model they use the turn's model. Subagents and task turns use lighter reasoning: low, else medium, else minimal, and never more than the model's own setting. Work you gave a model of its own, a task or schedule with its own model or work set to a connected model after **Schedules and work Nod starts on its own use**, keeps that model and its effort for its turns and subagents.
+Subagents, the helpers Nod hands part of a turn to, use the light model in every kind of work, including chat, so they finish faster. Without a light model they use the turn's model. Subagents and task turns use lighter reasoning: low, else medium, else minimal, and never more than the model's own setting. Work you gave a model of its own, a task or schedule with its own model or work set to a connected model beside **Schedules and tasks**, keeps that model and its effort for its turns and subagents.
 
-A schedule or task can have its own model too: in **Scheduled**, select the model on a schedule's row, or open a task and select **Change** beside **Model**. **Settings > Models** lists the ones that differ from their default. When that work has priced usage in the last 30 days, each list shows what it cost, repriced on each model; otherwise it shows each model's token prices. Different models use different numbers of tokens for the same work, so the price is an estimate.
+A schedule or task can have its own model too: in **Scheduled**, select the model on a schedule's row, or open a task and select **Change** beside **Model**. **Settings > Models** lists every schedule and open task whose model differs from its default under **Schedule and task overrides**. Select a model in that list to open its schedule or task and change it there. When that work has priced usage in the last 30 days, the model list shows what it cost, repriced on each model; otherwise it shows each model's token prices. Different models use different numbers of tokens for the same work, so the price is an estimate.
 
 You can also tell Nod, for example "Run my schedules on the light model" or "Use Opus for the weekly report", in Nod, Telegram or WhatsApp. Nod replies with the cost change.
 
@@ -324,13 +322,13 @@ Background work, such as memory upkeep, uses a smaller model from the same conne
 
 ## Backup models
 
-Chat, tasks, schedules and work Nod starts on its own can continue on up to three backup models when their model can't answer. In **Settings > Models**, the sentence **If it's busy or unavailable, Nod tries …** lists them. Select a backup to replace it or choose **No backup** to remove it, and select **Add a backup model** to add one. The list starts empty, and Nod never adds a backup on its own, so your conversations only reach providers you chose.
+Chat, tasks, schedules and work Nod starts on its own can continue on up to three backup models when their model can't answer. In **Settings > Models**, pick one beside **Backup**. Once it's set, **Second backup** and then **Third backup** appear for the next ones. Select a backup to replace it, or choose **None** to remove it. The list starts empty, and Nod never adds a backup on its own, so your conversations only reach providers you chose.
 
 When a request fails before the model starts answering, it continues on the next backup. An error Nod retries on its own, such as an overload, a rate limit or a timeout, moves on after one retry. An error the provider returns before it starts answering, such as a used-up quota or an invalid request, moves on at once. A refusal from the model and a conversation too long for your model, which Nod compacts as usual, don't move, and your **Stop** ends the turn. A backup that can't read the conversation's images or hold all of it is skipped, and so is a paused one in automatic work. When your model's connection needs attention, for example after a rejected key, Nod asks you to fix it rather than switching.
 
 The rest of the turn, including its helpers, continues on the backup, and the next turn starts on your model again. The status line names the backup that took over, such as "Gemini 3.8 Flash failed, so this used GPT-6 Luna". Usage shows each attempt with the model that ran and its cost, and backups count toward the same check-in and monthly limit. A backup billed through a plan counts at its API price estimate. When every model fails, the error names each one and the provider's reason. Audio requests that include a recording stay on the audio model. Recalling memory for your message uses the same backups and moves on after one failed request. Checks, such as the action checker, and other memory upkeep keep their own model.
 
-A backup that is the model a kind of work already uses is skipped for that work. **Settings > Models** marks a backup that is your chat model; it can still stand in for schedules and work Nod starts on its own when they use another model.
+A backup that is the model a kind of work already uses is skipped for that work. **Settings > Models** marks a backup that is your chat model with **(your chat model)**; it can still stand in for schedules and work Nod starts on its own when they use another model.
 
 ## Models with a small context window
 
@@ -412,7 +410,7 @@ These calls are billed through the connection that runs them. GPT Decisions is p
 
 In a source install or self-hosted server, set `TYPESAFE_API_KEY` in `.env` to use Jev directly (`jev-1.13.0`) for these checks. The key selects TypeSafe regardless of your chat connection. Remove it to use the connection rules above, then [apply the configuration change](/deploy/configuration/#how-settings-work). The key stays on the server and is not added to **Models**.
 
-If an email check fails, Nod keeps its subject and content private. The reason can say that the connection failed or the service returned an error. It can also say that Nod could not read or check the answer. It includes the HTTP status when one is available. If no specific cause is available, Nod says that the check failed. These details contain no email content or provider error body. A failed check cannot approve an action or use another provider. See [Approvals and the trust check](/trust/approvals/).
+If an email check fails, Nod keeps its subject and content private. The reason can say that the connection failed or the service returned an error. It can also say that Nod could not read or check the answer. It includes the HTTP status, the model and a short quote of the provider's reason when they are available. Nod removes keys, links, email addresses, long numbers and IDs, and any text that repeats the email from that quote. If no specific cause is available, Nod says that the check failed. Failure logs keep only the failed step and the HTTP status. A failed check cannot approve an action or use another provider. See [Approvals and the trust check](/trust/approvals/).
 
 :::note[Voice without another account]
 Open **Settings → Voice & audio**. Open **Voice** to compare samples, or choose **Automatic** to match voices to the conversation language. Provider connections and free voice downloads are in the same chooser. Use [free local voices, OpenRouter sign-in, or an ElevenLabs or OpenAI API key](/use/chat/#send-an-audio-message) without changing your connected chat model. OpenAI speech requires API access, separate from a ChatGPT plan.
@@ -420,9 +418,9 @@ Open **Settings → Voice & audio**. Open **Voice** to compare samples, or choos
 
 ## Set connections in server settings
 
-In a source install or self-hosted server, you can add connections in `.env`. They show **Server settings** in **Models**. Update their values in `.env`, then [apply the configuration change](/deploy/configuration/#how-settings-work).
+In a source install or self-hosted server, you can add connections in `.env`. They show in **Models** like other providers, but **Remove** in their **…** menu is turned off. Update their values in `.env`, then [apply the configuration change](/deploy/configuration/#how-settings-work).
 
-You can't remove these connections in **Manage**. **Manage** names the variable to delete. Removing an API key removes its server-managed connection. For an OpenAI-compatible server or Bifrost, remove `OPENAI_COMPATIBLE_BASE_URL` or `BIFROST_BASE_URL` instead. Connections saved through the app stay intact. If you removed the selected connection, choose another model in **Models**.
+You can't remove these connections in the app. **Remove** in the provider's **…** menu is turned off and names the variable to delete. Removing an API key removes its server-managed connection. For an OpenAI-compatible server or Bifrost, remove `OPENAI_COMPATIBLE_BASE_URL` or `BIFROST_BASE_URL` instead. Connections saved through the app stay intact. If you removed the selected connection, choose another model in **Models**.
 
 Every service below supports environment setup. You can add several provider keys at once. Set `LLM_PROVIDER` to the provider ID for your initial model choice. Leave `LLM_MODEL` empty for the [provider's default](#supported-connections), or set an exact model ID from its list. A model you choose in the app takes priority. ChatGPT subscriptions still need browser sign-in in **Models**.
 

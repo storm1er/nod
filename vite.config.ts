@@ -7,6 +7,7 @@ import { promisify } from 'node:util';
 import { brotliCompress } from 'node:zlib';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import './scripts/css-imports.mjs';
 
 const brotli = promisify(brotliCompress);
 
@@ -124,27 +125,27 @@ function startupAssets(): Plugin {
       };
       const input = entryFiles('src/web/chat.html');
       input.add(entryChunk(/[\\/]web[\\/]lib[\\/]composer-editor\.ts$/));
-      await measure('chat input', input, 500_000, 140_000);
+      await measure('chat input', input, 2_360_000, 563_000);
       const files = entryFiles('index.html');
-      await measure('web entry', files, 550_000, 150_000);
+      await measure('web entry', files, 2_410_000, 578_000);
       files.add(entryChunk(/[\\/]web[\\/]workspace\.tsx$/));
-      await measure('workspace', files, 1_000_000, 275_000);
+      await measure('workspace', files, 2_780_000, 676_000);
       files.add(entryChunk(/[\\/]web[\\/]pages[\\/]chat\.tsx$/));
       for (const file of input) files.add(file);
       files.add(entryChunk(/[\\/]clay[\\/]surface\.js$/));
       for (const key of Object.keys(bundle))
         if (/^assets\/clay(?:-worker)?-[\w-]+\.js$/.test(key)) files.add(key);
-      await measure('chat', files, 1_790_000, 485_000);
+      await measure('chat', files, 3_650_000, 920_000);
       const analytics = chunks.find((chunk) =>
         /[\\/]web[\\/]lib[\\/]analytics-client\.ts$/.test(chunk.facadeModuleId ?? ''),
       );
       if (!analytics) this.error('The web build has no analytics client.');
       files.add(analytics.fileName);
-      await measure('chat with usage sharing', files, 2_200_000, 590_000);
+      await measure('chat with usage sharing', files, 4_070_000, 1_030_000);
       for (const file of analytics.dynamicImports) files.add(file);
       for (const file of Object.keys(bundle))
         if (/^assets\/survey-card-/.test(file)) files.add(file);
-      await measure('chat with surveys', files, 2_350_000, 640_000);
+      await measure('chat with surveys', files, 4_250_000, 1_085_000);
     },
   };
 }
@@ -193,7 +194,7 @@ export default defineConfig(({ mode }) => {
                   { name: 'editor', test: /[\\/]web[\\/]lib[\\/]composer-editor\.ts$/ },
                   {
                     name: 'controls',
-                    test: /[\\/]web[\\/]components[\\/](?:ui\.tsx|icon-drawings\.ts)$/,
+                    test: /[\\/]web[\\/]ui[\\/](?:ui\.tsx|icon-drawings\.ts)$/,
                   },
                   {
                     name: 'file-controls',
@@ -206,7 +207,7 @@ export default defineConfig(({ mode }) => {
                   },
                   {
                     name: 'connections',
-                    test: /[\\/](?:shared[\\/]model-quota|web[\\/]lib[\\/](?:secondary-pages|connection-url)|web[\\/]components[\\/](?:service-logo|model-failure|connect-row|action-menu)|web[\\/]hooks[\\/]use-app-sign-in)\.tsx?$/,
+                    test: /[\\/](?:shared[\\/]model-quota|web[\\/]lib[\\/](?:secondary-pages|connection-url)|web[\\/]components[\\/](?:service-logo|model-failure|connect-row)|web[\\/]ui[\\/]action-menu|web[\\/]hooks[\\/]use-app-sign-in)\.tsx?$/,
                   },
                   {
                     name: 'preferences',

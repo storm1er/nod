@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Slider } from '@base-ui/react/slider';
+import './recording-seek.css';
 
 export default function RecordingSeek({
   current,
@@ -16,6 +18,7 @@ export default function RecordingSeek({
   onSeek(value: number): void;
   children: ReactNode;
 }) {
+  const { t } = useTranslation('common');
   return (
     <Slider.Root
       className="recording-preview-position"
@@ -27,7 +30,10 @@ export default function RecordingSeek({
     >
       <Slider.Control className="recording-preview-seek">
         {children}
-        <Slider.Thumb aria-label="Seek recording" getAriaValueText={() => label} />
+        <Slider.Thumb
+          aria-label={t('voiceRecorder.seekRecording')}
+          getAriaValueText={() => label}
+        />
       </Slider.Control>
     </Slider.Root>
   );

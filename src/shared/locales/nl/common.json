@@ -1,0 +1,292 @@
+{
+  "automatic": "Automatisch",
+  "backToChat": "Terug naar chat",
+  "close": "Sluiten",
+  "commands": "Opdrachten",
+  "copy": "Kopiëren",
+  "goTo": "Ga naar {name}",
+  "openPage": "Open {name}",
+  "openKey": "↵ Openen",
+  "pageNotFound": "Deze pagina staat hier niet.",
+  "previewFile": "Voorbeeld van {name} weergeven",
+  "reconnecting": "Opnieuw verbinden…",
+  "remove": "Verwijderen",
+  "settings": "Instellingen",
+  "sidebar": "Zijbalk",
+  "resizeSidebar": "Zijbalk groter of kleiner maken",
+  "tryAgain": "Opnieuw proberen",
+  "audioMessage": "Audiosbericht",
+  "messagesCount": "{count, plural, one {# bericht} other {# berichten}}",
+  "commandsCount": "{count, plural, one {# opdracht} other {# opdrachten}}",
+  "navigateKeys": "↑ ↓ Navigeren",
+  "noCommands": "Geen opdrachten gevonden.",
+  "noMessagesFound": "Geen overeenkomende berichten",
+  "searchHint": "Zoek op een woord, naam of zin.",
+  "searchKeysHelp": "Gebruik de pijlen omhoog en omlaag om een resultaat te kiezen, Enter om te openen en Escape om te sluiten.",
+  "searchResults": "Zoekresultaten",
+  "searching": "Zoeken…",
+  "searchingMessages": "Berichten doorzoeken",
+  "skipToContent": "Ga naar inhoud",
+  "tryAnotherPhrase": "Probeer een ander woord of een andere zin.",
+  "useSelectedFile": "Geselecteerd bestand in bericht gebruiken",
+  "you": "Jij",
+  "composer": {
+    "placeholder": "Bericht aan {name}…",
+    "sendAnother": "Stuur nog een bericht naar {name}…",
+    "attachFiles": "Bestanden bijvoegen",
+    "attachFilesHint": "Bestanden bijvoegen of afbeelding plakken",
+    "cancelReply": "Antwoord annuleren",
+    "checkFailed": "Controle mislukt",
+    "checking": "Controleren…",
+    "chooseFileAgain": "Kies dit bestand opnieuw.",
+    "chooseFiles": "Bestanden kiezen",
+    "messageAttachments": "Bijslagen van bericht",
+    "micCannotRecord": "Deze browser kan geen audio opnemen",
+    "micHoldHint": "Houd ingedrukt om op te nemen\nRechtsklikken voor microfooninstellingen",
+    "micNeedsAttention": "Audio vereist aandacht",
+    "micPreparing": "Opname voorbereiden",
+    "micRecord": "Bericht inspreken",
+    "micRecordAgain": "Opnieuw opnemen",
+    "micSettingsHint": "\nRechtsklikken voor microfooninstellingen",
+    "micStopPreview": "Opname stoppen en voorbeluisteren",
+    "micWaitingMic": "Wachten op microfoon",
+    "removeFile": "{name} verwijderen",
+    "replyCheckFailed": "Dit antwoord kon niet worden gecontroleerd.",
+    "replyChecking": "Beschikbaarheid van antwoord controleren…",
+    "retry": "Opnieuw",
+    "retryCheckingFile": "Controle van {name} opnieuw proberen",
+    "retryReplyAvailability": "Beschikbaarheid van antwoord opnieuw controleren",
+    "retryUploadingFile": "Uploaden van {name} opnieuw proberen",
+    "sendAudio": "Voorbericht verzenden",
+    "sendHint": "Enter om te verzenden. Shift of Alt plus Enter voor een nieuwe regel of lijstitem.",
+    "sendHintTouch": "Return voor een nieuwe regel of lijstitem. Gebruik de verzendknop{command} om te verzenden.",
+    "sendHintTouchMac": ", of Command plus Return,",
+    "sendMessage": "Bericht verzenden",
+    "sendingAudio": "Audio wordt verzonden",
+    "stopAllWork": "Alle werk stoppen",
+    "uploadFailed": "Upload mislukt",
+    "uploading": "Uploaden…",
+    "uploadingFile": "{name} uploaden",
+    "waiting": "Wachten…",
+    "waitingToUploadFile": "Wachten om {name} te uploaden",
+    "writeTo": "Bericht aan {name}"
+  },
+  "send": "Verzenden",
+  "senderApps": {
+    "emailFromLead": "Je krijgt ook e-mail van",
+    "joinAnd": " en ",
+    "joinComma": ", ",
+    "moreIdeas": "Als je meer ideeën wilt, vraag het me gewoon.",
+    "offerClose": "{count, plural, one {Koppel het en ik kan je ook helpen met wat er gebeurt.} other {Koppel ze en ik kan je ook helpen met wat er gebeurt.}}"
+  },
+  "cancel": "Annuleren",
+  "save": "Opslaan",
+  "edit": "Bewerken",
+  "back": "Terug",
+  "chat": {
+    "backToLatest": "Terug naar nieuwste",
+    "backToLatestCount": "Terug naar nieuwste, {count, plural, one {# nieuw antwoord} other {# nieuwe antwoorden}}",
+    "newReplies": "{count, plural, one {# nieuw antwoord} other {# nieuwe antwoorden}}",
+    "newRepliesPlus": "99+ nieuwe antwoorden",
+    "returnToPrevious": "Terug naar vorige positie",
+    "repeats": "Herhalingen",
+    "statusOnIt": "Bezig…",
+    "statusWaitingForYou": "Wacht op u",
+    "statusWaiting": "Wachten",
+    "statusRequestSent": "Verzoek verzonden",
+    "statusSetUp": "Ingesteld",
+    "statusDone": "Voltooid",
+    "reconnectModel": "Verbind uw model opnieuw om verder te chatten",
+    "chooseModelToStart": "Kies een model om te beginnen chatten",
+    "checkingModel": "Uw modelverbinding controleren…",
+    "modelNeedsAttention": "Uw modelverbinding vereist aandacht: {reason}.",
+    "modelLastFailed": "De laatste aanvraag van uw model is mislukt.",
+    "useModel": "{name} gebruiken",
+    "skeletonWelcome": "Waar kan ik u mee helpen?",
+    "skeletonStill": "Nog bezig.",
+    "skeletonGettingReady": "Bezig met voorbereiden…",
+    "skeletonOpening": "Nod openen…",
+    "preparingFiles": "Bestanden voorbereiden…",
+    "waitingToSend": "Wachten om te verzenden…",
+    "openingChat": "Chat openen…",
+    "newMessages": "Nieuwe berichten",
+    "title": "Chat"
+  },
+  "turnStatus": {
+    "queued": "In wachtrij",
+    "running": "Bezig",
+    "waiting": "Jouw invoer nodig",
+    "succeeded": "Klaar",
+    "failed": "Niet voltooid",
+    "cancelled": "Gestopt"
+  },
+  "loading": "Laden…",
+  "retrying": "Opnieuw proberen…",
+  "showAll": "Alle {count} weergeven",
+  "message": {
+    "attachment": "Bijslag",
+    "choiceDismissFailed": "Deze vraag kon niet worden gesloten. Probeer opnieuw.",
+    "choiceSendFailed": "Je keuze kon niet worden verzonden. Probeer opnieuw.",
+    "choiceUnavailable": "Deze keuze is niet meer beschikbaar.",
+    "copied": "Gekopieerd",
+    "copyCode": "Code kopiëren",
+    "copyMarkdown": "Als Markdown kopiëren",
+    "copyMessage": "Bericht kopiëren",
+    "copyTable": "Tabel kopiëren",
+    "copyTextFailed": "Kopiëren mislukt. Selecteer de tekst en kopieer.",
+    "goToMessage": "Naar oorspronkelijk bericht",
+    "goToTask": "Naar taak",
+    "image": "Afbeelding",
+    "messageActions": "Berichtsacties",
+    "messageCopied": "Bericht gekopieerd",
+    "moreActions": "Meer berichtsacties",
+    "nodReacted": "Nod reageerde: {name}",
+    "react": "Reageren",
+    "reactAria": "Reageren op bericht",
+    "removeReaction": "Jouw {name}-reactie verwijderen",
+    "reply": "Antwoorden",
+    "replyAria": "Antwoorden op bericht",
+    "replyToSelection": "Antwoorden op selectie",
+    "replyingTo": "Antwoord op ",
+    "responding": "{name} is aan het antwoorden",
+    "seeSchedule": "Planning bekijken",
+    "seeSchedules": "Planningen bekijken",
+    "yourReaction": "Jouw reactie: {name}. Klik om te verwijderen",
+    "yourself": "jezelf"
+  },
+  "feedback": {
+    "dismissHint": "Deze hint verbergen",
+    "helpShapeNod": "Help mee Nod beter te maken",
+    "hintBody": "Vertel ons wat werkt, wat er misging of wat je graag zou willen. We lezen elk bericht.",
+    "reportBug": "Bug melden"
+  },
+  "reactions": {
+    "chooseReaction": "Reactie kiezen",
+    "loadingEmoji": "Emoji’s laden…",
+    "moreEmoji": "Meer emoji’s",
+    "quickReactions": "Snelle reacties"
+  },
+  "taskCard": {
+    "details": "Details",
+    "done": "Taak voltooid",
+    "failed": "Taak mislukt",
+    "finishing": "Afronden",
+    "fromNodShowRequest": "Van Nod · Verzoek tonen",
+    "needsYou": "Heeft jou nodig",
+    "open": "Openen",
+    "reply": "Antwoorden",
+    "running": "Taak actief",
+    "seeAnswer": "Antwoord bekijken",
+    "show": "Tonen",
+    "stopped": "Taak gestopt",
+    "waiting": "Taak wacht"
+  },
+  "boundary": {
+    "body": "De werkruimte kon niet worden weergegeven.",
+    "reload": "Nod herladen",
+    "title": "Laten we het opnieuw proberen."
+  },
+  "emoji": {
+    "categories": {
+      "activities": "Activiteiten",
+      "animalsNature": "Dieren en natuur",
+      "flags": "Vlaggen",
+      "foodDrink": "Eten en drinken",
+      "objects": "Objecten",
+      "symbols": "Symbolen",
+      "smileysPeople": "Smileys en mensen",
+      "travelPlaces": "Reizen en plekken"
+    },
+    "search": "Emoji zoeken"
+  },
+  "chatTools": {
+    "goToPage": "Ga naar een pagina, bestand of taak",
+    "searchChat": "Chat doorzoeken",
+    "searchCommands": "Opdrachten zoeken",
+    "searchMessages": "Berichten zoeken"
+  },
+  "onboarding": {
+    "suggestions": {
+      "choosing": "Een paar ideeën uitkiezen",
+      "fallbackIntro": "Hier is één ding dat ik nu direct voor je kan doen, en twee dingen die ik voor je kan blijven doen. Tik er één aan en ik ga aan de slag.",
+      "greeting": "Hallo! Ik ben Nod. **Vertel me wat je van je bord wilt halen**, of begin met een van de ideeën hieronder. Ik vraag het je voordat ik iets verstuur, koop of verwijdert dat je niet hebt gevraagd.",
+      "greetingNamed": "Hallo {name}! Ik ben Nod. **Vertel me wat je van je bord wilt halen**, of begin met een van de ideeën hieronder. Ik vraag het je voordat ik iets verstuur, koop of verwijdert dat je niet hebt gevraagd.",
+      "learnedIntro": "Ik heb je recente {sources} bekeken en de eerste twee ideeën gekozen op basis van wat ik zag. Tik er één aan en ik ga aan de slag.",
+      "reading": "{apps} lezen",
+      "askNow": "Zal ik beginnen?",
+      "askOngoing": "Zal ik het instellen?",
+      "closingSeveral": "Antwoord met een nummer en ik ga aan de slag.",
+      "closingSeveralConnected": "Antwoord met een nummer, of {more}",
+      "closingSingleConnected": "Of {more}",
+      "introSeveral": "Hier zijn {count, select, 2 {twee} other {drie}} dingen die ik kan doen:",
+      "introSeveralOpening": "{opening} hier zijn {count, select, 2 {twee} other {drie}} dingen die ik kan doen:",
+      "introSingle": "Ik kan ook {pitch}. {ask}",
+      "introSingleOpening": "{opening} ik kan {pitch}. {ask}",
+      "introSingleTitle": "Hier is één ding dat ik kan doen: “{title}”. {ask}",
+      "introSingleTitleOpening": "{opening} hier is één ding dat ik kan doen: “{title}”. {ask}",
+      "moreIdeas": "vraag me om verder uit te diepen voor meer ideeën.",
+      "openingConnected": "Klaar, {app} is gekoppeld. Ik heb even gekeken en",
+      "openingNamed": "Op basis van wat ik in je {app} zag,",
+      "sourceCalendar": "agenda",
+      "sourceEmail": "e-mail",
+      "tasks": {
+        "briefDay": {
+          "pitch": "je elke ochtend een overzicht van je dag geven",
+          "title": "Geef mij elke ochtend een overzicht van mijn dag"
+        },
+        "briefNewEmailMorning": {
+          "pitch": "je elke ochtend een overzicht van nieuwe e-mails geven",
+          "title": "Geef mij elke ochtend een overzicht van nieuwe e-mails"
+        },
+        "checkBillsMonthly": {
+          "pitch": "je facturen elke maand controleren op goedkopere abonnementen",
+          "title": "Controleer mijn facturen elke maand op goedkopere abonnementen"
+        },
+        "checkInFriday": {
+          "pitch": "je elke vrijdag een update geven",
+          "title": "Geef mij elke vrijdag een update"
+        },
+        "draftReplies": {
+          "pitch": "concepten schrijven voor antwoorden die op jou wachten",
+          "title": "Schrijf concepten voor antwoorden die op mij wachten"
+        },
+        "findCheaperPlan": {
+          "pitch": "een goedkoper abonnement zoeken voor een factuur die je betaalt",
+          "title": "Zoek een goedkoper abonnement voor een factuur die ik betaal"
+        },
+        "planNextTwoWeeks": {
+          "pitch": "je volgende twee weken plannen",
+          "title": "Plan mijn volgende twee weken"
+        },
+        "planWeekMonday": {
+          "pitch": "je week elke maandagochtend plannen",
+          "title": "Plan mijn week elke maandagochtend"
+        },
+        "recapFriday": {
+          "pitch": "je elke vrijdag een samenvatting sturen",
+          "title": "Stuur mij elke vrijdag een samenvatting"
+        },
+        "scanNewsMonday": {
+          "pitch": "het nieuws in jouw vakgebied elke maandag scannen",
+          "title": "Scan het nieuws in mijn vakgebied elke maandag"
+        },
+        "summarizeRepliesEvening": {
+          "pitch": "elke avond samenvatten wat jouw antwoord vraagt",
+          "title": "Vat elke avond samen wat mijn antwoord vraagt"
+        }
+      }
+    }
+  },
+  "onboardingFrame": {
+    "stepOf": "Stap {current} van {total}",
+    "steps": {
+      "about": "Over jou",
+      "brain": "AI-provider verbinden",
+      "email": "Je e-mail verbinden",
+      "join": "Blijf op de hoogte",
+      "notifications": "Meldingen",
+      "privacy": "Help Nod te verbeteren",
+      "welcome": "Welkom bij Nod"
+    }
+  }
+}

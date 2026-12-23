@@ -96,60 +96,9 @@
   font-size: 15px;
   color: var(--color-text-tertiary);
 }
-.editor-link-panel {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  width: 363px;
-  max-width: calc(100vw - 24px);
-  padding: 7px 8px 7px 12px;
-  border-radius: var(--menu-radius);
-  background: var(--color-bg-overlay);
-  border: 1px solid var(--color-border-secondary);
-  box-shadow: var(--shadow-menu);
-}
-.editor-link-panel > svg {
-  color: var(--color-text-tertiary);
-}
-.editor-link-panel input {
-  border: 0;
-  border-radius: 4px;
-  color: var(--color-text);
-  background: transparent;
-  flex: 1;
-  min-width: 90px;
-  width: 100px;
-  font-size: 13px;
-  height: 26px;
-  outline: none;
-}
-.editor-link-panel input:focus {
-  box-shadow: 0 0 0 1px var(--ring);
-  padding: 0 5px;
-}
 .editor-link-panel .editor-format-tool {
   width: 24px;
   height: 26px;
-}
-.editor-apply-link {
-  background: var(--primary);
-  color: var(--primary-foreground);
-  border-radius: var(--control-radius);
-  width: 23px;
-  height: 23px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-}
-.editor-formatting .editor-apply-link:hover:not(:disabled) {
-  background: var(--primary-hover);
-}
-.editor-link-error {
-  color: var(--error);
-  font-size: 11px;
-  width: 100%;
-  padding: 3px;
 }
 
 .editor-formatting button {
@@ -160,9 +109,6 @@
 }
 .editor-formatting button:disabled {
   opacity: 0.4;
-}
-.editor-formatting .editor-apply-link {
-  color: var(--primary-foreground);
 }
 @media (prefers-reduced-motion: reduce) {
   .editor-formatting {

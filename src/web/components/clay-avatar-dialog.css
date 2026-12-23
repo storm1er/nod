@@ -1,0 +1,322 @@
+.clay-dialog {
+  width: min(880px, calc(100vw - 32px));
+  max-width: none;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 20px;
+}
+
+.clay-dialog-form {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: min(720px, calc(100dvh - 48px));
+}
+
+.clay-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 64px 16px 24px;
+}
+
+.clay-dialog-head h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.clay-dialog-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 24px;
+  min-height: 0;
+  padding: 0 0 0 24px;
+  overflow: hidden;
+}
+
+.clay-dialog-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: 32px 24px;
+  border-radius: 16px;
+  background: var(--color-bg-subtle);
+}
+
+.clay-dialog-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.clay-dialog-name-field {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 300px;
+}
+
+.clay-dialog-name-box {
+  position: relative;
+  display: block;
+  width: 100%;
+  cursor: text;
+}
+
+.clay-dialog-name-icon {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  color: var(--color-text-tertiary);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.clay-dialog-name-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 40px;
+  border: 1px solid var(--color-border-secondary);
+  border-radius: 12px;
+  background: var(--color-bg-raised);
+  transition: background-color 140ms ease;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+
+.clay-dialog-name-input::placeholder {
+  color: var(--color-text-placeholder);
+}
+
+.clay-dialog-name-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--color-bg-raised);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .clay-dialog-name-input:hover {
+    background: var(--color-bg-strong);
+  }
+}
+
+.clay-dialog-options {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 4px 12px 8px 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  min-height: 0;
+}
+
+.clay-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.clay-group-hint {
+  margin-top: -4px;
+  color: var(--color-text-tertiary);
+  font-size: 12.5px;
+}
+.clay-group-label {
+  padding: 0;
+  margin-bottom: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-tertiary);
+}
+
+.clay-swatches {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0 4px;
+}
+
+.clay-swatch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+}
+
+.clay-swatch input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.clay-swatch i {
+  display: block;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--color-border-tertiary);
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.clay-swatch:hover i {
+  transform: scale(1.1);
+}
+
+.clay-swatch input:checked + i {
+  box-shadow:
+    0 0 0 3px var(--color-bg-raised),
+    0 0 0 5px var(--color-border-secondary);
+}
+
+.clay-swatch input:focus-visible + i {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.clay-segmented {
+  display: flex;
+  flex: 1;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 10px;
+  background: var(--color-bg-strong);
+}
+
+.clay-segment {
+  position: relative;
+  flex: 1;
+  cursor: pointer;
+}
+
+.clay-segment input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.clay-segment span {
+  display: block;
+  padding: 7px 12px;
+  text-align: center;
+  border-radius: 7px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--color-text-tertiary);
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.clay-segment input:checked + span {
+  background: var(--color-bg-raised);
+  color: var(--color-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.clay-segment input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.clay-tiles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.clay-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.clay-tile input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .clay-tile:hover {
+    background: var(--color-bg-strong);
+  }
+}
+
+.clay-tile:has(input:checked) {
+  background: var(--color-bg-raised);
+  box-shadow: inset 0 0 0 1.5px var(--color-border-secondary);
+}
+
+.clay-tile:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.clay-tile-canvas {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  pointer-events: none;
+}
+
+.clay-dialog-foot .button {
+  height: 40px;
+  padding: 0 22px;
+  border-radius: 999px;
+}
+
+.clay-dialog-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 24px 24px;
+}
+
+@media (max-width: 680px) {
+  .clay-dialog-body {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+  .clay-dialog-body {
+    padding: 0 24px;
+  }
+  .clay-dialog-preview {
+    padding: 16px;
+  }
+  .clay-dialog-options {
+    overflow-y: visible;
+    padding: 0;
+  }
+}

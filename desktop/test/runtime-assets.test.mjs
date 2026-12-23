@@ -6639,6 +6639,7 @@ test(
     let cacheCleared = false;
     let relaunched = false;
     let exited = false;
+    const copiedIds = [];
     const removeAllData = runInNewContext(
       `${source
         .slice(
@@ -6649,7 +6650,17 @@ test(
       {
         quitting: false,
         remoteConnection: undefined,
-        dialog: { showMessageBox: async () => ({ response }) },
+        analyticsConfiguration: async () => ({
+          distinctId: 'local:00000000-0000-4000-8000-000000000001',
+        }),
+        clipboard: { writeText: (value) => copiedIds.push(value) },
+        dialog: {
+          showMessageBox: async () => {
+            const current = response;
+            if (current === 2) response = 1;
+            return { response: current };
+          },
+        },
         quit: async (complete) => complete(),
         runtime: { removeProfile },
         profileRoot: profiles[0],
@@ -6680,7 +6691,9 @@ test(
         },
       },
     );
+    response = 2;
     await removeAllData();
+    assert.deepEqual(copiedIds, ['local:00000000-0000-4000-8000-000000000001']);
     assert.equal(exited, false);
     assert.equal(existsSync(profiles[0]), true);
     assert.equal(
@@ -6846,40 +6859,97 @@ setInterval(() => {}, 1000);`,
   },
 );
 
-test('Windows database runtime checks bundled binaries, prepends tools to PATH, and keeps NSIS verification aligned', async (t) => {
-  const { WINDOWS_POSTGRES_REQUIRED_FILES, databaseFailure, toolEnvironment } =
+function windowsProgram(imports) {
+  const names = imports.map((name) => Buffer.from(`${name}\0`, 'latin1'));
+  const section = Buffer.alloc(
+    20 * (imports.length + 1) + names.reduce((sum, n) => sum + n.length, 0),
+  );
+  let at = 20 * (imports.length + 1);
+  names.forEach((name, index) => {
+    section.writeUInt32LE(0x1000 + at, index * 20 + 12);
+    name.copy(section, at);
+    at += name.length;
+  });
+  const header = Buffer.alloc(0x200);
+  header.write('MZ', 0, 'latin1');
+  header.writeUInt32LE(0x40, 0x3c);
+  header.writeUInt32LE(0x4550, 0x40);
+  header.writeUInt16LE(0x8664, 0x44);
+  header.writeUInt16LE(1, 0x46);
+  header.writeUInt16LE(240, 0x54);
+  header.writeUInt16LE(0x20b, 0x58);
+  header.writeUInt32LE(16, 0x58 + 108);
+  header.writeUInt32LE(0x1000, 0x58 + 120);
+  header.writeUInt32LE(section.length, 0x58 + 124);
+  const table = 0x58 + 240;
+  header.writeUInt32LE(section.length, table + 8);
+  header.writeUInt32LE(0x1000, table + 12);
+  header.writeUInt32LE(section.length, table + 16);
+  header.writeUInt32LE(0x200, table + 20);
+  return Buffer.concat([header, section]);
+}
+
+test('Windows database failures name the library Windows cannot load from the import tables', async (t) => {
+  const { databaseFailure, toolEnvironment, windowsDatabaseLibraries } =
     await import('../runtime/database.mjs');
   const { startupErrorFacts } = await import('../../src/shared/startup-feedback-facts.mjs');
 
-  const envWithTools = toolEnvironment('C:\\Nod\\resources\\engine\\postgres\\bin', 'win32', {
-    SYSTEMROOT: 'C:\\Windows',
-  });
   assert.equal(
-    envWithTools.PATH,
+    toolEnvironment('C:\\Nod\\resources\\engine\\postgres\\bin', 'win32', {
+      SYSTEMROOT: 'C:\\Windows',
+    }).PATH,
     'C:\\Nod\\resources\\engine\\postgres\\bin;C:\\Windows\\System32',
   );
-  assert.equal(
-    toolEnvironment(undefined, 'win32', { SYSTEMROOT: 'C:\\Windows' }).PATH,
-    'C:\\Windows\\System32',
-  );
 
-  const tools = await mkdtemp(join(tmpdir(), 'nod-pg-bin-private-user-'));
-  t.after(() => rm(tools, { recursive: true, force: true }));
-  for (const file of WINDOWS_POSTGRES_REQUIRED_FILES) await writeFile(join(tools, file), '');
-
+  const root = await mkdtemp(join(tmpdir(), 'nod-pg-bin-private-user-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const tools = join(root, 'bin');
+  const system = join(root, 'System32');
+  await mkdir(tools);
+  await mkdir(system);
+  for (const name of ['KERNEL32.dll', 'ucrtbase.dll', 'msvcp140.dll'])
+    await writeFile(join(system, name), '');
+  const crt = ['VCRUNTIME140.dll', 'api-ms-win-crt-runtime-l1-1-0.dll', 'KERNEL32.dll'];
+  const bundle = {
+    'initdb.exe': ['libpq.dll', 'icuuc67.dll', ...crt],
+    'pg_ctl.exe': ['libpq.dll', ...crt],
+    'postgres.exe': ['liblz4.dll', 'api-ms-win-core-synch-l1-2-0.dll', ...crt],
+    'libpq.dll': ['libintl-9.dll', ...crt],
+    'libintl-9.dll': ['KERNEL32.dll'],
+    'icuuc67.dll': ['MSVCP140.dll', ...crt],
+    'liblz4.dll': crt,
+    'vcruntime140.dll': ['KERNEL32.dll'],
+    'testplug.dll': ['perl540.dll'],
+  };
+  for (const [file, imports] of Object.entries(bundle))
+    await writeFile(join(tools, file), windowsProgram(imports));
+  const windows = new Set(['kernel32.dll', 'ucrtbase.dll', 'msvcp140.dll']);
+  const options = { tools, system, platform: 'win32' };
   const dllCause = Object.assign(new Error('Nod runtime command failed (3221225781).'), {
     exitCode: 3221225781,
+  });
+
+  assert.deepEqual(await windowsDatabaseLibraries(tools, windows), {
+    files: [
+      'initdb.exe',
+      'pg_ctl.exe',
+      'postgres.exe',
+      'libpq.dll',
+      'icuuc67.dll',
+      'vcruntime140.dll',
+      'liblz4.dll',
+      'libintl-9.dll',
+    ],
+    missing: [],
   });
   const intactError = await databaseFailure(
     'NOD_DATABASE_SETUP_FAILED',
     'Nod could not create its database.',
     dllCause,
-    { tools, platform: 'win32' },
+    options,
   );
   assert.equal(intactError.code, 'NOD_DATABASE_SETUP_FAILED');
   assert.match(intactError.message, /0xC0000135/);
-  assert.match(intactError.message, /Reinstall Nod/);
-  assert.equal(intactError.message.includes('nod-pg-bin-private-user'), false);
   assert.deepEqual(startupErrorFacts(intactError), {
     detailsOmitted: true,
     class: 'Error',
@@ -6887,62 +6957,95 @@ test('Windows database runtime checks bundled binaries, prepends tools to PATH, 
     exitCode: 3221225781,
   });
 
-  await rm(join(tools, 'vcruntime140.dll'));
-  await rm(join(tools, 'msvcp140.dll'));
+  await rm(join(tools, 'libintl-9.dll'));
   const missingDllError = await databaseFailure(
     'NOD_DATABASE_SETUP_FAILED',
     'Nod could not create its database.',
     dllCause,
-    { tools, platform: 'win32' },
+    options,
   );
   assert.equal(missingDllError.code, 'NOD_DATABASE_RUNTIME_MISSING');
-  assert.match(missingDllError.message, /vcruntime140\.dll, msvcp140\.dll/);
+  assert.equal(missingDllError.cause, dllCause);
+  assert.match(missingDllError.message, /\(libintl-9\.dll\)/);
   assert.equal(missingDllError.message.includes('nod-pg-bin-private-user'), false);
   assert.deepEqual(startupErrorFacts(missingDllError), {
     detailsOmitted: true,
     class: 'Error',
     code: 'NOD_DATABASE_RUNTIME_MISSING',
     exitCode: 3221225781,
+    library: 'libintl-9.dll',
   });
+  await writeFile(join(tools, 'libintl-9.dll'), windowsProgram(['KERNEL32.dll']));
 
-  await writeFile(join(tools, 'vcruntime140.dll'), '');
-  await writeFile(join(tools, 'msvcp140.dll'), '');
-  await rm(join(tools, 'postgres.exe'));
-  const missingPostgresError = await databaseFailure(
+  await rm(join(tools, 'vcruntime140.dll'));
+  assert.deepEqual((await windowsDatabaseLibraries(tools, windows)).missing, ['vcruntime140.dll']);
+  assert.deepEqual(
+    (await windowsDatabaseLibraries(tools, new Set([...windows, 'vcruntime140.dll']))).missing,
+    [],
+  );
+  assert.deepEqual(
+    (await windowsDatabaseLibraries(tools, new Set(['kernel32.dll', 'msvcp140.dll']))).missing,
+    ['vcruntime140.dll', 'ucrtbase.dll'],
+  );
+  await writeFile(join(tools, 'vcruntime140.dll'), windowsProgram(['KERNEL32.dll']));
+
+  await writeFile(join(tools, 'liblz4.dll'), '');
+  const damagedStartError = await databaseFailure(
     'NOD_DATABASE_START_FAILED',
     'Nod could not start its database.',
     Object.assign(new Error('pg_ctl start failed (1).'), { exitCode: 1 }),
-    { tools, platform: 'win32' },
+    { ...options, details: 'postgres log tail' },
   );
-  assert.equal(missingPostgresError.code, 'NOD_DATABASE_RUNTIME_MISSING');
-  assert.match(missingPostgresError.message, /postgres\.exe/);
+  assert.equal(damagedStartError.code, 'NOD_DATABASE_RUNTIME_MISSING');
+  assert.match(damagedStartError.message, /\(liblz4\.dll\)/);
+  assert.match(damagedStartError.details, /postgres log tail/);
+  assert.equal(startupErrorFacts(damagedStartError).library, 'liblz4.dll');
+  await writeFile(join(tools, 'liblz4.dll'), windowsProgram(crt));
 
-  const notDirectory = join(tools, 'initdb.exe');
-  const unreadableError = await databaseFailure(
-    'NOD_DATABASE_SETUP_FAILED',
-    'Nod could not create its database.',
-    dllCause,
-    { tools: notDirectory, details: 'postgres log tail', platform: 'win32' },
-  );
-  assert.equal(unreadableError.code, 'NOD_DATABASE_SETUP_FAILED');
-  assert.equal(unreadableError.cause, dllCause);
-  assert.match(unreadableError.message, /0xC0000135/);
-  assert.match(unreadableError.details, /postgres log tail/);
+  if (process.platform !== 'win32' && process.getuid?.() !== 0) {
+    await chmod(join(tools, 'libpq.dll'), 0o000);
+    try {
+      await assert.rejects(windowsDatabaseLibraries(tools, windows), { code: 'EACCES' });
+      const lockedError = await databaseFailure(
+        'NOD_DATABASE_SETUP_FAILED',
+        'Nod could not create its database.',
+        dllCause,
+        options,
+      );
+      assert.equal(lockedError.code, 'NOD_DATABASE_SETUP_FAILED');
+      assert.match(lockedError.message, /0xC0000135/);
+    } finally {
+      await chmod(join(tools, 'libpq.dll'), 0o600);
+    }
+  }
 
-  const repository = fileURLToPath(new URL('../../', import.meta.url));
-  const installer = await readFile(
-    join(repository, 'desktop/scripts/windows-installer.nsi'),
-    'utf8',
-  );
-  const verificationSection = installer.slice(
-    installer.indexOf('File /r "${APP_DIR}\\*"'),
-    installer.indexOf('install_verified:'),
-  );
-  for (const file of WINDOWS_POSTGRES_REQUIRED_FILES)
-    assert.ok(
-      verificationSection.includes(
-        `IfFileExists "$INSTDIR\\resources\\engine\\postgres\\bin\\${file}" 0 install_failed`,
-      ),
-      `Expected NSIS verification to check ${file}`,
+  for (const unreadable of [
+    { tools: join(tools, 'initdb.exe') },
+    { system: join(root, 'missing-system') },
+  ]) {
+    const error = await databaseFailure(
+      'NOD_DATABASE_SETUP_FAILED',
+      'Nod could not create its database.',
+      dllCause,
+      { ...options, ...unreadable },
+    );
+    assert.equal(error.code, 'NOD_DATABASE_SETUP_FAILED');
+    assert.match(error.message, /0xC0000135/);
+  }
+
+  assert.deepEqual((await windowsDatabaseLibraries(join(root, 'removed'), windows)).missing, [
+    'initdb.exe',
+    'pg_ctl.exe',
+    'postgres.exe',
+  ]);
+  for (const library of [
+    'C:\\Users\\private-user\\libintl-9.dll',
+    '../libintl-9.dll',
+    'private-user@example.test.dll',
+    'notes.txt',
+  ])
+    assert.equal(
+      startupErrorFacts({ code: 'NOD_DATABASE_RUNTIME_MISSING', library }).library,
+      undefined,
     );
 });

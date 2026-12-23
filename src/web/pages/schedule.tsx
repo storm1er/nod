@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useId, useRef, useState, type MouseEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ChevronDown,
   ChevronRight,
@@ -7,9 +8,15 @@ import {
   Play,
   Sparkles,
   Square,
-} from '../components/icons';
-import type { Activity, Schedule, ScheduleHistory, ScheduleRun } from '../../shared/contracts';
-import { StatusIcon, statusLabels } from '../components/turn-status';
+} from '../ui/icons';
+import type {
+  Activity,
+  ChannelBlockReason,
+  Schedule,
+  ScheduleHistory,
+  ScheduleRun,
+} from '../../shared/contracts';
+import { StatusIcon, statusLabelKeys } from '../components/turn-status';
 import { usePageData } from '../hooks/use-page-data';
 import { api, errorMessage, requestAccountVersion } from '../lib/api';
 import { pageDataCache } from '../lib/page-data-cache';
@@ -22,13 +29,10 @@ import { describeModelFailure } from '../../shared/model-quota';
 import { ModelFailureInline } from '../components/model-failure';
 import { MessageText } from '../components/message';
 import { PauseSwitch, ScheduleEditor, useDirectChange } from '../components/plan-controls';
-import { Button, Loading, Notice } from '../components/ui';
+import { Button, Loading, Notice } from '../ui/ui';
 import { money } from '../lib/money';
 import { ScheduleCost, ScheduleModel } from '../components/model-choices';
-
-const instructionNotice = (
-  <Notice>Nod needs a complete instruction. Select Edit schedule to review and save it.</Notice>
-);
+import './tasks.css';
 
 const focusMessage = (messageId: string) =>
   window.dispatchEvent(new CustomEvent('nod:focus-message', { detail: { messageId } }));
@@ -42,6 +46,7 @@ export function scheduleAskText(
 }
 
 function useScheduleRunner(schedule: Schedule, activity: Activity[], onStart?: () => void) {
+  const { t } = useTranslation('settings');
   const dateFormat = useDateFormat();
   const [starting, setStarting] = useState(false);
   const [stopping, setStopping] = useState(false);
@@ -75,12 +80,12 @@ function useScheduleRunner(schedule: Schedule, activity: Activity[], onStart?: (
   const questionMessageId =
     activeStatus === 'waiting' ? (activeRun?.questionMessageId ?? null) : null;
   const runLabel = starting
-    ? 'Starting…'
+    ? t('schedules.starting')
     : activeStatus
-      ? statusLabels[activeStatus]
+      ? t(statusLabelKeys[activeStatus])
       : pendingRun.current
-        ? 'Try again'
-        : 'Run now';
+        ? t('common:tryAgain')
+        : t('schedules.runNow');
   async function runNow() {
     if (working.current || activeStatus) return;
     working.current = true;
@@ -114,7 +119,7 @@ function useScheduleRunner(schedule: Schedule, activity: Activity[], onStart?: (
       if (!uncertain) pendingRun.current = null;
       setRunError(
         uncertain
-          ? `Could not confirm that the run started. ${errorMessage(cause)} Select Try again to check or start the same run.`
+          ? t('schedules.runUnconfirmed', { error: errorMessage(cause) })
           : errorMessage(cause),
       );
     } finally {
@@ -156,7 +161,7 @@ function useScheduleRunner(schedule: Schedule, activity: Activity[], onStart?: (
       if (accountVersion === requestAccountVersion())
         setRunError(
           uncertainScheduleMutation(cause)
-            ? `Could not confirm that this run stopped. ${errorMessage(cause)} Check its status before trying again.`
+            ? t('schedules.stopUnconfirmed', { error: errorMessage(cause) })
             : errorMessage(cause),
         );
     } finally {
@@ -170,20 +175,20 @@ function useScheduleRunner(schedule: Schedule, activity: Activity[], onStart?: (
   }
   const timing = [
     ranOnce
-      ? statusLabels[schedule.lastRun!.status]
+      ? t(statusLabelKeys[schedule.lastRun!.status])
       : !schedule.enabled
-        ? 'Paused'
+        ? t('schedules.paused')
         : schedule.kind === 'once'
-          ? 'One time'
+          ? t('schedules.oneTime')
           : null,
-    schedule.needsInstruction ? 'Review instruction' : null,
+    schedule.needsInstruction ? t('schedules.reviewInstruction') : null,
     schedule.kind === 'once'
       ? schedule.runAt
         ? date(schedule.runAt)
-        : 'Time unavailable'
+        : t('schedules.timeUnavailable')
       : scheduleLabel(schedule.cron ?? '', dateFormat),
     schedule.kind === 'recurring' && schedule.enabled && schedule.nextRun
-      ? `next ${date(schedule.nextRun)}`
+      ? t('schedules.nextRun', { when: date(schedule.nextRun) })
       : null,
     schedule.timeZone !== dateFormat.timeZone ? schedule.timeZone : null,
   ].filter(Boolean);
@@ -217,6 +222,7 @@ export function ScheduleRow({
   onAsk(text: string): void;
   onOpen?(): void;
 }) {
+  const { t } = useTranslation('settings');
   const dateFormat = useDateFormat();
   const [showRuns, setShowRuns] = useState(false);
   const [toggled, setOpen] = useState(false);
@@ -288,17 +294,17 @@ export function ScheduleRow({
                 type="button"
                 className="task-status"
                 data-status="needs_you"
-                aria-label={`Open the question for ${schedule.title}`}
+                aria-label={t('schedules.openQuestion', { title: schedule.title })}
                 onClick={() => focusMessage(questionMessageId)}
               >
                 <MessageCircle size={12} aria-hidden="true" />
-                Needs your input
+                {t('common:turnStatus.waiting')}
               </button>
             ) : (
               activeStatus && (
                 <span className="task-status" data-status={activeStatus}>
                   <StatusIcon status={activeStatus} />
-                  {statusLabels[activeStatus]}
+                  {t(statusLabelKeys[activeStatus])}
                 </span>
               )
             )}
@@ -317,7 +323,7 @@ export function ScheduleRow({
             change.busy ||
             change.uncertain
           }
-          aria-label={`${runLabel} for ${schedule.title}`}
+          aria-label={t('schedules.runAria', { label: runLabel, title: schedule.title })}
           title={runLabel}
           aria-busy={starting}
           aria-live="polite"
@@ -345,7 +351,7 @@ export function ScheduleRow({
           <LiveLine item={live} quiet={false} />
         </div>
       )}
-      {schedule.needsInstruction && instructionNotice}
+      {schedule.needsInstruction && <Notice>{t('schedules.instructionNotice')}</Notice>}
       {runError && <Notice>{runError}</Notice>}
       {!onOpen && (
         <div
@@ -361,8 +367,10 @@ export function ScheduleRow({
               <ScheduleCost schedule={schedule} />
               {schedule.baselineObservation?.status === 'verified' && (
                 <p className="saved-plan-note">
-                  Baseline: {schedule.baselineObservation.value} ·{' '}
-                  {date(schedule.baselineObservation.checkedAt)}
+                  {t('schedules.baseline', {
+                    value: schedule.baselineObservation.value,
+                    when: date(schedule.baselineObservation.checkedAt),
+                  })}
                 </p>
               )}
               <div className="schedule-row-actions">
@@ -371,7 +379,7 @@ export function ScheduleRow({
                     variant="outline"
                     size="sm"
                     disabled={stopping || starting}
-                    aria-label={`Stop this run for ${schedule.title}`}
+                    aria-label={t('schedules.stopRunAria', { title: schedule.title })}
                     aria-busy={stopping}
                     onClick={() => void stopRun()}
                   >
@@ -380,14 +388,14 @@ export function ScheduleRow({
                     ) : (
                       <Square size={16} aria-hidden="true" />
                     )}
-                    {stopping ? 'Stopping…' : 'Stop this run'}
+                    {stopping ? t('schedules.stopping') : t('schedules.stopRun')}
                   </Button>
                 )}
                 <ScheduleEditor schedule={schedule} change={change} />
                 <Button
                   variant="ghost"
                   size="sm"
-                  aria-label={`Ask Nod about ${schedule.title}`}
+                  aria-label={t('schedules.askNodAria', { title: schedule.title })}
                   onClick={() =>
                     onAsk(
                       scheduleAskText(
@@ -399,7 +407,7 @@ export function ScheduleRow({
                   }
                 >
                   <Sparkles size={16} aria-hidden="true" />
-                  Ask Nod
+                  {t('schedules.askNod')}
                 </Button>
                 <DeletePlan id={schedule.id} title={schedule.title} />
               </div>
@@ -429,6 +437,7 @@ export function ScheduleDetail({
   onAsk(text: string): void;
   askLabel: string;
 }) {
+  const { t } = useTranslation('settings');
   const dateFormat = useDateFormat();
   const [more, setMore] = useState(false);
   const {
@@ -464,7 +473,7 @@ export function ScheduleDetail({
             ) : (
               <Square size={16} aria-hidden="true" />
             )}
-            {stopping ? 'Stopping…' : 'Stop this run'}
+            {stopping ? t('schedules.stopping') : t('schedules.stopRun')}
           </Button>
         ) : (
           <Button
@@ -486,7 +495,7 @@ export function ScheduleDetail({
             ) : (
               <Play size={16} aria-hidden="true" />
             )}
-            {questionMessageId ? 'Answer the question' : runLabel}
+            {questionMessageId ? t('schedules.answerQuestion') : runLabel}
           </Button>
         )}
         <ScheduleEditor schedule={schedule} change={change} />
@@ -509,26 +518,28 @@ export function ScheduleDetail({
           <LiveLine item={live} quiet={false} />
         </div>
       )}
-      {schedule.needsInstruction && instructionNotice}
+      {schedule.needsInstruction && <Notice>{t('schedules.instructionNotice')}</Notice>}
       {runError && <Notice>{runError}</Notice>}
       <div className="schedule-detail-card">
         <div className="schedule-detail-row">
-          <span>Model</span>
+          <span>{t('schedules.model')}</span>
           <ScheduleModel schedule={schedule} />
         </div>
         <div className="schedule-detail-what">
-          <span>What it does</span>
+          <span>{t('schedules.whatItDoes')}</span>
           <p data-clamped={long && !more ? true : undefined}>{schedule.prompt}</p>
           {long && (
             <button type="button" className="schedule-detail-more" onClick={() => setMore(!more)}>
-              {more ? 'Show less' : 'Show more'}
+              {more ? t('schedules.showLess') : t('schedules.showMore')}
             </button>
           )}
         </div>
         {schedule.baselineObservation?.status === 'verified' && (
           <p className="saved-plan-note">
-            Baseline: {schedule.baselineObservation.value} ·{' '}
-            {date(schedule.baselineObservation.checkedAt)}
+            {t('schedules.baseline', {
+              value: schedule.baselineObservation.value,
+              when: date(schedule.baselineObservation.checkedAt),
+            })}
           </p>
         )}
       </div>
@@ -555,6 +566,29 @@ function quietScheduleRun(run: ScheduleRun) {
   );
 }
 
+const channelNames = { telegram: 'Telegram', whatsapp: 'WhatsApp' } as const;
+
+const blockReasons: Record<ChannelBlockReason, string> = {
+  message_owner_changed: 'the message belongs to another account',
+  question_closed: 'the question was already answered',
+  channel_access_changed: 'channel access changed',
+  reply_window_closed: "the chat app's reply window closed",
+  message_changed: 'the message changed',
+  presentation_unavailable: "Nod couldn't prepare the message",
+  thread_changed: 'the conversation changed',
+};
+
+function deliveryText(delivery: ScheduleRun['delivery']) {
+  if (!delivery || delivery.result === 'nothing_sent') return null;
+  const channel = delivery.target === 'web' ? 'your chat app' : channelNames[delivery.target];
+  if (delivery.result === 'sent') return `Sent to ${channel}`;
+  if (delivery.result === 'waiting') return `Waiting to send to ${channel}`;
+  if (delivery.result === 'not_confirmed') return `${channel} didn't confirm delivery`;
+  if (delivery.result === 'blocked')
+    return `Didn't reach ${channel}${delivery.reason ? `: ${blockReasons[delivery.reason]}` : ''}`;
+  return delivery.target === 'web' ? 'Shown in Nod only' : `Not sent to ${channel}`;
+}
+
 function ScheduleRunLine({
   run,
   selected,
@@ -566,6 +600,7 @@ function ScheduleRunLine({
   detailId: string;
   onSelect(): void;
 }) {
+  const { t } = useTranslation('settings');
   const dateFormat = useDateFormat();
   return (
     <li>
@@ -581,17 +616,18 @@ function ScheduleRunLine({
         </time>
         <span className="task-status" data-status={run.status}>
           <StatusIcon status={run.status} />
-          {statusLabels[run.status]}
+          {t(statusLabelKeys[run.status])}
         </span>
         <span className="schedule-run-preview">
           {(() => {
-            const failure = run.error ? describeModelFailure(run.error) : undefined;
+            const failure =
+              run.modelFailed && run.error ? describeModelFailure(run.error) : undefined;
             return failure
               ? `${failure.title} — ${failure.guidance}`
               : run.error ||
                   run.messagePreview ||
                   run.observation?.summary ||
-                  (quietScheduleRun(run) ? 'Checked — nothing to send' : '');
+                  (quietScheduleRun(run) ? t('schedules.checkedNothing') : '');
           })()}
         </span>
         <span className="schedule-run-cost">
@@ -611,20 +647,27 @@ function ScheduleRunDetail({
   id: string;
   questionMessageId: string | null;
 }) {
+  const { t } = useTranslation('settings');
   const dateFormat = useDateFormat();
   const date = (value: string) => scheduleDate(value, run.timeZone, dateFormat);
   const text = run.messageText || run.messagePreview || '';
   const facts = [
     typeof run.costUsd === 'number'
-      ? `${money(run.costUsd)}${['queued', 'running', 'waiting'].includes(run.status) ? ' so far' : ' recorded cost'}`
+      ? t(
+          ['queued', 'running', 'waiting'].includes(run.status)
+            ? 'schedules.costSoFar'
+            : 'schedules.costRecorded',
+          { cost: money(run.costUsd) },
+        )
       : null,
     run.timeZone !== dateFormat.timeZone ? run.timeZone : null,
+    deliveryText(run.delivery),
   ].filter(Boolean);
   return (
     <section
       className="schedule-run-detail"
       id={id}
-      aria-label={`${run.title}, ${date(run.scheduledFor)}`}
+      aria-label={t('schedules.runDetailAria', { title: run.title, when: date(run.scheduledFor) })}
     >
       <div className="schedule-run-detail-heading">
         <time dateTime={run.scheduledFor}>{date(run.scheduledFor)}</time>
@@ -633,23 +676,23 @@ function ScheduleRunDetail({
             type="button"
             className="task-status"
             data-status={run.status}
-            aria-label={`Open the question for ${run.title}`}
+            aria-label={t('schedules.openQuestion', { title: run.title })}
             onClick={() => focusMessage(questionMessageId)}
           >
             <StatusIcon status={run.status} />
-            {statusLabels[run.status]}
+            {t(statusLabelKeys[run.status])}
           </button>
         ) : (
           <span className="task-status" data-status={run.status}>
             <StatusIcon status={run.status} />
-            {statusLabels[run.status]}
+            {t(statusLabelKeys[run.status])}
           </span>
         )}
       </div>
       {facts.length > 0 && <p className="saved-plan-note">{facts.join(' · ')}</p>}
       {run.error &&
         (() => {
-          const failure = describeModelFailure(run.error);
+          const failure = run.modelFailed ? describeModelFailure(run.error) : undefined;
           return failure ? (
             <div className="schedule-run-error">
               <ModelFailureInline failure={failure} />
@@ -660,12 +703,14 @@ function ScheduleRunDetail({
         })()}
       {run.observation && (
         <p className="saved-plan-note">
-          {run.observation.status === 'verified' ? run.observation.value : 'Source unavailable'} ·{' '}
-          Checked{' '}
+          {run.observation.status === 'verified'
+            ? run.observation.value
+            : t('schedules.sourceUnavailable')}{' '}
+          · {t('schedules.checked')}{' '}
           <time dateTime={run.observation.checkedAt}>{date(run.observation.checkedAt)}</time> ·{' '}
           {run.observation.summary}{' '}
           <a href={run.observation.sourceUrl} target="_blank" rel="noopener noreferrer">
-            Source
+            {t('schedules.source')}
           </a>
         </p>
       )}
@@ -674,7 +719,9 @@ function ScheduleRunDetail({
           <MessageText text={text} />
         </div>
       ) : (
-        quietScheduleRun(run) && <p className="saved-plan-note">Checked — nothing to send.</p>
+        quietScheduleRun(run) && (
+          <p className="saved-plan-note">{t('schedules.checkedNothingNote')}</p>
+        )
       )}
       {run.attachmentMessageId && (
         <Button
@@ -683,7 +730,7 @@ function ScheduleRunDetail({
           className="schedule-run-files"
           onClick={() => focusMessage(run.attachmentMessageId!)}
         >
-          Show files in chat
+          {t('schedules.showFiles')}
         </Button>
       )}
     </section>
@@ -699,6 +746,7 @@ function ScheduleRuns({
   resultTurnId?: string;
   questionMessageId: string | null;
 }) {
+  const { t } = useTranslation('settings');
   const history = useScheduleHistory(schedule.id);
   const [selectedId, setSelectedId] = useState<string>();
   const detailId = useId();
@@ -710,23 +758,28 @@ function ScheduleRuns({
     history.runs.find((run) => run.turnId === resultTurnId) ??
     history.runs[0];
   return (
-    <section className="schedule-runs" aria-label={`Runs for ${schedule.title}`}>
-      <h3>Runs</h3>
+    <section
+      className="schedule-runs"
+      aria-label={t('schedules.runsAria', { title: schedule.title })}
+    >
+      <h3>{t('schedules.runs')}</h3>
       {history.error && (
         <Notice>
-          Could not load runs. {history.error}{' '}
+          {t('schedules.loadRunsFailed')} {history.error}{' '}
           <Button
             variant="ghost"
             size="sm"
             disabled={history.refreshing}
             onClick={() => void history.refresh()}
           >
-            {history.refreshing ? 'Retrying…' : 'Try again'}
+            {history.refreshing ? t('common:retrying') : t('common:tryAgain')}
           </Button>
         </Notice>
       )}
-      {!history.data && history.loading && <Loading label="Loading runs…" />}
-      {history.data && !history.runs.length && <p className="saved-plan-note">No runs yet.</p>}
+      {!history.data && history.loading && <Loading label={t('schedules.runsLoading')} />}
+      {history.data && !history.runs.length && (
+        <p className="saved-plan-note">{t('schedules.noRuns')}</p>
+      )}
       {selected && (
         <div className="schedule-runs-body">
           <div className="schedule-runs-index">
@@ -750,7 +803,7 @@ function ScheduleRuns({
                 disabled={history.loadingEarlier}
                 onClick={() => void history.loadEarlier()}
               >
-                {history.loadingEarlier ? 'Loading…' : 'Load earlier runs'}
+                {history.loadingEarlier ? t('common:loading') : t('schedules.loadEarlier')}
               </Button>
             )}
           </div>
@@ -766,6 +819,7 @@ function ScheduleRuns({
 }
 
 function useScheduleHistory(scheduleId: string) {
+  const { t } = useTranslation('settings');
   const historyPath = `/api/schedule-runs?scheduleId=${encodeURIComponent(scheduleId)}&limit=10`;
   const recent = usePageData<ScheduleHistory>(historyPath);
   const [earlier, setEarlier] = useState<ScheduleHistory | null>(null);
@@ -795,7 +849,7 @@ function useScheduleHistory(scheduleId: string) {
         setEarlier({ runs: [...runs, ...next.runs], nextCursor: next.nextCursor });
     } catch (cause) {
       if (!controller.signal.aborted)
-        setEarlierError(`Could not load earlier runs. ${errorMessage(cause)}`);
+        setEarlierError(t('schedules.loadEarlierFailed', { error: errorMessage(cause) }));
     } finally {
       if (!controller.signal.aborted) setLoadingEarlier(false);
     }

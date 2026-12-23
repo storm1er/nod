@@ -1,9 +1,11 @@
 import { useSyncExternalStore } from 'react';
+import { useTranslation } from 'react-i18next';
 import { telegramState } from '../hooks/use-channel-settings';
 import { api, requestAccountVersion } from '../lib/api';
 import { telegramBotUrl, type ChannelSettings } from '../lib/secondary-pages';
 import { ServiceLogo } from './service-logo';
-import { Button } from './ui';
+import { Button } from '../ui/ui';
+import './telegram-chat-link.css';
 
 function createTelegramLinks(version: number) {
   let url: string | null = null;
@@ -65,6 +67,7 @@ export function useTelegramChatUrl(text: string) {
 }
 
 export function TelegramChatLink({ href }: { href: string }) {
+  const { t } = useTranslation('common');
   return (
     <Button
       variant="outline"
@@ -75,7 +78,7 @@ export function TelegramChatLink({ href }: { href: string }) {
           target="_blank"
           rel="noopener noreferrer"
           referrerPolicy="no-referrer"
-          aria-label="Open Telegram"
+          aria-label={t('telegram.openApp')}
           data-setup="telegram"
         />
       }

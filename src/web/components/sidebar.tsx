@@ -1,7 +1,9 @@
 import { trackResize } from '../lib/track-resize';
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { isEditingTarget, navigationShortcut } from '../lib/navigation';
 import { readUiPreference, writeUiPreference } from '../lib/ui-preferences';
+import './sidebar.css';
 
 const defaultWidth = 260;
 const minimumWidth = 240;
@@ -28,6 +30,7 @@ export function Sidebar({
   onToggle(): void;
   onNavigate(path: string): void;
 }) {
+  const { t } = useTranslation('common');
   const mac = /Mac|iPhone|iPad/.test(navigator.platform);
   const navigate = useRef(onNavigate);
   navigate.current = onNavigate;
@@ -120,7 +123,7 @@ export function Sidebar({
       <aside
         ref={aside}
         className={`sidebar${rail ? ' sidebar-rail' : ''}`}
-        aria-label="Sidebar"
+        aria-label={t('sidebar')}
         style={{ ['--sidebar-width' as string]: `${width}px` }}
       >
         {nav}
@@ -129,7 +132,7 @@ export function Sidebar({
         className="sidebar-resize"
         role="separator"
         aria-orientation="vertical"
-        aria-label="Resize sidebar"
+        aria-label={t('resizeSidebar')}
         aria-valuemin={railWidth}
         aria-valuemax={maximumWidth}
         aria-valuenow={rail ? railWidth : width}

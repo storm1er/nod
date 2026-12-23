@@ -1,0 +1,27 @@
+.chat-tools {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  gap: var(--chat-action-gap);
+}
+.chat-tools > .button {
+  width: var(--chat-action-size);
+  height: var(--chat-action-size);
+  color: var(--color-text-tertiary);
+}
+.chat-tools > .button:hover {
+  color: var(--color-text);
+}
+.chat-search-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(620px, calc(100vw - 32px));
+  height: min(560px, calc(var(--dialog-viewport-height) - 40px));
+  padding: 24px;
+  overflow: hidden;
+}
+.chat-search-dialog h2 {
+  flex: none;
+  margin: 0 32px 20px 0;
+  font-size: 20px;
+}

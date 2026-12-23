@@ -1,11 +1,17 @@
 import { useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { EyeOff } from 'lucide-react';
+import { languages, type LanguageCode } from '../../shared/locales';
+import { currentLanguage, setUiLanguage } from '../lib/i18n';
 import { connectToServer, sessionStore } from '../lib/session';
 import { BrandMark } from './brand';
-import { Button, Field, Input, Notice } from './controls';
+import { Button, Field, Input, Notice } from '../ui/controls';
 
 export function ServerAccess({ onConnected }: { onConnected(): Promise<boolean> }) {
+  const { t } = useTranslation('settings');
   const [key, setKey] = useState('');
+  const [language, setLanguage] = useState<LanguageCode>(() => currentLanguage());
+  const [languageChanged, setLanguageChanged] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   async function connect(event: FormEvent<HTMLFormElement>) {
@@ -13,9 +19,15 @@ export function ServerAccess({ onConnected }: { onConnected(): Promise<boolean> 
     if (busy || !key.trim()) return;
     setBusy(true);
     setError('');
-    const failure = await connectToServer(key, onConnected);
+    const failure = await connectToServer(key, onConnected, {
+      code: language,
+      changed: languageChanged,
+    });
     if (failure) setError(failure);
-    else setKey('');
+    else {
+      setKey('');
+      setLanguageChanged(false);
+    }
     setBusy(false);
   }
   return (
@@ -28,16 +40,38 @@ export function ServerAccess({ onConnected }: { onConnected(): Promise<boolean> 
       >
         <header className="server-access-header">
           <BrandMark />
-          <h1 id="server-access-title">Connect to Nod</h1>
-          <p>
-            This server runs your assistant. Every browser and app you connect to it shares the same
-            chats, files and connected apps.
-          </p>
+          <h1 id="server-access-title">{t('apps.connectToNod')}</h1>
+          <p>{t('apps.serverIntro')}</p>
         </header>
-        <Field
-          label="Authentication token"
-          hint="On a self-hosted server, find NOD_AUTH_TOKEN in its .env file. For a local source install, use the access link printed when Nod starts."
-        >
+        <div className="field">
+          <label className="field-label" htmlFor="server-access-language">
+            {t('appearance.language')}
+          </label>
+          <select
+            id="server-access-language"
+            className="input"
+            name="language"
+            aria-describedby="server-access-language-hint"
+            value={language}
+            disabled={busy}
+            onChange={(event) => {
+              const next = event.target.value as LanguageCode;
+              setLanguage(next);
+              setLanguageChanged(true);
+              setUiLanguage(next);
+            }}
+          >
+            {Object.values(languages).map((entry) => (
+              <option key={entry.code} value={entry.code}>
+                {entry.name}
+              </option>
+            ))}
+          </select>
+          <p id="server-access-language-hint" className="field-hint">
+            {t('appearance.languageDescription')}
+          </p>
+        </div>
+        <Field label={t('apps.tokenLabel')} hint={t('apps.tokenHint')}>
           <Input
             type="password"
             autoComplete="current-password"
@@ -50,17 +84,17 @@ export function ServerAccess({ onConnected }: { onConnected(): Promise<boolean> 
         </Field>
         {error && <Notice>{error}</Notice>}
         <Button type="submit" disabled={busy || !key.trim()}>
-          {busy ? 'Connecting…' : 'Connect'}
+          {busy ? t('apps.connecting') : t('apps.connect')}
         </Button>
         <p className="server-access-note">
-          Keep this token private. It gives full access to your assistant.{' '}
+          <span>{t('apps.tokenPrivate')}</span>{' '}
           <a
             className="ob-link"
             href="https://nod.n8n.io/docs/deploy/self-host/"
             target="_blank"
             rel="noreferrer"
           >
-            Read the self-host guide
+            {t('apps.selfHostGuide')}
           </a>
         </p>
       </form>

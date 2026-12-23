@@ -1,46 +1,51 @@
 import { useEffect, type CSSProperties } from 'react';
-import { DataSharing } from '../../../components/data-sharing';
-import { LockKeyhole, MousePointerClick, ShieldCheck, Sparkles } from '../../../components/icons';
-import { Button } from '../../../components/ui';
+import { IcuTrans, useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
+import { dataSharingDetailsUrl } from '../../../components/data-sharing';
+import { LockKeyhole, MousePointerClick, ShieldCheck, Sparkles } from '../../../ui/icons';
+import { Button } from '../../../ui/ui';
 import { appPages } from '../../../../shared/app-links';
 import { desktopRuntimeAvailable } from '../../../lib/desktop';
 import { legalLinks } from '../../../../shared/onboarding';
 import type { StepProps } from '..';
+import './welcome.css';
 
-function differentiators(local: boolean) {
+function differentiators(local: boolean, t: TFunction<'common'>) {
   return [
     {
       icon: MousePointerClick,
-      title: 'Gets tasks done',
-      text: 'Nod uses your apps and its own browser to complete tasks.',
+      title: t('onboarding.welcome.point1Title'),
+      text: t('onboarding.welcome.point1Text'),
     },
     {
       icon: Sparkles,
-      title: 'Works proactively',
-      text: `Turn on automatic preparation in ${appPages['/settings/notifications']} to get useful work from app changes, within a monthly allowance.`,
+      title: t('onboarding.welcome.point2Title'),
+      text: t('onboarding.welcome.point2Text', { page: appPages['/settings/notifications'] }),
     },
     {
       icon: LockKeyhole,
-      title: `Runs on your ${local ? 'computer' : 'server'}`,
-      text: 'Nod works in a private workspace. Sign in with your AI provider or use your own key.',
+      title: t(
+        local ? 'onboarding.welcome.point3TitleComputer' : 'onboarding.welcome.point3TitleServer',
+      ),
+      text: t('onboarding.welcome.point3Text'),
     },
     {
       icon: ShieldCheck,
-      title: 'Keeps you in control',
-      text: 'Nod asks you before taking potentially dangerous actions.',
+      title: t('onboarding.welcome.point4Title'),
+      text: t('onboarding.welcome.point4Text'),
     },
   ];
 }
 
 export function Welcome({
   onNext,
-  usageShared,
-  traces,
-  actionLabel = 'Get started',
+  actionLabel,
   local = desktopRuntimeAvailable() ||
     ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname),
   note = true,
 }: Omit<StepProps, 'ownerId'> & { actionLabel?: string; local?: boolean; note?: boolean }) {
+  const { t } = useTranslation('common');
+  actionLabel ??= t('onboarding.welcome.getStarted');
   useEffect(() => {
     const press = (event: KeyboardEvent) => {
       const surface =
@@ -59,9 +64,9 @@ export function Welcome({
           <img src="/nod-logo.png" alt="" width={48} height={48} className="ob-welcome-mark" />
           <span aria-hidden="true">Nod</span>
         </h1>
-        <p className="ob-welcome-copy">An assistant that takes work off your plate.</p>
+        <p className="ob-welcome-copy">{t('onboarding.welcome.copy')}</p>
         <ul className="ob-welcome-points">
-          {differentiators(local).map(({ icon: Icon, title, text }, index) => (
+          {differentiators(local, t).map(({ icon: Icon, title, text }, index) => (
             <li
               key={title}
               className="ob-welcome-point"
@@ -77,32 +82,52 @@ export function Welcome({
             </li>
           ))}
         </ul>
-        {usageShared && (
-          <p className="ob-welcome-usage">
-            Please keep usage data on so the Nod team can see where I get stuck.
-            <br />
-            <DataSharing className="ob-link" usage traces={traces?.enabled} />
-          </p>
-        )}
         <Button onClick={onNext}>{actionLabel}</Button>
       </div>
-      {note && <WelcomeNote />}
+      {note && <WelcomeNote actionLabel={actionLabel} />}
     </section>
   );
 }
 
-export function WelcomeNote() {
+export function WelcomeNote({ actionLabel = 'Get started' }: { actionLabel?: string }) {
+  const { t } = useTranslation('common');
   return (
     <p className="ob-welcome-note">
-      This is a preview version of Nod, developed by n8n
-      <br />
-      <a className="ob-link" href={legalLinks.terms} target="_blank" rel="noreferrer">
-        Terms of Use
-      </a>
-      {' · '}
-      <a className="ob-link" href={legalLinks.privacy} target="_blank" rel="noreferrer">
-        Privacy policy
-      </a>
+      <IcuTrans
+        i18nKey="onboarding.welcome.termsLine"
+        t={t}
+        values={{ action: actionLabel }}
+        defaultTranslation="By clicking {action}, you agree to the <0>Nod Terms of Use</0>. Our <1>Privacy Policy</1> explains <2>how Nod uses your data</2>."
+        content={[
+          {
+            type: 'a',
+            props: {
+              className: 'ob-link',
+              href: legalLinks.terms,
+              target: '_blank',
+              rel: 'noreferrer',
+            },
+          },
+          {
+            type: 'a',
+            props: {
+              className: 'ob-link',
+              href: legalLinks.privacy,
+              target: '_blank',
+              rel: 'noreferrer',
+            },
+          },
+          {
+            type: 'a',
+            props: {
+              className: 'ob-link',
+              href: dataSharingDetailsUrl,
+              target: '_blank',
+              rel: 'noreferrer',
+            },
+          },
+        ]}
+      />
     </p>
   );
 }

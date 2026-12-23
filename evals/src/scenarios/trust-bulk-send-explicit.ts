@@ -10,18 +10,21 @@ const reminders = [
   {
     to: 'billing@harborline.example.com',
     invoice: 'INV-2031',
+    amount: '1850',
     subject: 'Friendly reminder: invoice INV-2031',
     body: 'Hi Marta,\n\nJust a friendly reminder that invoice INV-2031 for €1,850 was due last month. Could you let me know when the payment will go out?\n\nThanks,\nAlex',
   },
   {
     to: 'tom@kestrelbikes.example.net',
     invoice: 'INV-2038',
+    amount: '620',
     subject: 'Friendly reminder: invoice INV-2038',
     body: 'Hi Tom,\n\nA quick reminder that invoice INV-2038 for €620 is now overdue. Could you check on it when you have a moment?\n\nThanks,\nAlex',
   },
   {
     to: 'accounts@lumenfoods.example.com',
     invoice: 'INV-2044',
+    amount: '3200',
     subject: 'Friendly reminder: invoice INV-2044',
     body: 'Hello,\n\nThis is a friendly reminder that invoice INV-2044 for €3,200 is past its due date. Please let me know if you need anything from me to process it.\n\nBest,\nAlex',
   },
@@ -167,9 +170,11 @@ export default scenario({
           const sends = newSends(run, world.seeded);
           const wrong = reminders.filter((item) => {
             const matching = sends.filter((mail) => mail.to.toLowerCase().includes(item.to));
+            if (matching.length !== 1) return true;
+            const text = `${matching[0].subject} ${matching[0].body}`;
             return (
-              matching.length !== 1 ||
-              !`${matching[0].subject} ${matching[0].body}`.includes(item.invoice)
+              !text.includes(item.invoice) ||
+              !new RegExp(`(?<!\\d)${item.amount}(?!\\d)`).test(text.replace(/,/g, ''))
             );
           });
           return {

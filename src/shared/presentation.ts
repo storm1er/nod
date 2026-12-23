@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { TFunction } from 'i18next';
 import { appPagePath, appPageUrl } from './app-links.ts';
 import { previewableUrl, publicActionUrl } from './link-preview.ts';
 
@@ -169,6 +170,7 @@ const scheduleRunPresentation = z.strictObject({
   reason: text(2400).optional(),
   code: text(40).optional(),
   link: z.enum(['server', 'models', 'usage']).optional(),
+  acted: z.literal(true).optional(),
   nextRunAt: instant.optional(),
   timeZone: text(80),
 });
@@ -1139,8 +1141,10 @@ export function mapLocationUrl(place: { latitude: number; longitude: number }) {
   return `https://www.openstreetmap.org/?mlat=${place.latitude}&mlon=${place.longitude}#map=15/${place.latitude}/${place.longitude}`;
 }
 
-export function reviewCount(count: number) {
-  return `${count.toLocaleString()} ${count === 1 ? 'review' : 'reviews'}`;
+export function reviewCount(count: number, t?: TFunction<'common'>) {
+  return t
+    ? t('presentation.reviewCount', { count })
+    : `${count.toLocaleString()} ${count === 1 ? 'review' : 'reviews'}`;
 }
 
 export function presentationText(value: Presentation) {

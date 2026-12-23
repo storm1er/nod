@@ -8,11 +8,12 @@ import {
   useRef,
   useState,
 } from 'react';
+import { useTranslation } from 'react-i18next';
 import { botIdOf } from './lib/bots';
 import { useAppState } from './hooks/use-app-state';
 import { prefetchPageData } from './hooks/use-page-data';
 import { useBrowserNotifications } from './hooks/use-browser-notifications';
-import { Button, Notice } from './components/controls';
+import { Button, Notice } from './ui/controls';
 import { SetupProgress } from './components/setup-progress';
 import { ServerAccess } from './components/server-access';
 import { ChromeActivityBanner } from './components/chrome-activity-banner';
@@ -61,17 +62,16 @@ const Privacy = lazy(() => import('./pages/privacy').then((m) => ({ default: m.P
 const Onboarding = lazy(() => import('./pages/onboarding/entry'));
 const AccountSettings = lazy(() => import('./pages/settings'));
 const SurveyCard = lazy(() =>
-  Promise.all([import('./components/survey-card'), import('./components/survey-card.css')]).then(
-    ([m]) => ({ default: m.SurveyCard }),
-  ),
+  import('./components/survey-card').then((m) => ({ default: m.SurveyCard })),
 );
 
 function replayingOnboarding(path: string) {
   return (import.meta.env?.DEV === true || desktopSettingsAvailable()) && path === '/onboarding';
 }
 function Workspace(props: WorkspaceProps) {
+  const { t } = useTranslation('common');
   const showWorkspace = useDeferredValue(true, false);
-  const progress = <SetupProgress title="Opening Nod…" />;
+  const progress = <SetupProgress title={t('app.opening')} />;
   const appState = useAppState(props.session.user!.id);
   useBrowserNotifications(props.session.user!.id, appState.state);
   useEffect(() => {
@@ -124,6 +124,7 @@ function AuthenticatedApp({
   feedbackRequest: number;
   onFeedbackHandled(): void;
 }) {
+  const { t } = useTranslation('common');
   const feedbackDiscoveryKey = `nod.feedback.discovery.${session.user!.id}` as const;
   const [feedbackDiscovery, setFeedbackDiscovery] = useState(
     () => readUiPreference(feedbackDiscoveryKey) === 'pending',
@@ -203,9 +204,9 @@ function AuthenticatedApp({
   }, [onboarding, path]);
   const [settingsRequest, setSettingsRequest] = useState(0);
   const settingsTab: AccountTab =
-    settingsSections.find((section) => section.path === path)?.label ?? 'General';
+    settingsSections.find((section) => section.path === path)?.id ?? 'general';
   const settingsPath = (tab: AccountTab) =>
-    settingsSections.find((section) => section.label === tab)?.path ?? '/settings';
+    settingsSections.find((section) => section.id === tab)?.path ?? '/settings';
   const openSettings = (tab: AccountTab, trigger?: HTMLElement) => {
     const current = window.location.pathname;
     if (!isSettingsPage(current) && current !== '/memory')
@@ -225,7 +226,7 @@ function AuthenticatedApp({
     if (!destination) return;
     if (isSettingsPage(destination))
       openSettings(
-        settingsSections.find((section) => section.path === destination)?.label ?? 'General',
+        settingsSections.find((section) => section.path === destination)?.id ?? 'general',
         trigger,
       );
     else {
@@ -236,7 +237,7 @@ function AuthenticatedApp({
   useEffect(
     () =>
       subscribeDesktopSettings((section) =>
-        openSettings(section === 'models' ? 'Models' : 'General'),
+        openSettings(section === 'models' ? 'models' : 'general'),
       ),
     [],
   );
@@ -311,19 +312,21 @@ function AuthenticatedApp({
       )
         return;
       event.preventDefault();
-      if (!settingsOpen) openSettings('General');
+      if (!settingsOpen) openSettings('general');
     };
     window.addEventListener('keydown', shortcut);
     return () => window.removeEventListener('keydown', shortcut);
   }, [settingsOpen]);
   const account: AccountControls = {
     user: session.user!,
+    analyticsId: session.analyticsId,
     theme: session.settings!.theme,
     usageData: session.settings!.usageData,
     traces: session.capabilities.traces ? session.settings!.traces : undefined,
     teamBotsNotified: session.settings!.teamBotsNotified,
     teamBotsDismissed: session.settings!.teamBotsDismissed,
     botsIntroSeen: session.settings!.botsIntroSeen,
+    toolOutputRetentionDays: session.settings!.toolOutputRetentionDays ?? 0,
     saving,
     onSettings: openSettings,
     onTheme: (theme) => onAccountUpdate({ theme }),
@@ -332,6 +335,8 @@ function AuthenticatedApp({
     onTeamBotsNotify: () => onAccountUpdate({ teamBotsNotified: true }),
     onTeamBotsDismiss: () => onAccountUpdate({ teamBotsDismissed: true }),
     onBotsIntroSeen: () => onAccountUpdate({ botsIntroSeen: true }),
+    onToolOutputRetention: (toolOutputRetentionDays) =>
+      onAccountUpdate({ toolOutputRetentionDays }),
   };
   const allowed = path !== '/browser' || session.capabilities.developer;
   const payment = /^\/payments\/([^/]+)\/?$/.exec(path);
@@ -339,9 +344,9 @@ function AuthenticatedApp({
     <>
       {!allowed ? (
         <main className="empty-state">
-          <h1>This page isn’t here.</h1>
+          <h1>{t('app.notFound')}</h1>
           <Button variant="outline" onClick={() => navigate('/')}>
-            Back to chat
+            {t('app.backToChat')}
           </Button>
         </main>
       ) : path === '/browser' ? (
@@ -361,7 +366,7 @@ function AuthenticatedApp({
           <Payment key={payment[1]} id={payment[1]} />
         </Suspense>
       ) : onboarding ? (
-        <Suspense fallback={<SetupProgress title="Opening Nod…" />}>
+        <Suspense fallback={<SetupProgress title={t('openingNod')} />}>
           <Onboarding
             user={session.user!}
             onFeedback={openFeedback}
@@ -394,7 +399,7 @@ function AuthenticatedApp({
             account={account}
             initialFocusMessageId={browserNotificationTarget}
             onFocusMessageHandled={() => setBrowserNotificationTarget(undefined)}
-            onReturnToMemory={memorySource ? () => openSettings('Memory') : undefined}
+            onReturnToMemory={memorySource ? () => openSettings('memory') : undefined}
             settings={
               (settingsMounted || settingsOpen) && (
                 <AccountSettings
@@ -486,6 +491,7 @@ function AccountApp({
   feedbackRequest: number;
   onFeedbackHandled(): void;
 }) {
+  const { t } = useTranslation('common');
   const { session } = sessionState;
   useEffect(() => {
     if (!sessionState.loading && (!session?.user || !session.settings)) desktopRendererReady();
@@ -528,9 +534,7 @@ function AccountApp({
       return (
         <main className="initial-loading">
           <Notice>
-            {path !== '/'
-              ? 'This page needs an updated desktop app or a fresh connection.'
-              : 'Nod could not confirm your desktop session.'}
+            {t(path !== '/' ? 'app.desktopUpdated' : 'app.desktopSessionUnconfirmed')}
           </Notice>
           <div className="notice-actions">
             {path !== '/' && (
@@ -542,22 +546,22 @@ function AccountApp({
                   void sessionState.refresh();
                 }}
               >
-                Back to chat
+                {t('app.backToChat')}
               </Button>
             )}
             <Button variant="outline" onClick={() => void sessionState.refresh()}>
-              Try again
+              {t('tryAgain')}
             </Button>
           </div>
         </main>
       );
-  if (sessionState.loading) return <SetupProgress title="Opening Nod…" />;
+  if (sessionState.loading) return <SetupProgress title={t('app.opening')} />;
   if (!session?.user || !session.settings)
     return (
       <main className="initial-loading">
-        <Notice>{sessionState.error || 'Nod could not be opened.'}</Notice>
+        <Notice>{sessionState.error || t('app.couldNotOpen')}</Notice>
         <Button variant="outline" onClick={() => void sessionState.refresh()}>
-          Try again
+          {t('tryAgain')}
         </Button>
       </main>
     );
@@ -576,6 +580,7 @@ function AccountApp({
 }
 
 export function App({ sessionState }: { sessionState: ReturnType<typeof useSession> }) {
+  const { t } = useTranslation('common');
   const [path, setPath] = useState(window.location.pathname);
   const [feedbackRequest, setFeedbackRequest] = useState(0);
   const [updating, setUpdating] = useState(false);
@@ -607,7 +612,7 @@ export function App({ sessionState }: { sessionState: ReturnType<typeof useSessi
     <>
       {desktopSettingsAvailable() && <div className="desktop-titlebar" aria-hidden="true" />}
       {updating ? (
-        <SetupProgress title="Updating Nod…" description="Nod reopens when it’s done." />
+        <SetupProgress title={t('app.updating')} description={t('app.updatingNote')} />
       ) : /^\/privacy\/?$/.test(path) ? (
         <Suspense fallback={null}>
           <Privacy />

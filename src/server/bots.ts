@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { ownerText } from './texts.ts';
 import type { FastifyInstance } from 'fastify';
 import type { Pool, PoolClient } from 'pg';
 import { z } from 'zod';

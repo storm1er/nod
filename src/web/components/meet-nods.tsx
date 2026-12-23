@@ -1,10 +1,12 @@
 import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { ClayAvatarConfig } from '../../shared/clay-avatar';
 import { analyticsForCurrentSession } from '../lib/analytics';
 import { useClayAvailable } from '../lib/clay-avatar';
 import { ClayAvatar } from './clay-avatar';
-import { CalendarClock, MessageCircle, Users } from './icons';
-import { Button, Dialog, DialogContent, DialogDescription, DialogTitle } from './ui';
+import { CalendarClock, MessageCircle, Users } from '../ui/icons';
+import { Button, Dialog, DialogContent, DialogDescription, DialogTitle } from '../ui/ui';
+import './meet-nods.css';
 
 const avatars: ClayAvatarConfig[] = [
   { character: 'nod', color: 'pink' },
@@ -15,21 +17,21 @@ const avatars: ClayAvatarConfig[] = [
   { character: 'frog', color: 'leaf' },
 ];
 
-const features = [
+const features = (t: (key: string) => string) => [
   {
     icon: MessageCircle,
-    title: 'Its own chat and job',
-    text: 'Give each Nod one job and talk to it in its own chat.',
+    title: t('meetNods.feature1Title'),
+    text: t('meetNods.feature1Body'),
   },
   {
     icon: CalendarClock,
-    title: 'Works on its own',
-    text: 'It runs its own tasks and schedules. You see them in its panel.',
+    title: t('meetNods.feature2Title'),
+    text: t('meetNods.feature2Body'),
   },
   {
     icon: Users,
-    title: 'One shared memory',
-    text: 'Every Nod knows what you’ve told the others, and keeps its own work notes and files.',
+    title: t('meetNods.feature3Title'),
+    text: t('meetNods.feature3Body'),
   },
 ];
 
@@ -56,6 +58,7 @@ function Parade() {
 }
 
 export default function MeetNods({ onDone, onCreate }: { onDone(): void; onCreate(): void }) {
+  const { t } = useTranslation('common');
   const answered = useRef(false);
   const answer = (choice: 'create' | 'later' | 'close') => {
     if (answered.current) return;
@@ -70,14 +73,12 @@ export default function MeetNods({ onDone, onCreate }: { onDone(): void; onCreat
         <Parade />
         <div className="meet-nods-body">
           <div className="meet-nods-head">
-            <span className="meet-nods-new">New</span>
-            <DialogTitle>Meet your Nods</DialogTitle>
-            <DialogDescription>
-              Now every job can have its own Nod, so more gets done without more on your plate.
-            </DialogDescription>
+            <span className="meet-nods-new">{t('meetNods.newBadge')}</span>
+            <DialogTitle>{t('meetNods.title')}</DialogTitle>
+            <DialogDescription>{t('meetNods.description')}</DialogDescription>
           </div>
           <ul className="meet-nods-features">
-            {features.map(({ icon: Icon, title, text }) => (
+            {features(t).map(({ icon: Icon, title, text }) => (
               <li key={title}>
                 <span>
                   <Icon size={18} aria-hidden="true" />
@@ -90,12 +91,12 @@ export default function MeetNods({ onDone, onCreate }: { onDone(): void; onCreat
             ))}
           </ul>
           <div className="meet-nods-actions">
-            <Button onClick={() => answer('create')}>Create a new Nod</Button>
+            <Button onClick={() => answer('create')}>{t('meetNods.create')}</Button>
             <Button variant="ghost" onClick={() => answer('later')}>
-              Maybe later
+              {t('meetNods.later')}
             </Button>
           </div>
-          <p className="meet-nods-note">The avatars are an early look and will change.</p>
+          <p className="meet-nods-note">{t('meetNods.note')}</p>
         </div>
       </DialogContent>
     </Dialog>

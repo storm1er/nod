@@ -210,5 +210,107 @@ export function createDiscoveredOAuth(
           tokens.expires_in === undefined ? undefined : Date.now() + tokens.expires_in * 1000,
       };
     },
+    async revoke(_endpoint, saved, signal) {
+      const metadata = saved.discovery?.authorizationServerMetadata;
+      const revocationEndpoint =
+        typeof metadata?.revocation_endpoint === 'string' && metadata.revocation_endpoint.trim()
+          ? metadata.revocation_endpoint.trim()
+          : undefined;
+      if (!revocationEndpoint) return { status: 'unsupported' };
+      const tokens = [
+        ...(saved.tokens?.refresh_token
+          ? [{ token: saved.tokens.refresh_token, hint: 'refresh_token' as const }]
+          : []),
+        ...(saved.tokens?.access_token
+          ? [{ token: saved.tokens.access_token, hint: 'access_token' as const }]
+          : []),
+      ];
+      if (!tokens.length) return { status: 'unsupported' };
+      signal?.throwIfAborted();
+      const timeout = AbortSignal.timeout(8_000);
+      const deadline = signal ? AbortSignal.any([signal, timeout]) : timeout;
+      const clientId =
+        typeof saved.clientInformation?.client_id === 'string'
+          ? saved.clientInformation.client_id
+          : undefined;
+      const clientSecret =
+        typeof saved.clientInformation?.client_secret === 'string'
+          ? saved.clientInformation.client_secret
+          : undefined;
+      const secrets = [
+        ...tokens.map((entry) => entry.token),
+        ...(clientSecret ? [clientSecret] : []),
+      ];
+      const scrub = (text: string) =>
+        secrets.reduce(
+          (value, secret) => (secret ? value.replaceAll(secret, '[redacted]') : value),
+          text,
+        );
+      const methods = Array.isArray(metadata?.revocation_endpoint_auth_methods_supported)
+        ? metadata.revocation_endpoint_auth_methods_supported
+        : undefined;
+      const useBasic =
+        Boolean(clientId && clientSecret) &&
+        (!methods ||
+          methods.includes('client_secret_basic') ||
+          !methods.includes('client_secret_post'));
+      try {
+        for (const entry of tokens) {
+          const body = new URLSearchParams({
+            token: entry.token,
+            token_type_hint: entry.hint,
+          });
+          const headers: Record<string, string> = {
+            'content-type': 'application/x-www-form-urlencoded',
+            accept: 'application/json',
+          };
+          if (useBasic && clientId && clientSecret) {
+            headers.authorization = `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString('base64')}`;
+          } else {
+            if (clientId) body.set('client_id', clientId);
+            if (clientSecret) body.set('client_secret', clientSecret);
+          }
+          const response = await bound(deadline)(revocationEndpoint, {
+            method: 'POST',
+            redirect: 'error',
+            headers,
+            body: body.toString(),
+          });
+          if (!response.ok) {
+            const raw = await response
+              .text()
+              .then((text) => text.slice(0, 512))
+              .catch(() => '');
+            let detail = '';
+            try {
+              const parsed = JSON.parse(raw) as { error?: unknown; error_description?: unknown };
+              if (typeof parsed.error === 'string' && parsed.error.trim()) {
+                detail = parsed.error.trim();
+                if (
+                  typeof parsed.error_description === 'string' &&
+                  parsed.error_description.trim()
+                ) {
+                  detail = `${detail}: ${parsed.error_description.trim()}`;
+                }
+              }
+            } catch {}
+            const reason = detail
+              ? `HTTP ${response.status} (${scrub(detail).slice(0, 200)})`
+              : `HTTP ${response.status}`;
+            return { status: 'failed', reason };
+          }
+          await response.body?.cancel().catch(() => {});
+        }
+        return { status: 'revoked' };
+      } catch (cause) {
+        const name = cause instanceof Error && cause.name ? cause.name : 'Error';
+        const message = cause instanceof Error ? cause.message : String(cause);
+        const cleaned = scrub(message).trim().slice(0, 200);
+        return {
+          status: 'failed',
+          reason: cleaned ? `${name}: ${cleaned}` : name,
+        };
+      }
+    },
   };
 }

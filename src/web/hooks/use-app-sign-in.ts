@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import i18n from '../lib/i18n';
 import { flushSync } from 'react-dom';
 import { api, ApiError, errorMessage } from '../lib/api';
 import { analyticsForCurrentSession, appConnectionAnalytics } from '../lib/analytics';
@@ -17,9 +18,8 @@ const outcomes = ['connected', 'continued', 'cancelled', 'failed', 'expired'];
 type SignInTarget = { service: string; connectionId?: string; managed?: boolean };
 
 function outcomeMessage(name: string, result?: string) {
-  if (result === 'cancelled') return 'Sign-in cancelled. You can try again.';
-  if (result === 'expired')
-    return 'This sign-in link is no longer active. Try again with a new window.';
+  if (result === 'cancelled') return i18n.t('settings:apps.signInCancelled');
+  if (result === 'expired') return i18n.t('settings:apps.signInLinkInactive');
   if (result === 'failed') return `${name} didn’t connect. Try again with a new sign-in window.`;
   return '';
 }

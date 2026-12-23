@@ -1,4 +1,5 @@
 import type { AppSetupStatus, Connection } from '../../shared/contracts';
+import i18n from './i18n';
 import { managedAddress } from '../../shared/managed-callback';
 import { api, post } from './api';
 
@@ -46,7 +47,7 @@ export function connectionUrl(value: string, origin: string, instance?: string) 
       !(url.protocol === 'http:' && (url.origin === origin || sameInstance(url, instance))) &&
       !isConnectionBridge(url))
   )
-    throw new Error('The sign-in address could not be verified.');
+    throw new Error(i18n.t('settings:models.signInAddressUnverified'));
   return url.href;
 }
 

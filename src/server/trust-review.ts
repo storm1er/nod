@@ -173,7 +173,7 @@ export function createTrustReview(options: {
       typeof preparation?.preparation !== 'boolean'
     )
       return undefined;
-    const prepared = preparation.preparation === true && preparationCertainty >= 0.99;
+    const prepared = gate.read && preparation.preparation === true && preparationCertainty >= 0.99;
     const source = gate.result({ trust: details?.trust }) as
       { run?: boolean; because?: string; rule?: boolean } | undefined;
     if (source?.rule || (details?.choice === 'rule' && (input as TrustWords).userRules))

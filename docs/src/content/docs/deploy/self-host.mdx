@@ -138,6 +138,8 @@ To use another port, change `PORT` in `.env` and use that port in the tunnel and
 
 </Steps>
 
+Choose **Language** on the sign-in page to change the page language immediately. Nod saves the selection with the token when you connect. An unchanged selection only initializes an unset language; changing it replaces the saved choice.
+
 Caddy obtains and renews the certificate. This profile accepts a DNS or IPv4 host with HTTPS on port 443. Use an existing proxy for a different HTTPS port or an IPv6 URL. Keep using `--profile https` when you operate this installation. If certificate setup fails, check DNS and whether the provider or router blocks ports 80 or 443.
 
 The public URL must be an origin: scheme, hostname, and optional port. Paths, query strings, fragments, and embedded credentials are refused.

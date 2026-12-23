@@ -21,7 +21,17 @@ Chat is the main work area. Tasks, schedules, apps, channels and the Vault suppo
 | Show a state with an icon or text, plus its color       | Let color alone carry a state or a safety decision      |
 | Keep statuses, tabs and navigation items clear controls | Style controls as marketing capsules                    |
 
-Use CSS classes for the web interface. Nod imports the Tailwind Preflight reset. The build does not generate utility classes. Keep the styles for each feature with its components. When you load a dialog on demand, load its style sheet at the same time.
+Use CSS classes for the web interface. Nod imports the Tailwind Preflight reset. The build does not generate utility classes. Keep the styles for each feature with its components.
+
+Reusable pieces live in `src/web/ui`: buttons and fields, dialogs, tabs, tooltips, menus, pickers, selects, motion and icons. Feature pieces, such as the feedback dialog or a message card, live in `src/web/components`, and pages in `src/web/pages`. A file in `ui` may import only other `ui` files, `src/web/lib` and `src/shared`, and `pnpm lint` fails otherwise. Move a component into `ui` when it knows nothing about a feature and more than one feature uses it.
+
+A component imports its own style sheet. The sheet then loads with the component, including a dialog you load on demand, and leaves the build when you delete the component. If a component uses classes from another component's sheet, import that sheet in it too.
+
+Tests and the build's sign-in page load components in Node, which can't read a style sheet. `scripts/css-imports.mjs` makes each style sheet import an empty module there. Start any Node process that imports a web component with `--import ./scripts/css-imports.mjs`.
+
+`src/web/main.tsx` is the one exception. It imports the foundation sheets the startup screen needs, including the shared `styles.css`, and their order decides which rule wins, so don't reorder that list.
+
+The build can load a sheet in any order once several components import it. Put each rule in the sheet of the component whose class it styles, and don't let two sheets set the same property on the same element with selectors of equal weight. A rule that changes how a component looks inside another, like a message bubble around an action card, belongs in the outer component's sheet.
 
 ## Color
 
@@ -106,7 +116,7 @@ Leave 8 px before a file preview that follows reply text or an action card in th
 
 | Item               | Rule                                                                                                                                  |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Icon set           | [n8n icons](https://n8n-icons.vercel.app/) from `src/web/components/icons.tsx`; Lucide only where the set has no icon yet             |
+| Icon set           | [n8n icons](https://n8n-icons.vercel.app/) from `src/web/ui/icons.tsx`; Lucide only where the set has no icon yet                     |
 | Icon sizes         | The 12 px drawing at 14 px and below, the 16 px drawing up to 18 px, scaled to 28 px for sidebar navigation; page titles have no icon |
 | Icon style         | Outline by default, Solid for the selected navigation item; neutral color, pink for selected navigation, state colors on status icons |
 | Connected services | Logos keep their official colors                                                                                                      |
@@ -140,7 +150,7 @@ Short confirmations that leave on their own, such as a saved schedule or sent fe
 
 Confirm a delete, disconnect, reset or discard with `AlertDialog` and `DialogContent` from `ui.tsx`. A click outside doesn't dismiss it, so the person answers with a button or Escape.
 
-Use `Select` from `ui.tsx` for a short list where one option is picked, and place it in a `Field` so its label and hint reach the trigger. Keep searchable selection in `SearchPicker`. Form popovers, editor tools, emoji pickers and native system menus retain their own interaction rules.
+Use `Select` from `ui/select.tsx` for a short list where one option is picked, and place it in a `Field` so its label and hint reach the trigger. Keep searchable selection in `SearchPicker`. Form popovers, editor tools, emoji pickers and native system menus retain their own interaction rules.
 
 <details>
 <summary>Rules for each surface</summary>
@@ -153,7 +163,7 @@ Use `Select` from `ui.tsx` for a short list where one option is picked, and plac
 | Scheduled work            | Shared title, row spacing and action height; each schedule contains its details and run history                    |
 | Apps and channels         | Neutral cards, visible connection state, consistent controls                                                       |
 | Vault                     | Clear selection, fields and error states; secure forms preserved; one summary line and the ways to add while empty |
-| Usage                     | One summary line, one cost card, a quiet statement list                                                            |
+| Usage                     | Standard setting rows and one split bar; activity in a subpage                                                     |
 | Sign-in                   | Plain capability text, pink sign-in action, one inset story panel                                                  |
 | Onboarding                | Clear connection steps, no decorative grid behind fields                                                           |
 | Credentials and approvals | Clear action hierarchy; origin and expiry preserved                                                                |
@@ -175,7 +185,8 @@ flowchart TD
   checks --> report[Report UI and live<br/>checks separately]:::go
 ```
 
-- Run `pnpm style-guide`, or open `/style-guide.html` while `pnpm dev` runs, to see the colour tokens and every shared component with its variants and its hover, focus, pressed and disabled states, in light and dark. The style guide lives in `src/web/style-guide` and uses made-up data. Add a component or variant there when you add one to `src/web/components`. Production builds only include `index.html`, `chat.html` and `access.html`, so the style guide never ships.
+- Run `pnpm run check:ui` to verify that every component in `src/web` imports the CSS classes and `@keyframes` it uses along its lazy-load paths and has no conflicting selectors across independent stylesheets.
+- Run `pnpm style-guide`, or open `/style-guide.html` while `pnpm dev` runs, to see the colour tokens and every shared component with its variants and its hover, focus, pressed and disabled states, in light and dark. The style guide lives in `src/web/style-guide` and uses made-up data. Add a component or variant there when you add one to `src/web/ui`. Production builds only include `index.html`, `chat.html` and `access.html`, so the style guide never ships.
 - Check light and dark themes at desktop and phone sizes.
 - Open menus and dialogs. Check selected tabs, keyboard focus, disabled controls, long text, tables and errors.
 - Check empty and populated states.

@@ -37,12 +37,15 @@ const readActions = new Map([
   ],
 ]);
 
+export function isRead(name: string, args: Record<string, unknown>) {
+  return (
+    reads.has(name) ||
+    (typeof args.action === 'string' && Boolean(readActions.get(name)?.includes(args.action)))
+  );
+}
+
 function readKey(name: string, args: Record<string, unknown>) {
-  if (
-    !reads.has(name) &&
-    !(typeof args.action === 'string' && readActions.get(name)?.includes(args.action))
-  )
-    return;
+  if (!isRead(name, args)) return;
   try {
     return JSON.stringify([name, args], (_, value) =>
       value && typeof value === 'object' && !Array.isArray(value)

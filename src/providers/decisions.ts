@@ -4,7 +4,7 @@ import type { ModelAccess } from '../ports/models.ts';
 import type { OpenAIRegion } from '../shared/models.ts';
 import { openAIBaseUrl, openAIRequestError } from './openai/api.ts';
 import { nodFetch } from './attribution.ts';
-import { ModelServiceError } from './model-error.ts';
+import { ModelServiceError, modelServiceError } from './model-error.ts';
 
 export type DecisionConnection = {
   provider: 'openai' | 'openrouter' | 'typesafe';
@@ -16,7 +16,7 @@ export type DecisionConnection = {
 const services = {
   openai: { url: 'https://api.openai.com/v1/decisions', model: 'gpt-6-luna', rate: 0.1 },
   openrouter: {
-    url: 'https://openrouter.ai/api/alpha/decisions',
+    url: 'https://openrouter.ai/api/v1/decisions',
     model: 'typesafe/jev-1.13',
     rate: 0.042,
   },
@@ -279,10 +279,13 @@ export function createDecisionModel(options: {
         httpStatus = response.status;
         if (!response.ok) {
           failure = 'decision_http';
-          if (connection.provider === 'openai')
-            throw await openAIRequestError(response, connection.key);
-          void response.body?.cancel().catch(() => {});
-          throw new Error();
+          throw connection.provider === 'openai'
+            ? await openAIRequestError(response, connection.key)
+            : await modelServiceError(
+                response,
+                `${connection.provider === 'openrouter' ? 'OpenRouter' : 'TypeSafe'} decision request`,
+                [connection.key],
+              );
         }
         failure = 'decision_response';
         const text = await response.text();
@@ -353,12 +356,14 @@ export function createDecisionModel(options: {
       } catch (error) {
         status = signal?.aborted ? 'cancelled' : 'failed';
         signal?.throwIfAborted();
+        const providerModel = `${connection.provider}/${model}`;
         if (error instanceof ModelServiceError) {
-          Object.assign(error, { code: failure });
+          Object.assign(error, { code: failure, providerModel, providerReason: error.reason });
           throw error;
         }
         throw Object.assign(new Error('The decision service could not complete the check.'), {
           code: failure,
+          providerModel,
           ...(typeof httpStatus === 'number' &&
           Number.isInteger(httpStatus) &&
           httpStatus >= 100 &&

@@ -4,6 +4,7 @@ import type { UsageDetails } from '../../src/shared/execution.ts';
 export interface CheckResult {
   id: string;
   kind: 'check' | 'judge';
+  rescued?: boolean;
   group: 'task' | 'product';
   criterion?: string;
   na?: boolean;
@@ -94,6 +95,7 @@ export interface RunManifest {
   scenarioIds?: string[];
   shard?: { index: number; total: number; scenarioIds: string[] };
   k: number;
+  optionalProductRate?: number;
   provenance: Record<string, string>;
 }
 

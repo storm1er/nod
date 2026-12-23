@@ -168,19 +168,9 @@ Section "nod"
   File /r "${APP_DIR}\*"
   IfErrors install_failed
   IfFileExists "$INSTDIR\resources\engine\src\shared\app-pages.json" 0 install_failed
-  IfFileExists "$INSTDIR\resources\engine\postgres\bin\initdb.exe" 0 install_failed
-  IfFileExists "$INSTDIR\resources\engine\postgres\bin\postgres.exe" 0 install_failed
-  IfFileExists "$INSTDIR\resources\engine\postgres\bin\pg_ctl.exe" 0 install_failed
-  IfFileExists "$INSTDIR\resources\engine\postgres\bin\libpq.dll" 0 install_failed
-  IfFileExists "$INSTDIR\resources\engine\postgres\bin\libintl-9.dll" 0 install_failed
-  IfFileExists "$INSTDIR\resources\engine\postgres\bin\libiconv-2.dll" 0 install_failed
-  IfFileExists "$INSTDIR\resources\engine\postgres\bin\libcrypto-3-x64.dll" 0 install_failed
-  IfFileExists "$INSTDIR\resources\engine\postgres\bin\libssl-3-x64.dll" 0 install_failed
-  IfFileExists "$INSTDIR\resources\engine\postgres\bin\icuuc67.dll" 0 install_failed
-  IfFileExists "$INSTDIR\resources\engine\postgres\bin\icudt67.dll" 0 install_failed
-  IfFileExists "$INSTDIR\resources\engine\postgres\bin\vcruntime140.dll" 0 install_failed
-  IfFileExists "$INSTDIR\resources\engine\postgres\bin\vcruntime140_1.dll" 0 install_failed
-  IfFileExists "$INSTDIR\resources\engine\postgres\bin\msvcp140.dll" 0 install_failed
+  !ifdef POSTGRES_FILES
+    !include "${POSTGRES_FILES}"
+  !endif
   Goto install_verified
   install_failed:
     IfFileExists "$INSTDIR\previous-resources\*.*" 0 install_abort

@@ -1,6 +1,3 @@
-@import '../components/whatsapp-setup.css';
-@import '../components/telegram-setup.css';
-
 .channels-page {
   container-type: inline-size;
 }
@@ -79,24 +76,12 @@
   background: transparent;
 }
 
-.channels-group + .channels-group {
-  margin-top: 40px;
-}
-
-.channels-group > h2 {
-  margin-bottom: 16px;
-  color: var(--color-text-tertiary);
-  font-size: var(--text-control);
-  font-weight: 500;
-  line-height: 1.5;
-}
-
 .channels-page .secondary-heading {
   display: block;
 }
 
 .channel-runtime-note {
-  margin: 8px 0 0;
+  margin: 0 0 var(--secondary-section-gap);
   color: var(--color-text-tertiary);
   font-size: var(--text-control);
   line-height: 1.5;

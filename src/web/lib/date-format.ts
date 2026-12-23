@@ -6,6 +6,7 @@ import {
   localeRegion,
   regionTimeZones,
 } from '../../shared/date-locale';
+import i18n, { currentLanguage, syncUiLanguage } from './i18n';
 
 export interface DateFormat {
   locale: string;
@@ -66,8 +67,8 @@ export function regionLocale(region: string) {
   return `en-${region}`;
 }
 
-function savedFormattingLocale(saved: string | null | undefined) {
-  return formattingLocale(localeRegion(saved) ?? browserRegion());
+function savedFormattingLocale(saved: string | null | undefined, language?: string | null) {
+  return formattingLocale(localeRegion(saved) ?? browserRegion(), language ?? currentLanguage());
 }
 
 function validTimeZone(value: string | null | undefined) {
@@ -113,10 +114,10 @@ export function* resolveBrowserRegion() {
 }
 
 export function dateFormatFrom(
-  preferences: Pick<Preferences, 'locale' | 'hourCycle' | 'timeZone'>,
+  preferences: Pick<Preferences, 'locale' | 'language' | 'hourCycle' | 'timeZone'>,
 ): DateFormat {
   return {
-    locale: savedFormattingLocale(preferences.locale),
+    locale: savedFormattingLocale(preferences.locale, preferences.language ?? currentLanguage()),
     hourCycle: preferences.hourCycle ?? 'auto',
     timeZone: validTimeZone(preferences.timeZone) ?? current.timeZone,
   };
@@ -126,7 +127,18 @@ export function browserDateFormat(format: DateFormat, timeZone = browserTimeZone
   return { ...format, timeZone: validTimeZone(timeZone) ?? format.timeZone };
 }
 
-export function setDateFormat(preferences: Pick<Preferences, 'locale' | 'hourCycle' | 'timeZone'>) {
+let savedPreferences: Pick<Preferences, 'locale' | 'language' | 'hourCycle' | 'timeZone'> = {
+  locale: null,
+  language: null,
+  hourCycle: 'auto',
+  timeZone: null,
+};
+
+export function setDateFormat(
+  preferences: Pick<Preferences, 'locale' | 'language' | 'hourCycle' | 'timeZone'>,
+) {
+  savedPreferences = preferences;
+  syncUiLanguage(preferences.language);
   const next = dateFormatFrom(preferences);
   if (
     next.locale === current.locale &&
@@ -137,6 +149,8 @@ export function setDateFormat(preferences: Pick<Preferences, 'locale' | 'hourCyc
   current = next;
   for (const listener of listeners) listener();
 }
+
+i18n.on('languageChanged', () => setDateFormat(savedPreferences));
 
 function subscribe(listener: () => void) {
   listeners.add(listener);

@@ -256,6 +256,28 @@ for (const id of ids) await tools.nod({ action: 'schedule_pause', args: { id } }
           arguments: { action: 'SEARCH_TOOLS', args: { query: 'GMAIL_GET_PROFILE' } },
         },
       };
+    const then: { action: string; args: Record<string, string> } | undefined =
+      gmailCheck.text.includes('Then list fixture Gmail labels.')
+        ? { action: 'GMAIL_LIST_LABELS', args: {} }
+        : gmailCheck.text.includes('Then email fixture Gmail labels to owner@example.test.')
+          ? {
+              action: 'GMAIL_SEND_EMAIL',
+              args: {
+                recipient_email: 'owner@example.test',
+                subject: 'Labels',
+                body: 'Synthetic.',
+              },
+            }
+          : undefined;
+    if (
+      then &&
+      !requestCalls.some(
+        (part) =>
+          part.name === 'apps' &&
+          (part as { arguments?: { action?: unknown } }).arguments?.action === then.action,
+      )
+    )
+      return { call: { name: 'apps', arguments: then } };
     if (gmailCheck.text.includes('Use the fixture page if Gmail is unavailable.')) {
       if (!requestCalls.some((part) => part.name === 'nod_tool_search'))
         return {
@@ -283,6 +305,7 @@ for (const id of ids) await tools.nod({ action: 'schedule_pause', args: { id } }
           },
         };
     }
+    if (then && gmailCheck.text.includes('Keep the result quiet.')) return { text: 'NO_REPLY' };
     if (!requestCalls.some((part) => part.name === 'send_message'))
       return {
         call: {
@@ -413,7 +436,7 @@ async function serve() {
     integration.provider.createSession = async () => {
       throw new IntegrationConnectionError('unavailable', 'session', 503, 'service_unavailable');
     };
-  if (outage === 'search' || outage === 'search-once') {
+  if (outage?.startsWith('search')) {
     const createSession = integration.provider.createSession.bind(integration.provider);
     let refused = false;
     integration.provider.createSession = async (...args) => {
@@ -422,7 +445,12 @@ async function serve() {
         ...session,
         search: async (...query: Parameters<typeof session.search>) => {
           if (outage === 'search-once' && refused) return session.search(...query);
+          const retried = refused;
           refused = true;
+          if (outage === 'search-failed' || (outage === 'search-then-failed' && retried))
+            throw Object.assign(new Error('Synthetic Gmail sign-in expired.'), { status: 401 });
+          if (outage === 'search-down')
+            throw Object.assign(new Error('Synthetic Gmail is down.'), { status: 502 });
           throw new IntegrationConnectionError(
             'unavailable',
             'session',
@@ -446,6 +474,8 @@ async function serve() {
       if (input.purpose === 'confirmation')
         return { text: 'Confirm this action?', action: 'Confirm', decline: 'Cancel' };
       if (!input.action) return undefined;
+      if (input.action.name === 'GMAIL_LIST_LABELS') return { run: true, source: 'read' };
+      if (input.action.name === 'GMAIL_SEND_EMAIL') return { run: true, source: 'schedule:0' };
       const said = input.userMessages ?? [];
       const asks = {
         NOD_schedule_pause: /^pause my synthetic/i,
@@ -561,6 +591,7 @@ async function serve() {
     },
     { heartbeat: false },
   );
+  integration.register(application.app);
   await application.app.listen({ host: '127.0.0.1', port });
   console.log(JSON.stringify({ ready: true, key: await accessKey(process.env.NOD_DATA_ROOT) }));
 }
@@ -578,7 +609,8 @@ export async function startNod(
     checker?: boolean;
     memory?: boolean;
     nodeEnv?: string;
-    appOutage?: 'session' | 'search' | 'search-once';
+    appOutage?:
+      'session' | 'search' | 'search-once' | 'search-failed' | 'search-then-failed' | 'search-down';
   } = {},
 ) {
   const base = new URL(process.env.TEST_DATABASE_URL!);
@@ -687,6 +719,21 @@ export async function startNod(
         ...(options.replyTo ? { replyToMessageId: options.replyTo } : {}),
         ...(options.botId ? { botId: options.botId } : {}),
       });
+    },
+    async connect(slug: string) {
+      const consent = await call<{ url: string }>('POST', `/api/apps/${slug}/connect`, {});
+      const headers = { cookie: `nod-access-${port}=${key}`, origin: url };
+      const accepted = await fetch(`${url}${new URL(consent.url).pathname}`, {
+        method: 'POST',
+        headers,
+        redirect: 'manual',
+      });
+      const callback = new URL(accepted.headers.get('location') ?? '');
+      const done = await fetch(`${url}${callback.pathname}${callback.search}`, {
+        headers,
+        redirect: 'manual',
+      });
+      if (done.status >= 400) throw new Error(`Connecting ${slug} failed with ${done.status}.`);
     },
     async release(text: string) {
       await writeFile(gate(directory, text), '');

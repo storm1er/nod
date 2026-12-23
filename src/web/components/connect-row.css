@@ -61,3 +61,6 @@
     justify-content: flex-end;
   }
 }
+.task-follow-up > .connect-row-actions {
+  margin-top: 8px;
+}

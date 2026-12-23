@@ -1,7 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { Editor } from '@tiptap/core';
 import { safeMessageLink } from '../lib/message-links';
-import { Check, Link2, Unlink, X } from './common-icons';
+import { Check, Link2, Unlink, X } from '../ui/common-icons';
+import './editor-link.css';
+import './editor-formatting.css';
 
 function linkHref(value: string) {
   const text = value.trim();
@@ -15,6 +18,7 @@ function linkHref(value: string) {
 }
 
 export function EditorLink({ editor, closePanel }: { editor: Editor; closePanel(): void }) {
+  const { t } = useTranslation('common');
   const id = useId();
   const [url, setUrl] = useState<string>(() => editor.getAttributes('link').href ?? '');
   const [linkError, setLinkError] = useState(false);
@@ -48,8 +52,8 @@ export function EditorLink({ editor, closePanel }: { editor: Editor; closePanel(
           applyLink();
         }}
         type="text"
-        aria-label="Link URL"
-        placeholder="Type or paste a link"
+        aria-label={t('link.url')}
+        placeholder={t('link.placeholder')}
         value={url}
         onChange={(event) => {
           setUrl(event.target.value);
@@ -62,7 +66,7 @@ export function EditorLink({ editor, closePanel }: { editor: Editor; closePanel(
         <button
           type="button"
           className="editor-format-tool"
-          aria-label="Remove link"
+          aria-label={t('link.remove')}
           onClick={() => {
             editor.chain().focus().extendMarkRange('link').unsetLink().run();
             closePanel();
@@ -74,7 +78,7 @@ export function EditorLink({ editor, closePanel }: { editor: Editor; closePanel(
       <button
         type="button"
         className="editor-apply-link"
-        aria-label="Apply link"
+        aria-label={t('link.apply')}
         disabled={!url.trim()}
         onClick={applyLink}
       >
@@ -83,7 +87,7 @@ export function EditorLink({ editor, closePanel }: { editor: Editor; closePanel(
       <button
         type="button"
         className="editor-format-tool"
-        aria-label="Cancel link"
+        aria-label={t('link.cancel')}
         onClick={closePanel}
       >
         <X size={15} />

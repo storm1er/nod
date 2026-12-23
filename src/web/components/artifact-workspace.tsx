@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import i18n from '../lib/i18n';
 import { useEffect, useCallback, useState, useMemo, useRef, type ReactNode } from 'react';
 import { captureAnalytics } from '../lib/analytics';
 import { errorMessage } from '../lib/api';
@@ -6,9 +8,10 @@ import { ownedArtifactUrl } from '../lib/attachment-url';
 import { loadAttachmentStyles } from './attachment-files';
 import { PreviewLoading, PreviewUnavailable } from './attachment-status';
 import { ArtifactDrawerContext } from './artifact-context';
-import { Button } from './ui';
+import { Button } from '../ui/ui';
 import type { Artifact } from '../../shared/contracts';
 import type { AttachmentTrigger, ImagePreview } from './attachment-images';
+import './artifact-drawer.css';
 
 function restoreAttachmentFocus(trigger: AttachmentTrigger | null) {
   if (!trigger?.element.isConnected) return;
@@ -32,14 +35,19 @@ export function ArtifactWorkspace({
   className,
   children,
   aside,
+  fullView,
+  besideLabel,
   onArtifactSaved,
 }: {
   files: ImagePreview[];
+  fullView?: boolean;
+  besideLabel?: string;
   className: string;
   children: ReactNode;
   aside?: ReactNode;
   onArtifactSaved?(previousId: string, artifact: Artifact): void;
 }) {
+  const { t } = useTranslation('common');
   const [state, setState] = useState<{ id: string; source?: 'drafts' } | null>(null);
   const [drafts, setDrafts] = useState<ImagePreview[]>([]);
   const [savedItems, setSavedItems] = useState<
@@ -102,7 +110,8 @@ export function ArtifactWorkspace({
         if (active) setDrawer(() => module.default);
       },
       (cause) => {
-        if (active) setFailure(`Nod could not load the file preview. ${errorMessage(cause)}`);
+        if (active)
+          setFailure(i18n.t('artifactWorkspace.loadFailed', { reason: errorMessage(cause) }));
       },
     );
     return () => {
@@ -177,7 +186,7 @@ export function ArtifactWorkspace({
                 <PreviewLoading />
               )}
               <Button variant="outline" autoFocus onClick={close}>
-                Close preview
+                {t('artifactDrawer.closePreview')}
               </Button>
             </div>
           </aside>
@@ -185,6 +194,8 @@ export function ArtifactWorkspace({
         {Drawer && displayed && (
           <Drawer
             visible={Boolean(current)}
+            fullView={fullView}
+            besideLabel={besideLabel}
             items={items}
             current={displayed}
             onSelect={(id) => setState({ id, source: state?.source })}

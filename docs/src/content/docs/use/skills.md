@@ -11,7 +11,7 @@ You can see every skill, add your own, import one from another agent and change 
 
 ## Skills Nod learns
 
-After a task that took several steps or a workaround, Nod writes down how it did it: the steps on that site or app, the gotchas and what to check at the end. You can also ask it to keep the steps at any time. The next time the same job comes up, it follows its own skill instead of working it out again. When a site changes, Nod fixes the skill. Nod saves skills only while **Save new notes** is on in **Settings → Memory**, and not for a task you ask it not to remember.
+After a task that took several steps or a workaround, Nod writes down how it did it: the steps on that site or app, the gotchas and what to check at the end. You can also ask it to keep the steps at any time. The next time the same job comes up, it follows its own skill instead of working it out again. When a site changes, Nod fixes the skill. Nod saves skills only while **Save memories from chats** is on in **Settings → Memory**, and not for a task you ask it not to remember.
 
 Before a skill is saved, the memory model replaces names, addresses, contact details, order or account numbers, amounts and message content with placeholders. It's a model, so it can miss something; every skill is in **Settings → Skills** for you to check. Because Nod writes them from what it did and read, a web page can shape a skill. A skill never lets Nod act: sending, paying or deleting still goes through the [trust check](/trust/approvals/).
 

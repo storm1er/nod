@@ -173,27 +173,6 @@
   color: var(--color-text-tertiary);
   font-size: var(--text-body);
 }
-.schedule-ideas {
-  display: grid;
-  gap: 12px;
-  margin-top: 24px;
-}
-.schedule-ideas > h2 {
-  margin: 0;
-  color: var(--color-text-tertiary);
-  font-size: var(--text-control);
-  font-weight: 500;
-}
-.schedule-ideas .task-cards {
-  max-width: none;
-}
-.schedule-ideas .task-card {
-  height: 100%;
-  min-height: 0;
-}
-.schedule-empty + .schedule-ideas {
-  margin-top: 24px;
-}
 @container (max-width: 640px) {
   .schedule-row-main {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -512,6 +491,22 @@ button.task-status[data-status='needs_you']:hover,
   min-height: 0;
   overflow: hidden;
 }
+.task-needs-you {
+  display: grid;
+  gap: 12px;
+}
+.task-reply-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.task-reply-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  max-height: 160px;
+  resize: vertical;
+}
 .task-preview-question {
   display: grid;
   gap: 12px;
@@ -713,4 +708,12 @@ button.task-status[data-status='needs_you']:hover,
   .schedule-run-cost {
     display: none;
   }
+}
+.work-dialog-task .task-preview {
+  border: 0;
+  background: none;
+}
+.work-dialog-task .task-preview-body {
+  padding: 0;
+  border-top: 0;
 }

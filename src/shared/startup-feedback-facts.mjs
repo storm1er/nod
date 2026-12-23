@@ -142,6 +142,7 @@ const errorClass = /^(?:[A-Z][A-Za-z0-9]{0,39})?Error$/;
 const errnoShape = /^(?:E[A-Z0-9]{1,15}|EAI_[A-Z]{1,12}|(?:UND_)?ERR_[A-Z0-9_]{1,60})$/;
 const codeShape = /^[A-Z][A-Z0-9_]{2,63}$/;
 const wslShape = /^(?:[A-Z][A-Z0-9_]{1,63}|0x[0-9A-Fa-f]{8})$/;
+const libraryShape = /^[a-z0-9][a-z0-9_.-]{0,59}\.(?:dll|exe)$/;
 const integer = (value, min, max) =>
   Number.isSafeInteger(value) && value >= min && value <= max ? value : undefined;
 
@@ -182,6 +183,7 @@ function ownErrorFacts(value) {
     ['code', code === errno ? undefined : code],
     ['step', choice(steps, data(value, 'step'))],
     ['wslCode', startupWslCode(data(value, 'wslCode'))],
+    ['library', shaped(libraryShape, data(value, 'library'))],
   ])
     if (selected !== undefined) result[key] = selected;
   return result;

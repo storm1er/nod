@@ -15,7 +15,7 @@ import { channelConnected } from './phone-offer.ts';
 import type { createProactivity } from './proactivity.ts';
 import { insertBugReportDraft, withTurnLock, type TurnRef } from './thread.ts';
 import type { createTriage } from './triage.ts';
-import type { createTrust } from './trust.ts';
+import { askedBecause, type createTrust } from './trust.ts';
 
 type ApprovalsService = Awaited<ReturnType<typeof createApprovals>>;
 type TrustService = ReturnType<typeof createTrust>;
@@ -107,7 +107,7 @@ export function createTurnManage(options: {
         allowed: !verdict.confirm,
         ...(verdict.confirm ? {} : { basis: verdict.basis }),
         admit,
-        details: verdict.confirm ? { reason: verdict.reason } : {},
+        details: verdict.confirm ? askedBecause(verdict) : {},
       });
     }
     if (action === 'limits_update') {
@@ -121,7 +121,7 @@ export function createTurnManage(options: {
         admit,
         details: {
           current: await ledger.limits(),
-          ...(verdict.confirm ? { reason: verdict.reason } : {}),
+          ...(verdict.confirm ? askedBecause(verdict) : {}),
         },
       });
     }
@@ -199,7 +199,7 @@ export function createTurnManage(options: {
         details: {
           ...(prepared?.botName ? { botName: prepared.botName } : {}),
           ...(targetModel ? { targetModel } : {}),
-          ...(verdict.confirm ? { reason: verdict.reason } : {}),
+          ...(verdict.confirm ? askedBecause(verdict) : {}),
           ...(current ? { schedule: current } : {}),
           ...(rule === undefined ? {} : { currentNotificationRule: rule }),
           ...(rules === undefined ? {} : { currentRules: rules }),
@@ -220,7 +220,7 @@ export function createTurnManage(options: {
         allowed: !verdict.confirm,
         ...(verdict.confirm ? {} : { basis: verdict.basis }),
         admit,
-        details: verdict.confirm ? { reason: verdict.reason } : {},
+        details: verdict.confirm ? askedBecause(verdict) : {},
       });
     }
     if (action === 'skill_add') {

@@ -1,4 +1,5 @@
 import type { Message, MessageHistoryPage } from '../../shared/contracts';
+import i18n from './i18n';
 import { desktopChatReadCursor, saveDesktopChatReadCursor } from './desktop';
 
 export type ChatReadCursor = { createdAt: string; messageIds: string[] };
@@ -84,7 +85,7 @@ export async function reconcileUnreadChat(
         first.createdAt > before.createdAt ||
         (first.createdAt === before.createdAt && first.id >= before.id))
     )
-      throw new Error('Message history did not advance.');
+      throw new Error(i18n.t('chatUnread.historyStalled'));
     for (const id of unreadChatMessageIds(next.messages, cursor)) unread.add(id);
     page = next;
     progress(Math.min(unread.size, 100));
@@ -113,7 +114,7 @@ export async function loadUnreadChatBoundary(
         first.createdAt > before.createdAt ||
         (first.createdAt === before.createdAt && first.id >= before.id))
     )
-      throw new Error('Message history did not advance.');
+      throw new Error(i18n.t('chatUnread.historyStalled'));
     for (const message of next.messages) collected.set(message.id, message);
     page = next;
   }
@@ -138,7 +139,7 @@ export async function readChatReadCursor(ownerId: string, threadId: string) {
     : JSON.parse(window.localStorage.getItem(chatReadStorageKey(ownerId, threadId)) ?? 'null');
   if (value === null) return null;
   const cursor = parseChatReadCursor(value);
-  if (!cursor) throw new Error('The saved read state could not be read.');
+  if (!cursor) throw new Error(i18n.t('chatUnread.stateUnreadable'));
   return cursor;
 }
 
@@ -148,7 +149,7 @@ export async function writeChatReadCursor(
   cursor: ChatReadCursor,
 ) {
   const value = parseChatReadCursor(cursor);
-  if (!value) throw new Error('The read position is invalid.');
+  if (!value) throw new Error(i18n.t('chatUnread.positionInvalid'));
   const native = saveDesktopChatReadCursor(ownerId, threadId, value);
   if (native) await native;
   else window.localStorage.setItem(chatReadStorageKey(ownerId, threadId), JSON.stringify(value));

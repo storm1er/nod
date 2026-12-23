@@ -11,11 +11,12 @@ Choose checks that match the files and behavior you change. This page explains t
 
 Start with focused checks. Run broader checks only when the change affects shared behavior or the focused checks cannot verify it.
 
-| If you change                              | Check                                                                                                                                   |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| README, contributor instructions, or media | Format the changed text files, check links, and review the rendered text and media. Application lint, tests, and builds are not needed. |
-| Docs site pages, configuration, or code    | Run `pnpm --dir docs build` and review the affected pages.                                                                              |
-| Application code                           | Run focused tests and the type, import, formatting, or build checks needed for the affected behavior.                                   |
+| If you change                              | Check                                                                                                                                           |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| README, contributor instructions, or media | Format the changed text files, check links, and review the rendered text and media. Application lint, tests, and builds are not needed.         |
+| Docs site pages, configuration, or code    | Run `pnpm --dir docs build` and review the affected pages.                                                                                      |
+| Web UI (`src/web/**`)                      | Run `pnpm run check:ui` along with the visual checks in [Interface design](/contribute/interface-design/#check-your-change-in-the-running-app). |
+| Application code                           | Run focused tests and the type, import, formatting, or build checks needed for the affected behavior.                                           |
 
 For example, check README formatting with:
 
@@ -42,7 +43,7 @@ pnpm run test:integration
 pnpm run build
 ```
 
-`pnpm run check` checks types, lint rules, import boundaries, and formatting. `pnpm run typecheck` uses the pinned Bun type checker. `pnpm run lint` runs Oxlint and the import checks. `pnpm install` installs both tools. The application and its tests still run on Node.js. `pnpm test` runs deterministic tests and skips database cases without `TEST_DATABASE_URL`. The integration command runs every test in Linux with disposable PostgreSQL and Chromium fixtures. The build command checks types and builds the app.
+`pnpm run check` checks types, lint rules, import boundaries, and formatting. `pnpm run check:ui` checks component CSS ownership, `@keyframes` reachability, and conflicting selectors across independent stylesheets under `src/web`. `pnpm run typecheck` uses the pinned Bun type checker. `pnpm run lint` runs Oxlint and the import checks. `pnpm install` installs both tools. The application and its tests still run on Node.js. `pnpm test` runs deterministic tests and skips database cases without `TEST_DATABASE_URL`. The integration command runs every test in Linux with disposable PostgreSQL and Chromium fixtures. The build command checks types and builds the app.
 
 ### Check startup size
 
@@ -55,7 +56,7 @@ The build follows static imports and counts each generated script and style once
 - Chat can use 1,790,000 bytes before compression and 485,000 bytes with Brotli.
 - With usage sharing on, chat can use 2,200,000 bytes before compression and 590,000 bytes with Brotli.
 - With surveys enabled, chat can use 2,350,000 bytes before compression and 640,000 bytes with Brotli.
-- A regular desktop start can use 38,000 bytes before compression. Full setup can use 420,000 bytes, including the files for a regular start.
+- A regular desktop start can use 38,000 bytes before compression. Full setup can use 422,000 bytes, including the files for a regular start.
 
 The desktop build uses the React progress screen to make the initial HTML. Test a local start and a remote connection with a saved setup. Check that the progress screen and the server button work before `setup.js` loads. Check first setup, download progress, error recovery and the startup report form separately. These actions load the full controls. A status change during the load must reach the controls.
 

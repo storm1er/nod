@@ -5,7 +5,12 @@ import type {
   CountryCode,
   findPhoneNumbersInText as FindPhoneNumbersInText,
 } from 'libphonenumber-js/max';
-import { addRedactionSpan, redactionMatches, type RedactionSpan } from './redaction-spans.ts';
+import {
+  addRedactionSpan,
+  redactionMatches,
+  type RedactionSpan,
+} from '../shared/redaction-spans.ts';
+import { cardNumber, iban, ibanShape } from '../shared/secret-text.ts';
 
 const requireModule = createRequire(import.meta.url);
 let phoneFinder: typeof FindPhoneNumbersInText | undefined;
@@ -26,72 +31,11 @@ export interface PersonalProfile {
   region?: string;
 }
 
-const ibanLengths = Object.fromEntries(
-  'AD24 AE23 AL28 AT20 AZ28 BA20 BE16 BG22 BH22 BI27 BR29 BY28 CH21 CR22 CY28 CZ24 DE22 DJ27 DK18 DO28 EE20 EG29 ES24 FI18 FK18 FO18 FR27 GB22 GE22 GI23 GL18 GR27 GT28 HN28 HR21 HU28 IE22 IL23 IQ23 IS26 IT27 JO30 KW30 KZ20 LB28 LC32 LI21 LT20 LU20 LV21 LY25 MC27 MD24 ME22 MK19 MN20 MR27 MT31 MU30 NI28 NL18 NO15 OM23 PK24 PL28 PS29 PT25 QA29 RO24 RS22 RU33 SA24 SC31 SD18 SE24 SI19 SK24 SM27 SO23 ST25 SV28 TL23 TN24 TR26 UA29 VA22 VG24 XK20 YE30'
-    .split(' ')
-    .map((entry) => [entry.slice(0, 2), Number(entry.slice(2))]),
-);
-
 const personalKeys = new Set(
   'firstname lastname fullname displayname givenname familyname middlename surname nickname birthday birthdate dateofbirth dob address homeaddress streetaddress formattedaddress street addressline1 addressline2 postalcode postcode zipcode zip phone phonenumber phonenumbers mobile mobilephone telephone tel fax email emailaddress ssn taxid nationalid passport passportnumber iban'.split(
     ' ',
   ),
 );
-
-function luhn(digits: string) {
-  let sum = 0;
-  for (let index = 0; index < digits.length; index++) {
-    let digit = Number(digits[digits.length - 1 - index]);
-    if (index % 2) digit = digit * 2 > 9 ? digit * 2 - 9 : digit * 2;
-    sum += digit;
-  }
-  return sum % 10 === 0;
-}
-
-function cardIssuer(digits: string) {
-  const two = Number(digits.slice(0, 2));
-  const four = Number(digits.slice(0, 4));
-  const three = Number(digits.slice(0, 3));
-  return (
-    digits[0] === '4' ||
-    (two >= 51 && two <= 55) ||
-    (four >= 2221 && four <= 2720) ||
-    two === 34 ||
-    two === 37 ||
-    (three >= 300 && three <= 305) ||
-    two === 36 ||
-    two === 38 ||
-    four === 6011 ||
-    two === 65 ||
-    (three >= 644 && three <= 649) ||
-    (four >= 3528 && four <= 3589) ||
-    two === 62 ||
-    two === 50 ||
-    (two >= 56 && two <= 69)
-  );
-}
-
-export function cardNumber(candidate: string) {
-  const digits = candidate.replace(/\D/g, '');
-  return digits.length >= 13 && digits.length <= 19 && cardIssuer(digits) && luhn(digits);
-}
-
-function mod97(value: string) {
-  let remainder = 0;
-  for (const char of value) {
-    const code = char >= 'A' && char <= 'Z' ? String(char.charCodeAt(0) - 55) : char;
-    for (const digit of code) remainder = (remainder * 10 + Number(digit)) % 97;
-  }
-  return remainder;
-}
-
-function iban(candidate: string) {
-  const compact = candidate.replace(/[ -]/g, '').toUpperCase();
-  return (
-    ibanLengths[compact.slice(0, 2)] === compact.length &&
-    mod97(compact.slice(4) + compact.slice(0, 4)) === 1
-  );
-}
 
 function spanishId(candidate: string) {
   const compact = candidate.replace(/-/g, '').toUpperCase();
@@ -205,7 +149,7 @@ const detectors: [RegExp, string, ((match: string) => boolean)?][] = [
   [/\b(?:bc1|tb1)[a-z0-9]{11,71}\b/gi, '[wallet]', bitcoinSegwit],
   [/\b[13][1-9A-HJ-NP-Za-km-z]{25,34}\b/g, '[wallet]', bitcoinLegacy],
   [/\b0x[0-9a-fA-F]{40}\b/g, '[wallet]'],
-  [/\b[A-Za-z]{2}\d{2}(?:[ -]?[A-Za-z0-9]){11,30}\b/g, '[iban]', iban],
+  [ibanShape, '[iban]', iban],
   [/(?<![\p{N}\p{L}.-])\d(?:[ -]?\d){12,18}(?![\p{N}\p{L}-])/gu, '[card]', cardNumber],
   [/\b(?!000|666|9\d\d)\d{3}[- ](?!00)\d{2}[- ](?!0000)\d{4}\b/g, '[id number]'],
   [/\b(?:\d{8}-?[A-Za-z]|[XYZxyz]-?\d{7}-?[A-Za-z])\b/g, '[id number]', spanishId],

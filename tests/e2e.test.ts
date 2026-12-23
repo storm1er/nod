@@ -5,29 +5,61 @@ import type { ScheduleRun } from '../src/shared/contracts.ts';
 import { startNod } from './e2e-harness.ts';
 
 test(
-  'a timed run reports a connection refusal unless it completes through a fallback',
-  { skip: !process.env.TEST_DATABASE_URL, timeout: 75_000 },
+  'a timed run reports a failed app read unless it completes through a fallback',
+  { skip: !process.env.TEST_DATABASE_URL, timeout: 125_000 },
   async (t) => {
-    for (const [outage, cases] of [
+    const refused = /service_unavailable.*HTTP 503|HTTP 503.*service_unavailable/;
+    for (const [outage, reason, cases] of [
       [
         'session',
+        refused,
         [
           ['unresolved refusal fails the run', false, false],
           ['browser fallback completes the run', true, false],
           ['browser fallback can complete quietly', true, true],
         ],
       ],
-      ['search', [['a refused tool search fails the run', false, false]]],
+      ['search', refused, [['a refused tool search fails the run', false, false]]],
+      [
+        'search-failed',
+        /upstream HTTP 401: .*Synthetic Gmail sign-in expired/,
+        [
+          ['a tool search that fails for another reason fails the run', false, false],
+          ['a later app read completes the run', false, false, 'read'],
+          ['a later app write does not complete the run', false, false, 'write'],
+        ],
+      ],
+      [
+        'search-then-failed',
+        /upstream HTTP 401: .*Synthetic Gmail sign-in expired/,
+        [['a retried tool search that fails for another reason fails the run', false, false]],
+      ],
+      [
+        'search-down',
+        /HTTP 502: .*Synthetic Gmail is down/,
+        [
+          ['an app outage fails a run that read nothing', false, false],
+          ['a later app read delivers the run despite an app outage', false, false, 'read'],
+          ['a quiet run says when an app outage left it incomplete', false, true, 'read'],
+        ],
+      ],
     ] as const) {
-      const nod = await startNod({ appOutage: outage, nodeEnv: 'development' });
+      const nod = await startNod({
+        appOutage: outage,
+        nodeEnv: 'development',
+        checker: outage === 'search-failed' || outage === 'search-down',
+      });
       t.after(() => nod.close());
-      for (const [name, fallback, quiet] of cases)
+      if (outage === 'search-failed' || outage === 'search-down') await nod.connect('gmail');
+      for (const [name, fallback, quiet, then] of cases)
         await t.test(name, async () => {
           const { id } = await nod.api<{ id: string }>('POST', '/api/schedules', {
             title: 'Synthetic Gmail',
             prompt: [
               'Check fixture Gmail.',
               fallback && 'Use the fixture page if Gmail is unavailable.',
+              then === 'read' && 'Then list fixture Gmail labels.',
+              then === 'write' && 'Then email fixture Gmail labels to owner@example.test.',
               quiet && 'Keep the result quiet.',
             ]
               .filter(Boolean)
@@ -47,21 +79,24 @@ test(
           const { runs } = await history();
           assert.equal(runs.length, 1);
           const [run] = runs;
-          assert.equal(run!.status, fallback ? 'succeeded' : 'failed');
-          if (fallback) {
+          const read = then === 'read' && !quiet;
+          assert.equal(run!.status, fallback || read ? 'succeeded' : 'failed');
+          if (fallback || read) {
             assert.equal(run!.error, null);
-            assert.equal(run!.messageText, quiet ? null : 'Checked the fallback page.');
-          } else {
-            assert.match(
-              run!.error ?? '',
-              /service_unavailable.*HTTP 503|HTTP 503.*service_unavailable/,
+            assert.equal(
+              run!.messageText,
+              read ? 'Checked fixture Gmail.' : quiet ? null : 'Checked the fallback page.',
             );
-            assert.match(run!.messageText ?? '', /Synthetic Gmail.*service_unavailable/);
-            const notices = await nod.query<{ count: number }>(
-              `SELECT count(*)::int AS count FROM messages m WHERE m.turn_id=$1 AND m.role='assistant'`,
+          } else {
+            assert.match(run!.error ?? '', reason);
+            assert.match(run!.messageText ?? '', /Synthetic Gmail/);
+            assert.match(run!.messageText ?? '', reason);
+            const notices = await nod.query<{ type: string; acted: boolean }>(
+              `SELECT m.presentation->>'type' AS type,m.presentation ? 'acted' AS acted
+               FROM messages m WHERE m.turn_id=$1 AND m.role='assistant'`,
               [run!.turnId],
             );
-            assert.deepEqual(notices, [{ count: 1 }]);
+            assert.deepEqual(notices, [{ type: 'schedule-run', acted: then === 'write' }]);
           }
           const [execution] = await nod.query<{
             retry_count: number;
@@ -82,7 +117,10 @@ test(
             browser_completed: fallback,
           });
         });
-      assert.deepEqual(await nod.violations({ failed: 1 }), []);
+      const failed = cases.filter(
+        ([, fallback, quiet, then]) => !fallback && (quiet || then !== 'read'),
+      ).length;
+      assert.deepEqual(await nod.violations({ failed }), []);
     }
   },
 );

@@ -20,7 +20,7 @@ import {
 } from './owner-instructions.ts';
 import { lockThread, withTurnLock, type TurnRef } from './thread.ts';
 import { transaction } from './transaction.ts';
-import type { createTrust } from './trust.ts';
+import { askedBecause, type createTrust } from './trust.ts';
 
 type TrustService = ReturnType<typeof createTrust>;
 type IntegrationsService = Awaited<ReturnType<typeof createIntegrations>>;
@@ -445,7 +445,7 @@ export function createApprovalTargetVerifier(options: {
               })),
             }
           : {}),
-        ...(verdict.confirm ? { reason: verdict.reason } : {}),
+        ...(verdict.confirm ? askedBecause(verdict) : {}),
         ...(account
           ? {
               account: {

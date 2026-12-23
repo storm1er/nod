@@ -6,7 +6,11 @@ import { ownedArtifactUrl } from '../lib/attachment-url';
 import type { ImagePreview } from './attachment-images';
 
 export function loadAttachmentStyles() {
-  if (import.meta.env?.SSR === false) return import('./attachment-card.css');
+  return Promise.all([
+    import('./attachment-images.css'),
+    import('./artifact-preview.css'),
+    import('./attachment-card.css'),
+  ]);
 }
 
 export function artifactFromPreview(item: ImagePreview): Artifact {

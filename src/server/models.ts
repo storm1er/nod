@@ -164,7 +164,7 @@ export interface WorkOrigin {
 const workNames = {
   task: 'This task',
   schedule: 'This schedule',
-  lane: 'Schedules and work Nod starts on its own',
+  lane: 'Schedules and tasks',
 } as const;
 
 export function endpointAddress(address: string) {

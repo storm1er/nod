@@ -1,0 +1,292 @@
+{
+  "automatic": "אוטומטי",
+  "backToChat": "חזרה לצ'אט",
+  "close": "סגירה",
+  "commands": "פקודות",
+  "copy": "העתקה",
+  "goTo": "מעבר אל {name}",
+  "openPage": "פתיחת {name}",
+  "openKey": "↵ פתיחה",
+  "pageNotFound": "הדף הזה לא קיים.",
+  "previewFile": "תצוגה מקדימה של {name}",
+  "reconnecting": "מתחבר מחדש…",
+  "remove": "הסרה",
+  "settings": "הגדרות",
+  "sidebar": "סרגל צד",
+  "resizeSidebar": "שינוי גודל סרגל הצד",
+  "tryAgain": "לנסות שוב",
+  "audioMessage": "הודעה קולית",
+  "messagesCount": "{count, plural, one {# הודעה} other {# הודעות}}",
+  "commandsCount": "{count, plural, one {# פקודה} other {# פקודות}}",
+  "navigateKeys": "↑ ↓ ניווט",
+  "noCommands": "לא נמצאו פקודות.",
+  "noMessagesFound": "אין הודעות תואמות",
+  "searchHint": "חיפוש לפי מילה, שם או ביטוי.",
+  "searchKeysHelp": "החצים למעלה ולמטה בוחרים תוצאה, Enter פותח ו-Escape סוגר.",
+  "searchResults": "תוצאות חיפוש",
+  "searching": "מחפש…",
+  "searchingMessages": "מחפש הודעות",
+  "skipToContent": "דילוג לתוכן",
+  "tryAnotherPhrase": "אפשר לנסות מילה או ביטוי אחר.",
+  "useSelectedFile": "שימוש בקובץ שנבחר בהודעה",
+  "you": "אתה",
+  "composer": {
+    "placeholder": "הודעה אל {name}…",
+    "sendAnother": "לשלוח הודעה נוספת אל {name}…",
+    "attachFiles": "צירוף קבצים",
+    "attachFilesHint": "צרפו קבצים או הדביקו תמונה",
+    "cancelReply": "ביטול התגובה",
+    "checkFailed": "הבדיקה נכשלה",
+    "checking": "בודק…",
+    "chooseFileAgain": "בחרו את הקובץ הזה שוב.",
+    "chooseFiles": "בחירת קבצים",
+    "messageAttachments": "קבצים מצורפים להודעה",
+    "micCannotRecord": "הדפדפן הזה אינו יכול להקליט אודיו",
+    "micHoldHint": "החזיקו ללחוץ כדי להקליט\nלחיצה ימנית להגדרות מיקרופון",
+    "micNeedsAttention": "האודיו דורש תשומת לב",
+    "micPreparing": "ההקלטה בהכנה",
+    "micRecord": "הקלטת הודעה קולית",
+    "micRecordAgain": "הקלטה מחדש",
+    "micSettingsHint": "\nלחיצה ימנית להגדרות מיקרופון",
+    "micStopPreview": "עצירה והאזנה להקלטה",
+    "micWaitingMic": "ממתין למיקרופון",
+    "removeFile": "הסרת {name}",
+    "replyCheckFailed": "לא ניתן לבדוק את התגובה הזו.",
+    "replyChecking": "בודק זמינות תגובה…",
+    "retry": "ניסיון חוזר",
+    "retryCheckingFile": "לנסות שוב לבדוק את {name}",
+    "retryReplyAvailability": "לבדוק שוב זמינות תגובה",
+    "retryUploadingFile": "לנסות שוב להעלות את {name}",
+    "sendAudio": "שליחת הודעה קולית",
+    "sendHint": "Enter לשליחה. Shift או Alt ועוד Enter לשורה או פריט רשימה חדש.",
+    "sendHintTouch": "Return לשורה או פריט רשימה חדש. השתמשו בלחצן השליחה{command} לשליחה.",
+    "sendHintTouchMac": ", או Command ועוד Return,",
+    "sendMessage": "שליחת הודעה",
+    "sendingAudio": "שולח אודיו",
+    "stopAllWork": "עצירת כל העבודה",
+    "uploadFailed": "ההעלאה נכשלה",
+    "uploading": "מעלה…",
+    "uploadingFile": "מעלה את {name}",
+    "waiting": "ממתין…",
+    "waitingToUploadFile": "ממתין להעלאת {name}",
+    "writeTo": "הודעה אל {name}"
+  },
+  "send": "שליחה",
+  "cancel": "ביטול",
+  "save": "שמירה",
+  "edit": "עריכה",
+  "back": "חזרה",
+  "chat": {
+    "backToLatest": "חזרה לאחרונה",
+    "backToLatestCount": "חזרה לאחרונה, {count, plural, one {# תגובה חדשה} other {# תגובות חדשות}}",
+    "newReplies": "{count, plural, one {# תגובה חדשה} other {# תגובות חדשות}}",
+    "newRepliesPlus": "99+ תגובות חדשות",
+    "returnToPrevious": "חזרה למיקום הקודם",
+    "repeats": "חזרות",
+    "statusOnIt": "מטפל בזה…",
+    "statusWaitingForYou": "מחכה לכם",
+    "statusWaiting": "בהמתנה",
+    "statusRequestSent": "הבקשה נשלחה",
+    "statusSetUp": "הוגדר",
+    "statusDone": "בוצע",
+    "reconnectModel": "יש לחבר מחדש את המודל כדי להמשיך לשוחח",
+    "chooseModelToStart": "בחרו מודל כדי להתחיל לשוחח",
+    "checkingModel": "בודק את חיבור המודל שלכם…",
+    "modelNeedsAttention": "חיבור המודל שלכם דורש טיפול: {reason}.",
+    "modelLastFailed": "בקשת המודל האחרונה נכשלה.",
+    "useModel": "שימוש ב־{name}",
+    "skeletonWelcome": "על מה אתם חושבים?",
+    "skeletonStill": "עדיין עובדים על זה.",
+    "skeletonGettingReady": "מכינים את הכול…",
+    "skeletonOpening": "פותחים את Nod…",
+    "preparingFiles": "מכינים קבצים…",
+    "waitingToSend": "מחכה לשליחה…",
+    "openingChat": "פותחים את הצ'אט…",
+    "newMessages": "הודעות חדשות",
+    "title": "שיחה"
+  },
+  "turnStatus": {
+    "queued": "בתור",
+    "running": "בעבודה",
+    "waiting": "צריך את הקלט שלך",
+    "succeeded": "הושלם",
+    "failed": "לא ניתן לסיים",
+    "cancelled": "נעצר"
+  },
+  "loading": "טוען…",
+  "retrying": "מנסה שוב…",
+  "showAll": "הצג את כל {count}",
+  "message": {
+    "attachment": "קובץ מצורף",
+    "choiceDismissFailed": "לא ניתן לסלק את הבקשה הזו. נסו שוב.",
+    "choiceSendFailed": "לא ניתן לשלוח את הבחירה שלכם. נסו שוב.",
+    "choiceUnavailable": "הבחירה הזו אינה זמינה עוד.",
+    "copied": "הועתק",
+    "copyCode": "העתקת קוד",
+    "copyMarkdown": "העתקה כ־Markdown",
+    "copyMessage": "העתקת הודעה",
+    "copyTable": "העתקת טבלה",
+    "copyTextFailed": "ההעתקה נכשלה. סמנו את הטקסט והעתיקו.",
+    "goToMessage": "לצפייה בהודעה המקורית",
+    "goToTask": "לצפייה במשימה",
+    "image": "תמונה",
+    "messageActions": "פעולות הודעה",
+    "messageCopied": "ההודעה הועתקה",
+    "moreActions": "עוד פעולות הודעה",
+    "nodReacted": "Nod הגיב: {name}",
+    "react": "להגיב",
+    "reactAria": "להגיב להודעה",
+    "removeReaction": "הסרת תגובת ה־{name} שלכם",
+    "reply": "להשיב",
+    "replyAria": "להשיב להודעה",
+    "replyToSelection": "להשיב לבחירה",
+    "replyingTo": "תגובה ל־",
+    "responding": "{name} עונה",
+    "seeSchedule": "צפייה בלוח הזמנים",
+    "seeSchedules": "צפייה בלוחות הזמנים",
+    "yourReaction": "התגובה שלכם: {name}. לחיצה להסרה",
+    "yourself": "עצמך"
+  },
+  "feedback": {
+    "dismissHint": "הסתרת הרמז הזה",
+    "helpShapeNod": "עזרו לנו לעצב את Nod",
+    "hintBody": "ספרו לנו מה עובד, מה השתבש או מה תרצו לראות. אנחנו קוראים כל הודעה.",
+    "reportBug": "דיווח על באג"
+  },
+  "reactions": {
+    "chooseReaction": "בחירת תגובה",
+    "loadingEmoji": "טוען אימוג׳י…",
+    "moreEmoji": "עוד אימוג׳י",
+    "quickReactions": "תגובות מהירות"
+  },
+  "taskCard": {
+    "details": "פרטים",
+    "done": "המשימה הושלמה",
+    "failed": "המשימה נכשלה",
+    "finishing": "סיים",
+    "fromNodShowRequest": "מ־Nod · הצגת הבקשה",
+    "needsYou": "צריך אתכם",
+    "open": "פתיחה",
+    "reply": "להשיב",
+    "running": "משימה פועלת",
+    "seeAnswer": "צפייה בתשובה",
+    "show": "הצגה",
+    "stopped": "המשימה נעצרה",
+    "waiting": "משימה ממתינה"
+  },
+  "boundary": {
+    "body": "לא ניתן להציג את סביבת העבודה.",
+    "reload": "טעינת Nod מחדש",
+    "title": "ננסה שוב."
+  },
+  "emoji": {
+    "categories": {
+      "activities": "פעילויות",
+      "animalsNature": "חיות וטבע",
+      "flags": "דגלים",
+      "foodDrink": "אוכל ושתייה",
+      "objects": "חפצים",
+      "symbols": "סמלים",
+      "smileysPeople": "חיוכים ואנשים",
+      "travelPlaces": "טיולים ומקומות"
+    },
+    "search": "חיפוש אימוג׳י"
+  },
+  "chatTools": {
+    "goToPage": "מעבר לדף, קובץ או משימה",
+    "searchChat": "חיפוש בשיחה",
+    "searchCommands": "חיפוש פקודות",
+    "searchMessages": "חיפוש הודעות"
+  },
+  "onboarding": {
+    "suggestions": {
+      "choosing": "בוחר כמה רעיונות",
+      "fallbackIntro": "הנה דבר אחד שאני יכול לעשות עכשיו ושניים שאני יכול להמשיך לעשות בשבילך. הקש על אחד מהם ואני אתחיל.",
+      "greeting": "היי! אני Nod. **ספר לי מה היית רוצה להוריד מהצלחת**, או התחל עם אחד הרעיונות שלמטה. אבדוק איתך לפני שאני שולח, קונה או מוחק משהו שלא ביקשת.",
+      "greetingNamed": "היי {name}! אני Nod. **ספר לי מה היית רוצה להוריד מהצלחת**, או התחל עם אחד הרעיונות שלמטה. אבדוק איתך לפני שאני שולח, קונה או מוחק משהו שלא ביקשת.",
+      "learnedIntro": "עיינתי ב־{sources} שלך לאחרונה ובחרתי את שני הרעיונות הראשונים ממה שראיתי. הקש על אחד מהם ואני אתחיל.",
+      "reading": "קורא את {apps}",
+      "askNow": "רוצה שאני אתחיל?",
+      "askOngoing": "רוצה שאגדיר את זה?",
+      "closingSeveral": "ענה במספר ואני אתחיל.",
+      "closingSeveralConnected": "ענה במספר, או {more}",
+      "closingSingleConnected": "או {more}",
+      "introSeveral": "יש לי {count, select, 2 {שני} other {שלושה}} דברים שאני יכול לעשות:",
+      "introSeveralOpening": "{opening} יש לי {count, select, 2 {שני} other {שלושה}} דברים שאני יכול לעשות:",
+      "introSingle": "אני יכול גם {pitch}. {ask}",
+      "introSingleOpening": "{opening} אני יכול {pitch}. {ask}",
+      "introSingleTitle": "הנה דבר אחד שאני יכול לעשות: “{title}”. {ask}",
+      "introSingleTitleOpening": "{opening} הנה דבר אחד שאני יכול לעשות: “{title}”. {ask}",
+      "moreIdeas": "בקש ממני לחפור עמוק יותר כדי לקבל רעיונות נוספים.",
+      "openingConnected": "הושלם, {app} מחובר. הצצתי במהירות.",
+      "openingNamed": "ממה שראיתי ב{app},",
+      "sourceCalendar": "לוח שנה",
+      "sourceEmail": "דוא״ל",
+      "tasks": {
+        "briefDay": {
+          "pitch": "לתדרך אותך בכל בוקר לגבי היום שלך",
+          "title": "תדרוך אותי בכל בוקר לגבי היום שלי"
+        },
+        "briefNewEmailMorning": {
+          "pitch": "לתדרך אותך בכל בוקר לגבי דוא״ל חדש",
+          "title": "תדרוך אותי בכל בוקר לגבי דוא״ל חדש"
+        },
+        "checkBillsMonthly": {
+          "pitch": "לבדוק את החשבונות שלך בכל חודש כדי למצוא תוכניות זולות יותר",
+          "title": "בדוק את החשבונות שלי בכל חודש לתוכניות זולות יותר"
+        },
+        "checkInFriday": {
+          "pitch": "להתחבר אליך בכל יום שישי",
+          "title": "להתחבר אליי בכל יום שישי"
+        },
+        "draftReplies": {
+          "pitch": "לנסח תשובות שמחכות לך",
+          "title": "לנסח תשובות שמחכות לי"
+        },
+        "findCheaperPlan": {
+          "pitch": "למצוא תוכנית זולה יותר לחשבון שאתה משלם",
+          "title": "מצא תוכנית זולה יותר לחשבון שאני משלם"
+        },
+        "planNextTwoWeeks": {
+          "pitch": "לתכנן את השבועיים הבאים שלך",
+          "title": "תכנן לי את השבועיים הבאים"
+        },
+        "planWeekMonday": {
+          "pitch": "לתכנן את השבוע שלך בכל בוקר יום שני",
+          "title": "תכנן את השבוע שלי בכל בוקר יום שני"
+        },
+        "recapFriday": {
+          "pitch": "לשלוח לך סיכום בכל יום שישי",
+          "title": "שלח לי סיכום בכל יום שישי"
+        },
+        "scanNewsMonday": {
+          "pitch": "לסרוק חדשות בתחומך בכל יום שני",
+          "title": "סרוק חדשות בתחום שלי בכל יום שני"
+        },
+        "summarizeRepliesEvening": {
+          "pitch": "לסכם בכל ערב מה מצריך תגובה שלך",
+          "title": "סכם בכל ערב מה מצריך תגובה שלי"
+        }
+      }
+    }
+  },
+  "senderApps": {
+    "emailFromLead": "בנוסף, אתה מקבל דוא״ל מ־",
+    "joinAnd": " ו־",
+    "joinComma": ", ",
+    "moreIdeas": "אם תרצה רעיונות נוספים, פשוט בקש ממני.",
+    "offerClose": "{count, plural, one {חבר אותה ואני יכול לעזור גם במה שקורה שם.} other {חבר אותם ואני יכול לעזור גם במה שקורה שם.}}"
+  },
+  "onboardingFrame": {
+    "stepOf": "שלב {current} מתוך {total}",
+    "steps": {
+      "about": "עליכם",
+      "brain": "חיבור ספק בינה מלאכותית",
+      "email": "חברו את כתובת הדואל שלכם",
+      "join": "להישאר מעודכנים",
+      "notifications": "התראות",
+      "privacy": "לעזור לשפר את Nod",
+      "welcome": "ברוכים הבאים ל־Nod"
+    }
+  }
+}

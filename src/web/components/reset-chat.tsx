@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { RotateCcw } from './common-icons';
+import { useTranslation } from 'react-i18next';
+import { RotateCcw } from '../ui/common-icons';
 import {
   AlertDialog,
   AlertDialogTrigger,
@@ -8,11 +9,12 @@ import {
   DialogDescription,
   DialogTitle,
   Notice,
-} from './ui';
-import { Tooltip } from './tooltip';
+} from '../ui/ui';
+import { Tooltip } from '../ui/tooltip';
 import { errorMessage } from '../lib/api';
 
 export function ResetChat({ onReset }: { onReset(): Promise<unknown> }) {
+  const { t } = useTranslation('common');
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -30,13 +32,13 @@ export function ResetChat({ onReset }: { onReset(): Promise<unknown> }) {
   }
   return (
     <AlertDialog open={open} onOpenChange={(value) => !busy && setOpen(value)}>
-      <Tooltip content="Reset chat">
+      <Tooltip content={t('chat.resetTooltip')}>
         <AlertDialogTrigger
           render={
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Reset chat"
+              aria-label={t('chat.resetTooltip')}
               onClick={() => setError('')}
             />
           }
@@ -45,21 +47,18 @@ export function ResetChat({ onReset }: { onReset(): Promise<unknown> }) {
         </AlertDialogTrigger>
       </Tooltip>
       <DialogContent className="delete-plan-dialog">
-        <DialogTitle>Reset chat?</DialogTitle>
+        <DialogTitle>{t('chat.resetTitle')}</DialogTitle>
         <DialogDescription>
-          Starts an empty chat and forgets every memory note and learned skill.
-          <span>
-            Running work stops. Past tasks, files, connected accounts, schedules and settings stay.
-            Dev mode only.
-          </span>
+          {t('chat.resetBody')}
+          <span>{t('chat.resetBody2')}</span>
         </DialogDescription>
         {error && <Notice kind="error">{error}</Notice>}
         <div className="delete-plan-actions">
           <Button variant="ghost" disabled={busy} onClick={() => setOpen(false)}>
-            Cancel
+            {t('cancel')}
           </Button>
           <Button variant="destructive" disabled={busy} onClick={() => void reset()}>
-            {busy ? 'Resetting…' : 'Reset chat'}
+            {busy ? t('chat.resetting') : t('chat.resetTooltip')}
           </Button>
         </div>
       </DialogContent>

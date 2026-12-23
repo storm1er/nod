@@ -1,10 +1,13 @@
 import type { Editor } from '@tiptap/core';
 import { useContext, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
 import { ChatBots, type Bot } from '../lib/bots';
 import { BotAvatar } from './bot-avatar';
+import './bot-mentions.css';
 
 export function MentionPicker({ editor }: { editor: Editor }) {
+  const { t } = useTranslation('common');
   const bots = useContext(ChatBots);
   const [menu, setMenu] = useState<{
     items: Bot[];
@@ -94,7 +97,7 @@ export function MentionPicker({ editor }: { editor: Editor }) {
       <div
         ref={list}
         role="listbox"
-        aria-label="Mention a Nod"
+        aria-label={t('botMentions.aria')}
         className="menu bot-mention-list"
         style={{ left: menu.left, bottom: menu.bottom }}
       >

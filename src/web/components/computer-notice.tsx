@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Button } from './controls';
+import { useTranslation } from 'react-i18next';
+import { Button } from '../ui/controls';
 import {
   chooseDesktopComputerFolder,
   desktopStatus,
@@ -12,6 +13,7 @@ import {
 } from '../lib/desktop';
 
 export function ComputerNotice() {
+  const { t } = useTranslation('common');
   const [status, setStatus] = useState<DesktopStatus>();
   const [dismissed, setDismissed] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -36,12 +38,12 @@ export function ComputerNotice() {
   if (status?.phase !== 'ready' || runtime?.phase !== 'error' || dismissed === message) return null;
 
   const [label, action] = runtime.needsWsl
-    ? ['Install WSL', installDesktopWsl]
+    ? [t('computer.installWsl'), installDesktopWsl]
     : runtime.needsStorage
-      ? ['Choose folder', chooseDesktopComputerFolder]
+      ? [t('computer.chooseFolder'), chooseDesktopComputerFolder]
       : runtime.needsRuntimeArchive
-        ? ['Choose Runtime pack', importDesktopRuntime]
-        : ['Try again', retryDesktopComputer];
+        ? [t('computer.chooseRuntime'), importDesktopRuntime]
+        : [t('tryAgain'), retryDesktopComputer];
 
   const act = (action: () => Promise<unknown>) => {
     setBusy(true);
@@ -52,15 +54,15 @@ export function ComputerNotice() {
   };
 
   return (
-    <aside className="desktop-update-toast" role="status" aria-label="Private computer">
+    <aside className="desktop-update-toast" role="status" aria-label={t('computer.computerAria')}>
       <div className="desktop-update-toast-content">
-        <strong>Nod’s browser and workspace aren’t available</strong>
+        <strong>{t('computer.unavailableTitle')}</strong>
         <p role="alert">{message}</p>
-        <p>Chat, your apps and schedules keep working.</p>
+        <p>{t('computer.keepWorking')}</p>
         {failed && <p role="alert">{failed}</p>}
         <div className="desktop-update-toast-actions">
           <Button type="button" size="sm" disabled={busy} onClick={() => act(action)}>
-            {busy ? 'Please wait…' : label}
+            {busy ? t('pleaseWait') : label}
           </Button>
           {runtime.needsComputerReset && (
             <Button
@@ -70,7 +72,7 @@ export function ComputerNotice() {
               disabled={busy}
               onClick={() => act(resetDesktopComputer)}
             >
-              Reset private computer…
+              {t('computer.resetComputer')}
             </Button>
           )}
           <Button
@@ -80,7 +82,7 @@ export function ComputerNotice() {
             disabled={busy}
             onClick={() => setDismissed(message)}
           >
-            Not now
+            {t('notNow')}
           </Button>
         </div>
       </div>

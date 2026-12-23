@@ -1,0 +1,9 @@
+.recording-preview-seek {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  touch-action: none;
+}
+.recording-preview-seek[data-disabled] {
+  cursor: default;
+}

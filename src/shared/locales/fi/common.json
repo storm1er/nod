@@ -1,0 +1,292 @@
+{
+  "automatic": "Automaattinen",
+  "backToChat": "Takaisin keskusteluun",
+  "close": "Sulje",
+  "commands": "Komennot",
+  "copy": "Kopioi",
+  "goTo": "Siirry kohteeseen {name}",
+  "openPage": "Avaa {name}",
+  "openKey": "↵ Avaa",
+  "pageNotFound": "Tätä sivua ei ole täällä.",
+  "previewFile": "Esikatselu: {name}",
+  "reconnecting": "Yhdistetään uudelleen…",
+  "remove": "Poista",
+  "settings": "Asetukset",
+  "sidebar": "Sivupalkki",
+  "resizeSidebar": "Muuta sivupalkin kokoa",
+  "tryAgain": "Yritä uudelleen",
+  "audioMessage": "Ääniviesti",
+  "messagesCount": "{count, plural, one {# viesti} other {# viestiä}}",
+  "commandsCount": "{count, plural, one {# komento} other {# komentoa}}",
+  "navigateKeys": "↑ ↓ Siirry",
+  "noCommands": "Komentoja ei löytynyt.",
+  "noMessagesFound": "Ei täsmääviä viestejä",
+  "searchHint": "Hae sanalla, nimellä tai fraasilla.",
+  "searchKeysHelp": "Valitse tulos nuolinäppäimillä, avaa se Enterillä ja sulje Escillä.",
+  "searchResults": "Hakutulokset",
+  "searching": "Haetaan…",
+  "searchingMessages": "Haetaan viesteistä",
+  "skipToContent": "Siirry sisältöön",
+  "tryAnotherPhrase": "Kokeile toista sanaa tai fraasia.",
+  "useSelectedFile": "Käytä valittua tiedostoa viestissä",
+  "you": "Sinä",
+  "composer": {
+    "placeholder": "Viesti {name}…",
+    "sendAnother": "Lähetä vielä uusi viesti {name}…",
+    "attachFiles": "Liitä tiedostoja",
+    "attachFilesHint": "Liitä tiedostoja tai liitä kuva",
+    "cancelReply": "Peru vastaus",
+    "checkFailed": "Tarkistus epäonnistui",
+    "checking": "Tarkistetaan…",
+    "chooseFileAgain": "Valitse tämä tiedosto uudelleen.",
+    "chooseFiles": "Valitse tiedostot",
+    "messageAttachments": "Viestin liitteet",
+    "micCannotRecord": "Tämä selain ei voi nauhoittaa ääntä",
+    "micHoldHint": "Paina pidettynä nauhoittaaksesi\nHiiren oikea painike mikrofoniasetuksiin",
+    "micNeedsAttention": "Ääni tarvitsee huomiota",
+    "micPreparing": "Valmistellaan nauhoitusta",
+    "micRecord": "Nauhoita ääniviesti",
+    "micRecordAgain": "Nauhoita uudelleen",
+    "micSettingsHint": "\nHiiren oikea painike mikrofoniasetuksiin",
+    "micStopPreview": "Pysäytä ja esikuuntele nauhoite",
+    "micWaitingMic": "Odotetaan mikrofonia",
+    "removeFile": "Poista {name}",
+    "replyCheckFailed": "Tätä vastausta ei voitu tarkistaa.",
+    "replyChecking": "Tarkistetaan vastauksen saatavuutta…",
+    "retry": "Yritä uudelleen",
+    "retryCheckingFile": "Yritä tarkistaa {name} uudelleen",
+    "retryReplyAvailability": "Tarkista vastauksen saatavuus uudelleen",
+    "retryUploadingFile": "Yritä ladata {name} uudelleen",
+    "sendAudio": "Lähetä ääniviesti",
+    "sendHint": "Enter lähettää. Shift tai Alt plus Enter uusi rivi tai listakohta.",
+    "sendHintTouch": "Return uusi rivi tai listakohta. Lähetä käyttämällä lähetyspainiketta{command}.",
+    "sendHintTouchMac": ", tai Command plus Return,",
+    "sendMessage": "Lähetä viesti",
+    "sendingAudio": "Lähetetään ääntä",
+    "stopAllWork": "Pysäytä kaikki työ",
+    "uploadFailed": "Lataus epäonnistui",
+    "uploading": "Ladataan…",
+    "uploadingFile": "Ladataan {name}",
+    "waiting": "Odotetaan…",
+    "waitingToUploadFile": "Odotetaan {name} lataamista",
+    "writeTo": "Viesti {name}"
+  },
+  "send": "Lähetä",
+  "senderApps": {
+    "emailFromLead": "Saat myös sähköpostia lähettäjältä",
+    "joinAnd": " ja ",
+    "joinComma": ", ",
+    "moreIdeas": "Jos haluat lisää ideoita, kysy vain minulta.",
+    "offerClose": "{count, plural, one {Yhdistä se, niin voin myös auttaa siinä, mitä siellä tapahtuu.} other {Yhdistä ne, niin voin myös auttaa siinä, mitä siellä tapahtuu.}}"
+  },
+  "cancel": "Peruuta",
+  "save": "Tallenna",
+  "edit": "Muokkaa",
+  "back": "Takaisin",
+  "chat": {
+    "backToLatest": "Viimeisimpään",
+    "backToLatestCount": "Viimeisimpään, {count, plural, one {# uusi vastaus} other {# uutta vastausta}}",
+    "newReplies": "{count, plural, one {# uusi vastaus} other {# uutta vastausta}}",
+    "newRepliesPlus": "99+ uutta vastausta",
+    "returnToPrevious": "Takaisin aiempaan kohtaan",
+    "repeats": "Toistot",
+    "statusOnIt": "Työstetään…",
+    "statusWaitingForYou": "Odottaa Teitä",
+    "statusWaiting": "Odottaa",
+    "statusRequestSent": "Pyyntö lähetetty",
+    "statusSetUp": "Määritetty",
+    "statusDone": "Valmis",
+    "reconnectModel": "Yhdistä Teidän mallinne uudelleen, niin voitte jatkaa keskustelua",
+    "chooseModelToStart": "Valitse malli ja aloita keskustelu",
+    "checkingModel": "Tarkistetaan Teidän mallinne yhteyttä…",
+    "modelNeedsAttention": "Teidän mallinne yhteys vaatii huomiota: {reason}.",
+    "modelLastFailed": "Teidän mallinne viimeisin pyyntö epäonnistui.",
+    "useModel": "Käytä {name}",
+    "skeletonWelcome": "Mitä mietitte?",
+    "skeletonStill": "Työstetään yhä.",
+    "skeletonGettingReady": "Valmistellaan…",
+    "skeletonOpening": "Avataan Nod…",
+    "preparingFiles": "Valmistellaan tiedostoja…",
+    "waitingToSend": "Odotetaan lähettämistä…",
+    "openingChat": "Avataan keskustelu…",
+    "newMessages": "Uudet viestit",
+    "title": "Keskustelu"
+  },
+  "turnStatus": {
+    "queued": "Jonossa",
+    "running": "Käynnissä",
+    "waiting": "Odottaa vastaasi",
+    "succeeded": "Valmis",
+    "failed": "Ei voitu suorittaa loppuun",
+    "cancelled": "Pysäytetty"
+  },
+  "loading": "Ladataan…",
+  "retrying": "Yritetään uudelleen…",
+  "showAll": "Näytä kaikki {count}",
+  "message": {
+    "attachment": "Liite",
+    "choiceDismissFailed": "Tätä kehotetta ei voitu hylätä. Yritä uudelleen.",
+    "choiceSendFailed": "Valintaasi ei voitu lähettää. Yritä uudelleen.",
+    "choiceUnavailable": "Tämä valinta ei ole enää käytettävissä.",
+    "copied": "Kopioitu",
+    "copyCode": "Kopioi koodi",
+    "copyMarkdown": "Kopioi Markdownina",
+    "copyMessage": "Kopioi viesti",
+    "copyTable": "Kopioi taulukko",
+    "copyTextFailed": "Kopiointi epäonnistui. Valitse teksti ja kopioi se.",
+    "goToMessage": "Siirry alkuperäiseen viestiin",
+    "goToTask": "Siirry tehtävään",
+    "image": "Kuva",
+    "messageActions": "Viestin toiminnot",
+    "messageCopied": "Viesti kopioitu",
+    "moreActions": "Lisää viestin toimintoja",
+    "nodReacted": "Nod reagoi: {name}",
+    "react": "Reisoi",
+    "reactAria": "Reisoi viestiin",
+    "removeReaction": "Poista {name}-reakriosi",
+    "reply": "Vastaa",
+    "replyAria": "Vastaa viestiin",
+    "replyToSelection": "Vastaa valintaan",
+    "replyingTo": "Vastaus viestiin ",
+    "responding": "{name} vastaa",
+    "seeSchedule": "Näytä aikataulu",
+    "seeSchedules": "Näytä aikataulut",
+    "yourReaction": "Sinun reaktiosi: {name}. Napsauta poistaaksesi",
+    "yourself": "itse"
+  },
+  "feedback": {
+    "dismissHint": "Piilota tämä vinkki",
+    "helpShapeNod": "Auta meitä parantamaan Nodia",
+    "hintBody": "Kerro meille, mikä toimii, mikä meni pieleen tai mitä haluaisit nähdä. Luemme jokaisen viestin.",
+    "reportBug": "Raportoi virhe"
+  },
+  "reactions": {
+    "chooseReaction": "Valitse reaktio",
+    "loadingEmoji": "Ladataan emojia…",
+    "moreEmoji": "Lisää emoja",
+    "quickReactions": "Nopeat reaktiot"
+  },
+  "taskCard": {
+    "details": "Tiedot",
+    "done": "Tehtävä valmis",
+    "failed": "Tehtävä epäonnistui",
+    "finishing": "Viimeistellään",
+    "fromNodShowRequest": "Nodilta · Näytä pyyntö",
+    "needsYou": "Tarvitsee sinut",
+    "open": "Avaa",
+    "reply": "Vastaa",
+    "running": "Tehtävä käynnissä",
+    "seeAnswer": "Näytä vastaus",
+    "show": "Näytä",
+    "stopped": "Tehtävä pysäytetty",
+    "waiting": "Tehtävä odottaa"
+  },
+  "boundary": {
+    "body": "Tilaa ei voitu näyttää.",
+    "reload": "Lataa Nod uudelleen",
+    "title": "Yritetään uudelleen."
+  },
+  "emoji": {
+    "categories": {
+      "activities": "Aktiviteetit",
+      "animalsNature": "Eläimet ja luonto",
+      "flags": "Liput",
+      "foodDrink": "Ruoka ja juoma",
+      "objects": "Esineet",
+      "symbols": "Symbolit",
+      "smileysPeople": "Hymiöt ja ihmiset",
+      "travelPlaces": "Matkat ja paikat"
+    },
+    "search": "Etsi emojia"
+  },
+  "chatTools": {
+    "goToPage": "Siirry sivulle, tiedostoon tai tehtävään",
+    "searchChat": "Hae keskustelusta",
+    "searchCommands": "Etsi komentoja",
+    "searchMessages": "Etsi viestejä"
+  },
+  "onboarding": {
+    "suggestions": {
+      "choosing": "Valitaan muutama idea",
+      "fallbackIntro": "Tässä on yksi asia, jonka voin tehdä heti nyt, ja kaksi asiaa, joita voin jatkaa puolestasi. Napauta yhtä, niin aloitan.",
+      "greeting": "Hei! Olen Nod. **Kerro, mistä haluaisit minun ottavan vastuun**, tai aloita alla olevasta ideasta. Tarkistan kanssasi ennen kuin lähetän, ostan tai poistan mitään, jota et ole pyytänyt.",
+      "greetingNamed": "Hei {name}! Olen Nod. **Kerro, mistä haluaisit minun ottavan vastuun**, tai aloita alla olevasta ideasta. Tarkistan kanssasi ennen kuin lähetän, ostan tai poistan mitään, jota et ole pyytänyt.",
+      "learnedIntro": "Katsoin viimeisimmät {sources} ja valitsin kaksi ensimmäistä ideaa näkemäni perusteella. Napauta yhtä, niin aloitan.",
+      "reading": "Luetaan {apps}",
+      "askNow": "Aloitetaanko?",
+      "askOngoing": "Asennetaanko tämä?",
+      "closingSeveral": "Vastaa numerolla, niin aloitan.",
+      "closingSeveralConnected": "Vastaa numerolla tai {more}",
+      "closingSingleConnected": "Tai {more}",
+      "introSeveral": "Tässä on {count, select, 2 {kaksi} other {kolme}} asiaa, joita voin tehdä:",
+      "introSeveralOpening": "{opening} tässä on {count, select, 2 {kaksi} other {kolme}} asiaa, joita voin tehdä:",
+      "introSingle": "Voin myös {pitch}. {ask}",
+      "introSingleOpening": "{opening} voin myös {pitch}. {ask}",
+      "introSingleTitle": "Tässä on yksi asia, jota voin tehdä: ”{title}”. {ask}",
+      "introSingleTitleOpening": "{opening} tässä on yksi asia, jota voin tehdä: ”{title}”. {ask}",
+      "moreIdeas": "kerro, jos haluat minun kaivautuvan syvemmälle löytääkseni lisää ideoita.",
+      "openingConnected": "Valmis, {app} on yhdistetty. Katsoin sitä nopeasti ja",
+      "openingNamed": "Katsoin {app}-palvelua ja",
+      "sourceCalendar": "kalenteri",
+      "sourceEmail": "sähköposti",
+      "tasks": {
+        "briefDay": {
+          "pitch": "laatia sinulle joka aamu yhteenvedon päivästäsi",
+          "title": "Laadi minulle joka aamu yhteenveto päivästäni"
+        },
+        "briefNewEmailMorning": {
+          "pitch": "laatia sinulle joka aamu yhteenvedon uusista sähköposteista",
+          "title": "Laadi minulle joka aamu yhteenveto uusista sähköposteista"
+        },
+        "checkBillsMonthly": {
+          "pitch": "tarkistaa laskusi joka kuukausi halvempien tarjousten varalta",
+          "title": "Tarkista laskuni joka kuukausi halvempien tarjousten varalta"
+        },
+        "checkInFriday": {
+          "pitch": "ottaa sinuun yhteyttä joka perjantai",
+          "title": "Ota minuun yhteyttä joka perjantai"
+        },
+        "draftReplies": {
+          "pitch": "laatia vastauksia, jotka odottavat sinua",
+          "title": "Laadi vastauksia, jotka odottavat minua"
+        },
+        "findCheaperPlan": {
+          "pitch": "etsiä halvemman tarjouksen laskullesi, jonka maksat",
+          "title": "Etsi halvempi tarjous laskulle, jonka maksan"
+        },
+        "planNextTwoWeeks": {
+          "pitch": "suunnitella kaksi seuraavaa viikkoasi",
+          "title": "Suunnittele kaksi seuraavaa viikkoani"
+        },
+        "planWeekMonday": {
+          "pitch": "suunnitella viikkosi joka maanantaiaamu",
+          "title": "Suunnittele viikkoni joka maanantaiaamu"
+        },
+        "recapFriday": {
+          "pitch": "lähettää sinulle yhteenvedon joka perjantai",
+          "title": "Lähetä minulle yhteenveto joka perjantai"
+        },
+        "scanNewsMonday": {
+          "pitch": "tarkistaa alasi uutiset joka maanantai",
+          "title": "Tarkista alani uutiset joka maanantai"
+        },
+        "summarizeRepliesEvening": {
+          "pitch": "tiivistää joka ilta, mikä vaatii vastaustasi",
+          "title": "Tiivistä joka ilta, mikä vaatii vastaustani"
+        }
+      }
+    }
+  },
+  "onboardingFrame": {
+    "stepOf": "Vaihe {current} / {total}",
+    "steps": {
+      "about": "Tietojasi",
+      "brain": "Yhdistä tekoälypalveluntarjoaja",
+      "email": "Yhdistä sähköpostisi",
+      "join": "Pysy kartalla",
+      "notifications": "Ilmoitukset",
+      "privacy": "Auta parantamaan Nodia",
+      "welcome": "Tervetuloa Nodiin"
+    }
+  }
+}

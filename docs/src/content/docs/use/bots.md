@@ -29,7 +29,7 @@ Type `@` in main chat and select a bot. Use the arrow keys and Enter or Tab, or 
 
 Nod reads your message first. For example, after you discuss a trip, write “Have @Scout check those flights.” Nod uses the conversation to explain the job to Scout. “Rename @Scout to Atlas” changes the name instead. Nod can also assign work when it clearly matches a bot's job. If the match is unclear, Nod handles it.
 
-Each assignment is a saved task in both chats. Select **Needs you** to open the question in the bot's chat. The bot posts its answer in both chats. Reply to the task or its answer in main chat to continue. If you continue a finished task in the bot's chat, the new answer stays there.
+Each assignment is a saved task in both chats. Select **Needs you** to answer or approve right from main chat without leaving it (browser handoffs open the bot's chat). The bot posts its answer in both chats. Reply to the task or its answer in main chat to continue. If you continue a finished task in the bot's chat, the new answer stays there.
 
 For one combined answer, try “Have @Scout check flights and @Penny check my budget, then compare the options.” Nod posts one message in main chat for the combined task. Each bot keeps its report in its own chat. If you stop one assignment, Nod uses the other results. If you stop the combined task, Nod stops all its open assignments.
 

@@ -52,6 +52,7 @@ export interface BrowserStep {
   step: BrowserAction | { action: 'upload'; selector: string; path: string };
   page: BrowserPage;
   typed: string[];
+  typedEarlier: Array<{ address: string; text: string }>;
   subagent: boolean;
 }
 
@@ -112,6 +113,7 @@ export interface RuntimeContext {
   resumed?: boolean;
   contextRestart?: string;
   prompt: string;
+  promptFrom?: 'owner';
   audioCaption?: string;
   background?: boolean;
   scheduledRun?: boolean;
@@ -272,6 +274,7 @@ export interface RuntimeContext {
     signal?: AbortSignal,
     admit?: (asks: boolean, read?: boolean) => Promise<void>,
     nested?: boolean,
+    onReadResult?: (succeeded: boolean) => void,
   ): Promise<unknown>;
 
   manage(
@@ -303,6 +306,8 @@ export interface RuntimeContext {
 export interface RuntimeResult {
   status: 'succeeded' | 'failed' | 'waiting_credentials' | 'waiting_user';
   error?: string;
+  failure?: 'connection_service' | 'no_message' | 'unknown';
+  cause?: unknown;
   waitingFor?: 'question' | 'approval' | 'credentials';
   message?: string;
   replyToMessageId?: string | null;

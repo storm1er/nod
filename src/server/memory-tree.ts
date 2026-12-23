@@ -1,6 +1,4 @@
 import { z } from 'zod';
-import { cardNumber } from './personal-data.ts';
-import { secretToken } from './redaction.ts';
 import {
   memoryAreas,
   noteChars,
@@ -11,29 +9,17 @@ import {
   type MemorySource,
   type MemoryView,
 } from '../shared/memory.ts';
+import { holdsCard, secretToken } from '../shared/secret-text.ts';
 
 export const areas = memoryAreas;
 export const maxBytes = 256 * 1024;
 
-const digitRun = /\d+(?:[\s-]+\d+)*/g;
 const keyOrLoginLink = new RegExp(
   String.raw`https?:\/\/[^\s/@]+:[^\s/@]+@|` + secretToken.source,
   'i',
 );
-function holdsCard(run: string) {
-  const groups = run.split(/[\s-]+/);
-  for (let start = 0; start < groups.length; start++) {
-    let digits = '';
-    for (let end = start; end < groups.length; end++) {
-      digits += groups[end];
-      if (digits.length > 19) break;
-      if (cardNumber(digits)) return true;
-    }
-  }
-  return false;
-}
 export function personalSecret(text: string) {
-  return keyOrLoginLink.test(text) || [...text.matchAll(digitRun)].some(([run]) => holdsCard(run));
+  return keyOrLoginLink.test(text) || holdsCard(text);
 }
 const slugPattern = '[a-z0-9]+(?:-[a-z0-9]+)*';
 export function unsafe(...texts: Array<string | undefined>) {
@@ -192,8 +178,11 @@ const segmenter = new Intl.Segmenter(undefined, { granularity: 'word' });
 const cjk = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 const tokens = (value: string) =>
   [...segmenter.segment(fold(value))].filter((part) => part.isWordLike).map((part) => part.segment);
-const words = (value: string) =>
-  tokens(value).filter((word) => word.length > 1 || /\p{N}/u.test(word) || cjk.test(word));
+export const words = (value: string) =>
+  tokens(value)
+    .map((word) => word.replace(/['’]s$/, ''))
+    .filter((word) => word.length > 1 || /\p{N}/u.test(word) || cjk.test(word));
+export const allowsPrefix = (term: string) => term.length > 2 || cjk.test(term);
 export const sameKey = (value: string) => tokens(value).join(' ');
 export const same = (a: string, b: string) => {
   const left = sameKey(a);
@@ -380,9 +369,7 @@ export function indexLayout(tree: Tree, options: { tentative?: boolean } = {}) {
 }
 
 const matches = (tokens: string[], term: string) =>
-  tokens.some(
-    (token) => token === term || ((term.length > 2 || cjk.test(term)) && token.startsWith(term)),
-  );
+  tokens.some((token) => token === term || (allowsPrefix(term) && token.startsWith(term)));
 
 const brief = (entry: Entry) => ({
   path: pathOf(entry),

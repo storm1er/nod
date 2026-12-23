@@ -1,0 +1,292 @@
+{
+  "automatic": "Automatikus",
+  "backToChat": "Vissza a csevegésbe",
+  "close": "Bezárás",
+  "commands": "Parancsok",
+  "copy": "Másolás",
+  "goTo": "Ugrás ide: {name}",
+  "openPage": "{name} megnyitása",
+  "openKey": "↵ Megnyitás",
+  "pageNotFound": "Ez az oldal nincs itt.",
+  "previewFile": "{name} előnézete",
+  "reconnecting": "Újracsatlakozás…",
+  "remove": "Eltávolítás",
+  "settings": "Beállítások",
+  "sidebar": "Oldalsáv",
+  "resizeSidebar": "Oldalsáv átméretezése",
+  "tryAgain": "Próbálja újra",
+  "audioMessage": "Hangüzenet",
+  "messagesCount": "{count, plural, one {# üzenet} other {# üzenet}}",
+  "commandsCount": "{count, plural, one {# parancs} other {# parancs}}",
+  "navigateKeys": "↑ ↓ Navigálás",
+  "noCommands": "Nem található parancs.",
+  "noMessagesFound": "Nincs megfelelő üzenet",
+  "searchHint": "Keresés szó, név vagy kifejezés alapján.",
+  "searchKeysHelp": "A fel és le nyilakkal választhat ki eredményt, az Enter megnyitja, az Esc bezárja.",
+  "searchResults": "Keresési találatok",
+  "searching": "Keresés…",
+  "searchingMessages": "Keresés az üzenetekben",
+  "skipToContent": "Ugrás a tartalomra",
+  "tryAnotherPhrase": "Próbáljon másik szót vagy kifejezést.",
+  "useSelectedFile": "A kiválasztott fájl használata az üzenetben",
+  "you": "Ön",
+  "composer": {
+    "placeholder": "Írjon üzenetet {name} részére…",
+    "sendAnother": "Küldjön újabb üzenetet {name} részére…",
+    "attachFiles": "Fájlok hozzáadása",
+    "attachFilesHint": "Fájlok hozzáadása vagy kép beillesztése",
+    "cancelReply": "Válasz megszakítása",
+    "checkFailed": "Az ellenőrzés sikertelen",
+    "checking": "Ellenőrzés…",
+    "chooseFileAgain": "Válaszd újra ezt a fájlt.",
+    "chooseFiles": "Fájlok kiválasztása",
+    "messageAttachments": "Üzenet csatolmányai",
+    "micCannotRecord": "Ez a böngésző nem tud hangot rögzíteni",
+    "micHoldHint": "Tartsd nyomva a rögzítéshez\nJobb klikk a mikrofonbeállításokhoz",
+    "micNeedsAttention": "A hangnak figyelmezetésre van szüksége",
+    "micPreparing": "A felvétel előkészítése",
+    "micRecord": "Hangüzenet rögzítése",
+    "micRecordAgain": "Új rögzítés",
+    "micSettingsHint": "\nJobb klikk a mikrofonbeállításokhoz",
+    "micStopPreview": "Felvétel leállítása és előhallgatása",
+    "micWaitingMic": "Várakozás a mikrofonra",
+    "removeFile": "{name} eltávolítása",
+    "replyCheckFailed": "Ezt a választ nem sikerült ellenőrizni.",
+    "replyChecking": "A válasz elérhetőségének ellenőrzése…",
+    "retry": "Újra",
+    "retryCheckingFile": "{name} ellenőrzésének újrapróbálása",
+    "retryReplyAvailability": "A válasz elérhetőségének újratellenőrzése",
+    "retryUploadingFile": "{name} feltöltésének újrapróbálása",
+    "sendAudio": "Hangüzenet küldése",
+    "sendHint": "Enter a küldéshez. Shift vagy Alt plusz Enter új sorhoz vagy listaelemhez.",
+    "sendHintTouch": "Return új sorhoz vagy listaelemhez. A küldéshez használd a küldés gombot{command}.",
+    "sendHintTouchMac": ", vagy Command plusz Return,",
+    "sendMessage": "Üzenet küldése",
+    "sendingAudio": "Hang küldése",
+    "stopAllWork": "Munka összes leállítása",
+    "uploadFailed": "A feltöltés sikertelen",
+    "uploading": "Feltöltés…",
+    "uploadingFile": "{name} feltöltése",
+    "waiting": "Várakozás…",
+    "waitingToUploadFile": "{name} feltöltésre vár",
+    "writeTo": "Üzenet {name}"
+  },
+  "send": "Küldés",
+  "cancel": "Mégse",
+  "save": "Mentés",
+  "edit": "Szerkesztés",
+  "back": "Vissza",
+  "chat": {
+    "backToLatest": "Ugrás a legújabbra",
+    "backToLatestCount": "Ugrás a legújabbra, {count, plural, one {# új válasz} other {# új válasz}}",
+    "newReplies": "{count, plural, one {# új válasz} other {# új válasz}}",
+    "newRepliesPlus": "99+ új válasz",
+    "returnToPrevious": "Vissza az előző helyre",
+    "repeats": "Ismétlődik",
+    "statusOnIt": "Dolgozom rajta…",
+    "statusWaitingForYou": "Várom az Ön reakcióját",
+    "statusWaiting": "Várakozás",
+    "statusRequestSent": "A kérés elküldve",
+    "statusSetUp": "Beállítva",
+    "statusDone": "Kész",
+    "reconnectModel": "Csatlakoztassa újra a modellt a csevegés folytatásához",
+    "chooseModelToStart": "Válasszon modellt a csevegés kezdéséhez",
+    "checkingModel": "Ellenőrzöm az Ön modellkapcsolatát…",
+    "modelNeedsAttention": "Az Ön modellkapcsolata figyelmet igényel: {reason}.",
+    "modelLastFailed": "Az Ön modelljének utolsó kérése sikertelen volt.",
+    "useModel": "Használat: {name}",
+    "skeletonWelcome": "Miben segíthetek?",
+    "skeletonStill": "Még dolgozom rajta.",
+    "skeletonGettingReady": "Mindent előkészítek…",
+    "skeletonOpening": "A Nod megnyitása…",
+    "preparingFiles": "Fájlok előkészítése…",
+    "waitingToSend": "Várakozás az elküldésre…",
+    "openingChat": "A csevegés megnyitása…",
+    "newMessages": "Új üzenetek",
+    "title": "Csevegés"
+  },
+  "turnStatus": {
+    "queued": "Sorban",
+    "running": "Dolgozik",
+    "waiting": "Az Ön beavatkozása szükséges",
+    "succeeded": "Kész",
+    "failed": "Nem sikerült befejezni",
+    "cancelled": "Leállítva"
+  },
+  "loading": "Betöltés…",
+  "retrying": "Újrapróbálás…",
+  "showAll": "Az összes {count} megjelenítése",
+  "message": {
+    "attachment": "Csatolmány",
+    "choiceDismissFailed": "Ezt a promptot nem sikerült elvetni. Próbáld újra.",
+    "choiceSendFailed": "A választásodat nem sikerült elküldeni. Próbáld újra.",
+    "choiceUnavailable": "Ez a választás már nem érhető el.",
+    "copied": "Másolva",
+    "copyCode": "Kód másolása",
+    "copyMarkdown": "Másolás Markdownként",
+    "copyMessage": "Üzenet másolása",
+    "copyTable": "Táblázat másolása",
+    "copyTextFailed": "A másolás nem sikerült. Jelöld ki a szöveget és másold.",
+    "goToMessage": "Ugrás az eredeti üzenethez",
+    "goToTask": "Ugrás a feladathoz",
+    "image": "Kép",
+    "messageActions": "Üzenetműveletek",
+    "messageCopied": "Az üzenet másolva",
+    "moreActions": "További üzenetműveletek",
+    "nodReacted": "Nod reagált: {name}",
+    "react": "Reagálás",
+    "reactAria": "Reagálás az üzenetre",
+    "removeReaction": "A {name} reakciód eltávolítása",
+    "reply": "Válasz",
+    "replyAria": "Válasz az üzenetre",
+    "replyToSelection": "Válasz a kijelölésre",
+    "replyingTo": "Válasz: ",
+    "responding": "{name} válaszol",
+    "seeSchedule": "Ütemezés megtekintése",
+    "seeSchedules": "Ütemezések megtekintése",
+    "yourReaction": "A reakciód: {name}. Kattints az eltávolításhoz",
+    "yourself": "magad"
+  },
+  "feedback": {
+    "dismissHint": "Ennek a tippnek elrejtése",
+    "helpShapeNod": "Segíts formálni Nodot",
+    "hintBody": "Mondd el, mi működik, mi romlott el, vagy mit szeretnél látni. Minden üzenetet elolvasunk.",
+    "reportBug": "Hiba jelentése"
+  },
+  "reactions": {
+    "chooseReaction": "Reakció választása",
+    "loadingEmoji": "Emodzsi betöltése…",
+    "moreEmoji": "Több emoji",
+    "quickReactions": "Gyors reakciók"
+  },
+  "taskCard": {
+    "details": "Részletek",
+    "done": "Feladat kész",
+    "failed": "Feladat sikertelen",
+    "finishing": "Befejezés",
+    "fromNodShowRequest": "Nodtól · Kérelem megjelenítése",
+    "needsYou": "Rád van szüksége",
+    "open": "Megnyitás",
+    "reply": "Válasz",
+    "running": "Feladat fut",
+    "seeAnswer": "Válasz megtekintése",
+    "show": "Mutatás",
+    "stopped": "Feladat leállítva",
+    "waiting": "Feladat várakozik"
+  },
+  "boundary": {
+    "body": "A munkaterületet nem sikerült megjeleníteni.",
+    "reload": "Nod újratöltése",
+    "title": "Próbáljuk újra."
+  },
+  "emoji": {
+    "categories": {
+      "activities": "Tevékenységek",
+      "animalsNature": "Állatok és természet",
+      "flags": "Zászlók",
+      "foodDrink": "Étel és ital",
+      "objects": "Tárgyak",
+      "symbols": "Szimbólumok",
+      "smileysPeople": "Mosolyok és emberek",
+      "travelPlaces": "Utazások és helyek"
+    },
+    "search": "Emodzsi keresése"
+  },
+  "chatTools": {
+    "goToPage": "Ugrás oldalra, fájlra vagy feladatra",
+    "searchChat": "Keresés a csevegésben",
+    "searchCommands": "Parancsok keresése",
+    "searchMessages": "Üzenetek keresése"
+  },
+  "onboarding": {
+    "suggestions": {
+      "choosing": "Néhány ötlet kiválasztása",
+      "fallbackIntro": "Íme egy dolog, amit most megtehetek, és kettő, amit továbbra is elvégezhetek Önnek. Koppintson az egyikre, és nekikezdek.",
+      "greeting": "Szia! Én vagyok a Nod. **Mondja el, mit vegyek le a válláról**, vagy kezdje az egyik alábbi ötlettel. Mielőtt elküldenék, vásárolnék vagy törölnék valamit, amit nem kért, egyeztetek Önnel.",
+      "greetingNamed": "Szia {name}! Én vagyok a Nod. **Mondja el, mit vegyek le a válláról**, vagy kezdje az egyik alábbi ötlettel. Mielőtt elküldenék, vásárolnék vagy törölnék valamit, amit nem kért, egyeztetek Önnel.",
+      "learnedIntro": "Átnéztem az Ön legutóbbi {sources} adatait, és a látottak alapján kiválasztottam az első két ötletet. Koppintson az egyikre, és nekikezdek.",
+      "reading": "Olvasom: {apps}",
+      "askNow": "Szeretné, ha elkezdeném?",
+      "askOngoing": "Szeretné, ha beállítanám?",
+      "closingSeveral": "Válaszoljon számmal, és nekikezdek.",
+      "closingSeveralConnected": "Válaszoljon számmal, vagy {more}",
+      "closingSingleConnected": "Vagy {more}",
+      "introSeveral": "Íme {count, select, 2 {két} other {három}} dolog, amit megtehetek:",
+      "introSeveralOpening": "{opening} Íme {count, select, 2 {két} other {három}} dolog, amit megtehetek:",
+      "introSingle": "Emellett tudok {pitch}. {ask}",
+      "introSingleOpening": "{opening} Tudok {pitch}. {ask}",
+      "introSingleTitle": "Íme egy dolog, amit megtehetek: „{title}”. {ask}",
+      "introSingleTitleOpening": "{opening} Íme egy dolog, amit megtehetek: „{title}”. {ask}",
+      "moreIdeas": "kérje, hogy mélyebben keressek további ötleteket.",
+      "openingConnected": "Kész, {app} csatlakoztatva. Gyorsan átnéztem.",
+      "openingNamed": "A {app} adataiból láttam.",
+      "sourceCalendar": "naptár",
+      "sourceEmail": "e-mail",
+      "tasks": {
+        "briefDay": {
+          "pitch": "minden reggel tájékoztatni Önt a napjáról",
+          "title": "Tájékoztasson engem minden reggel a napomról"
+        },
+        "briefNewEmailMorning": {
+          "pitch": "minden reggel tájékoztatni Önt az új e-mailekről",
+          "title": "Tájékoztasson engem minden reggel az új e-mailekről"
+        },
+        "checkBillsMonthly": {
+          "pitch": "minden hónapban ellenőrizni az Ön számláit olcsóbb csomagokért",
+          "title": "Ellenőrizze minden hónapban a számláimat olcsóbb csomagokért"
+        },
+        "checkInFriday": {
+          "pitch": "minden pénteken jelentkezni Önnél",
+          "title": "Írjon nekem minden pénteken"
+        },
+        "draftReplies": {
+          "pitch": "megfogalmazni a válaszokat, amelyek Önre várnak",
+          "title": "Fogalmazzon meg nekem válaszokat, amelyek rám várnak"
+        },
+        "findCheaperPlan": {
+          "pitch": "olcsóbb csomagot találni az Ön által fizetett számlához",
+          "title": "Találjon olcsóbb csomagot a fizetett számlámhoz"
+        },
+        "planNextTwoWeeks": {
+          "pitch": "megtervezni az Ön következő két hetét",
+          "title": "Tervezze meg nekem a következő két hetet"
+        },
+        "planWeekMonday": {
+          "pitch": "minden hétfő reggel megtervezni az Ön hetét",
+          "title": "Tervezze meg nekem a hetet minden hétfő reggel"
+        },
+        "recapFriday": {
+          "pitch": "minden pénteken összefoglalót küldeni Önnek",
+          "title": "Küldjön nekem összefoglalót minden pénteken"
+        },
+        "scanNewsMonday": {
+          "pitch": "minden hétfőn átnézni a területével kapcsolatos híreket",
+          "title": "Nézze át minden hétfőn a területemmel kapcsolatos híreket"
+        },
+        "summarizeRepliesEvening": {
+          "pitch": "minden este összefoglalni, mi igényel választ Öntől",
+          "title": "Összefoglaljon minden este, mi igényel választ tőlem"
+        }
+      }
+    }
+  },
+  "senderApps": {
+    "emailFromLead": "Emellett e-mailt is kap innen: ",
+    "joinAnd": " és ",
+    "joinComma": ", ",
+    "moreIdeas": "Ha további ötleteket szeretne, csak kérje tőlem.",
+    "offerClose": "{count, plural, one {Csatlakoztassa, és segíthetek abban is, ami ott történik.} other {Csatlakoztassa őket, és segíthetek abban is, ami ott történik.}}"
+  },
+  "onboardingFrame": {
+    "stepOf": "{current}. lépés {total} közül",
+    "steps": {
+      "about": "Rólad",
+      "brain": "AI-szolgáltató csatlakoztatása",
+      "email": "E-mail-címed csatlakoztatása",
+      "join": "Maradj naprakész",
+      "notifications": "Értesítések",
+      "privacy": "Segíts fejlődni Nodnak",
+      "welcome": "Üdvözöl a Nod"
+    }
+  }
+}

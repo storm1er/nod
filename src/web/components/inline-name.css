@@ -1,0 +1,27 @@
+.inline-name {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: text;
+}
+.inline-name:hover {
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
+.inline-name-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.inline-name-form .input {
+  flex: 1;
+  min-width: 120px;
+}
+.inline-name-form > .notice {
+  flex-basis: 100%;
+  margin: 0;
+}

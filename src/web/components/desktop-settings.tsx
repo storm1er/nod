@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import i18n from '../lib/i18n';
 import {
   getDesktopSettings,
   saveDesktopSettings,
@@ -42,7 +43,7 @@ export function useDesktopSettings(enabled = true) {
     };
   }, [enabled, refresh]);
   async function save(change: DesktopSettingsChange) {
-    if (pending.current) throw new Error('Wait for your settings to finish saving.');
+    if (pending.current) throw new Error(i18n.t('settings:dialog.waitToFinish'));
     const previous = settings;
     const capture = analyticsForCurrentSession();
     pending.current = true;

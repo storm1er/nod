@@ -66,7 +66,7 @@ Commands from a task's helpers have a **Helper** label. The task shows the lates
 
 The view is read-only. Commands run in Nod's isolated workspace. To stop a running command, stop the task.
 
-You can also open **Settings > Usage** and select a request to see its commands in the [step log](/use/spending/#see-your-spending). Select a command to open the same detail view. **Export** includes the recorded command, exit code, status and saved output in the CSV file. Older commands without a saved command record still appear as a Bash step.
+You can also open **Settings > Usage > Spending history** and select a request to see its commands in the [step log](/use/spending/#see-your-spending). Select a command to open the same detail view. **Export** includes the recorded command, exit code, status and saved output in the CSV file. Older commands without a saved command record still appear as a Bash step.
 
 Before Nod saves an entry, it removes known secrets from the command and output. This includes provider keys, tokens and values assigned to names such as `password`. Nod cannot identify every secret. Private file content can remain in the saved output and the CSV export.
 
@@ -117,16 +117,16 @@ Files Nod saves along the way stay private in the workspace until it shares them
 
 ## Find an artifact again
 
-Every file Nod shares from its workspace is kept on **Artifacts**, outside the conversation it came from: pages, documents, presentations, spreadsheets, images and other files. Each one shows a small preview, its title, its type, its version and when it was last saved. Select one to open it in the panel. Type in **Search** to show only the ones whose title contains those words.
+Every file Nod shares from its workspace is kept on **Artifacts**, outside the conversation it came from: pages, documents, presentations, spreadsheets, images and other files. Each one shows a small preview, its title, its type, its version and when it was last saved. Select one to open it over the whole page. Select **Show artifacts** in its toolbar to keep it in a panel on the side instead, over the list. Type in **Search**, next to the page title, to show only the ones whose title contains those words.
 
-The buttons next to the search box change how the artifacts are shown. Nod remembers both choices in this browser.
+The buttons at the right end of the type filters change how the artifacts are shown. Nod remembers both choices in this browser.
 
-| Button           | What it does                                                                         |
-| ---------------- | ------------------------------------------------------------------------------------ |
-| **Sort**         | Orders artifacts by newest first, oldest first or title. Newest first is the default |
-| **Show as list** | Switches between a grid of previews and a compact list                               |
+| Button              | What it does                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------ |
+| **Sort**            | Orders artifacts by newest first, oldest first or title. Newest first is the default |
+| **Grid** / **List** | Shows a grid of previews or a compact list                                           |
 
-Select a type under the search box to show only that type, and select it again to show everything.
+Select a type in the filters under the title to show only that type. **All** shows everything and is the default.
 
 | Type       | What it holds                                                     |
 | ---------- | ----------------------------------------------------------------- |
@@ -169,7 +169,7 @@ Artifacts are private to you. Nod has no link that another person can open. To g
 
 ### Delete an artifact
 
-An artifact keeps every version until you delete it. Select the bin on its card in **Artifacts**, then **Delete**. This removes every version and also takes the file out of the chat it was made in. It cannot be undone. The file Nod wrote in its workspace stays there, so Nod can share it again if you ask. [Remove all data](/trust/privacy/#delete-your-data) deletes every artifact.
+An artifact keeps every version until you delete it. In **Artifacts**, point at its card, select **⋯**, then **Delete**. This removes every version and also takes the file out of the chat it was made in. It cannot be undone. The file Nod wrote in its workspace stays there, so Nod can share it again if you ask. [Remove all data](/trust/privacy/#delete-your-data) deletes every artifact.
 
 ## One workspace for all tasks
 

@@ -6,6 +6,8 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import {
   profileAsksWhoFor,
   profileCompanySizes,
@@ -22,14 +24,15 @@ import {
   onboardingPersonProperties,
   onboardingProfileAnswers,
 } from '../../../../shared/onboarding-analytics';
-import { Check, Pencil, X } from '../../../components/icons';
-import { prefersReducedMotion, Rise } from '../../../components/motion';
-import { Notice } from '../../../components/ui';
+import { Check, Pencil, X } from '../../../ui/icons';
+import { prefersReducedMotion, Rise } from '../../../ui/motion';
+import { Notice } from '../../../ui/ui';
 import { api, ApiError, errorMessage } from '../../../lib/api';
 import { analyticsForCurrentSession } from '../../../lib/analytics';
 import type { StepProps } from '..';
 import { Bubble, Footer, Messages, useReveal } from '../motion';
 import { readStored, writeStored } from '../storage';
+import './about.css';
 
 type Question = 'scope' | 'roles' | 'whoFor' | 'size' | 'jobs';
 type State = {
@@ -40,12 +43,20 @@ type State = {
   canContinue: boolean;
 };
 
-const prompts: Record<Question, string> = {
-  scope: 'Where would you like my help?',
-  roles: 'What do you do?',
-  whoFor: 'Who is it for?',
-  size: 'How big is your company?',
-  jobs: 'What would you like to take off your plate?',
+const promptKeys: Record<Question, string> = {
+  scope: 'onboarding.about.promptScope',
+  roles: 'onboarding.about.promptRoles',
+  whoFor: 'onboarding.about.promptWhoFor',
+  size: 'onboarding.about.promptSize',
+  jobs: 'onboarding.about.promptJobs',
+};
+
+const optionKeys: Record<'scope' | 'roles' | 'whoFor' | 'size' | 'jobs', string> = {
+  scope: 'onboarding.about.scope',
+  roles: 'onboarding.about.role',
+  whoFor: 'onboarding.about.whoFor',
+  size: 'onboarding.about.size',
+  jobs: 'onboarding.about.job',
 };
 
 const fresh: State = {
@@ -85,22 +96,22 @@ function trimmed(profile: OnboardingProfile): OnboardingProfile {
   });
 }
 
-function label(list: readonly { id: string; label: string }[], id?: string) {
-  return list.find((item) => item.id === id)?.label;
+function label(t: TFunction<'common'>, question: Question, id?: string) {
+  return id ? t(`${optionKeys[question]}.${id}`) : undefined;
 }
 
-function answer(question: Question, profile: OnboardingProfile) {
-  if (question === 'scope') return label(profileScopes, profile.scope);
+function answer(t: TFunction<'common'>, question: Question, profile: OnboardingProfile) {
+  if (question === 'scope') return label(t, 'scope', profile.scope);
   if (question === 'roles')
     return (
-      [...profile.roles.map((role) => label(profileRoles, role)), profile.roleText]
+      [...profile.roles.map((role) => label(t, 'roles', role)), profile.roleText]
         .filter(Boolean)
         .join(', ') || undefined
     );
-  if (question === 'whoFor') return label(profileWhoFor, profile.whoFor);
-  if (question === 'size') return label(profileCompanySizes, profile.companySize);
+  if (question === 'whoFor') return label(t, 'whoFor', profile.whoFor);
+  if (question === 'size') return label(t, 'size', profile.companySize);
   return (
-    [...profile.jobs.map((job) => label(profileJobs, job)), profile.jobsText]
+    [...profile.jobs.map((job) => label(t, 'jobs', job)), profile.jobsText]
       .filter(Boolean)
       .join(', ') || undefined
   );
@@ -171,11 +182,12 @@ function Other({
   onEnter(): void;
   onAction(): void;
 }) {
+  const { t } = useTranslation('common');
   if (!open)
     return (
       <button type="button" className="ob-chip" onClick={onOpen}>
         <Pencil size={16} aria-hidden="true" />
-        Something else
+        {t('onboarding.about.somethingElse')}
       </button>
     );
   return (
@@ -183,8 +195,8 @@ function Other({
       <Pencil size={16} aria-hidden="true" />
       <input
         type="text"
-        aria-label="Something else"
-        placeholder="Something else"
+        aria-label={t('onboarding.about.somethingElse')}
+        placeholder={t('onboarding.about.somethingElse')}
         value={value}
         maxLength={profileTextChars}
         autoFocus
@@ -201,7 +213,7 @@ function Other({
       <button
         type="button"
         className="ob-chip-action"
-        aria-label="Clear something else"
+        aria-label={t('onboarding.about.clearOther')}
         onClick={onAction}
       >
         <X size={16} aria-hidden="true" />
@@ -211,12 +223,13 @@ function Other({
 }
 
 function Reply({ text, onEdit, disabled }: { text: string; onEdit(): void; disabled?: boolean }) {
+  const { t } = useTranslation('common');
   return (
     <div className="ob-reply">
       <button
         type="button"
         className="ob-reply-edit"
-        aria-label="Edit answer"
+        aria-label={t('onboarding.about.editAnswer')}
         onClick={onEdit}
         disabled={disabled}
       >
@@ -230,6 +243,7 @@ function Reply({ text, onEdit, disabled }: { text: string; onEdit(): void; disab
 }
 
 export function About({ arrived, quiet, onNext, onBack, usageShared }: StepProps) {
+  const { t } = useTranslation('common');
   const [restored] = useState(restore);
   const [state, setState] = useState<State>(() => restored ?? fresh);
   const [typing, setTyping] = useState(false);
@@ -381,7 +395,7 @@ export function About({ arrived, quiet, onNext, onBack, usageShared }: StepProps
           on={profile.scope === option.id}
           onClick={() => settle('scope', { ...profile, scope: option.id })}
         >
-          {option.label}
+          {t(`${optionKeys.scope}.${option.id}`)}
         </Chip>
       ));
     if (question === 'size')
@@ -391,7 +405,7 @@ export function About({ arrived, quiet, onNext, onBack, usageShared }: StepProps
           on={profile.companySize === option.id}
           onClick={() => settle('size', { ...profile, companySize: option.id })}
         >
-          {option.label}
+          {t(`${optionKeys.size}.${option.id}`)}
         </Chip>
       ));
     if (question === 'whoFor')
@@ -401,7 +415,7 @@ export function About({ arrived, quiet, onNext, onBack, usageShared }: StepProps
           on={profile.whoFor === option.id}
           onClick={() => settle('whoFor', { ...profile, whoFor: option.id })}
         >
-          {option.label}
+          {t(`${optionKeys.whoFor}.${option.id}`)}
         </Chip>
       ));
     if (question === 'roles')
@@ -415,7 +429,7 @@ export function About({ arrived, quiet, onNext, onBack, usageShared }: StepProps
               on={profile.roles.includes(option.id)}
               onClick={() => toggleRole(option.id)}
             >
-              {option.label}
+              {t(`${optionKeys.roles}.${option.id}`)}
             </Chip>
           )),
         <Other
@@ -439,7 +453,7 @@ export function About({ arrived, quiet, onNext, onBack, usageShared }: StepProps
     return [
       ...profileJobs.map((option) => (
         <Chip key={option.id} check on={has(option.id)} onClick={() => toggleJob(option.id)}>
-          {option.label}
+          {t(`${optionKeys.jobs}.${option.id}`)}
         </Chip>
       )),
       <Other
@@ -477,15 +491,14 @@ export function About({ arrived, quiet, onNext, onBack, usageShared }: StepProps
           ...(first
             ? [
                 <Bubble>
-                  <strong>Tell me a bit about yourself so I can help from day one.</strong>
-                  {usageShared &&
-                    ' I also share your answers with the Nod team to improve Nod. You can turn that off in Settings.'}
+                  <strong>{t('onboarding.about.intro')}</strong>
+                  {usageShared && ` ${t('onboarding.about.introShared')}`}
                 </Bubble>,
               ]
             : []),
           <Bubble>
-            <strong>{prompts[question]}</strong>
-            {(question === 'roles' || question === 'jobs') && ' Pick as many as you like.'}
+            <strong>{t(promptKeys[question])}</strong>
+            {(question === 'roles' || question === 'jobs') && ` ${t('onboarding.about.pickMany')}`}
           </Bubble>,
         ]}
       />,
@@ -501,7 +514,7 @@ export function About({ arrived, quiet, onNext, onBack, usageShared }: StepProps
     turns.push(
       <Reply
         key={`${question}-answered`}
-        text={answer(question, profile) ?? 'Skipped'}
+        text={answer(t, question, profile) ?? t('onboarding.about.skipped')}
         onEdit={() => edit(question)}
         disabled={saving}
       />,
@@ -542,9 +555,11 @@ export function About({ arrived, quiet, onNext, onBack, usageShared }: StepProps
               : undefined
             : () => skip(current)
         }
-        skipLabel={current === 'done' ? 'Retry sharing' : 'Not now'}
+        skipLabel={current === 'done' ? t('onboarding.about.retrySharing') : t('phoneOffer.notNow')}
         onNext={ready}
-        nextLabel={canContinue ? 'Continue without retrying' : 'Continue'}
+        nextLabel={
+          canContinue ? t('onboarding.about.continueWithoutRetry') : t('onboarding.continue')
+        }
         busy={saving}
       />
     </section>

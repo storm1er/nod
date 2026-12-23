@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
+import { ownerText } from './texts.ts';
 import { isDeepStrictEqual } from 'node:util';
 import { setTimeout as delay } from 'node:timers/promises';
 import type { Pool, PoolClient } from 'pg';
@@ -366,7 +367,10 @@ export function createProactivity(options: {
   function registerRoutes(app: FastifyInstance) {
     app.get<{ Params: { id: string } }>('/api/prepared/:id', async (request, reply) => {
       const [issue] = await prepared({ id: request.params.id });
-      if (!issue) return reply.code(404).send({ error: 'This prepared work is unavailable.' });
+      if (!issue)
+        return reply
+          .code(404)
+          .send({ error: ownerText()('server.validation.preparedUnavailable') });
       return issue;
     });
   }
@@ -408,7 +412,7 @@ export function createProactivity(options: {
     const prefs = await preferences.get();
     if (expectedPolicy && fingerprint([prefs.notificationRule, prefs.rules]) !== expectedPolicy)
       throw new Error('The monitoring rules changed. Start a new assessment.');
-    if (prefs.proactivePaused) throw new Error('Private preparation is paused.');
+    if (prefs.proactivePaused) throw new Error('Proactive work is paused.');
     const descriptor = (await sourceCatalog(signal)).find(
       (item) => item.id === input.sourceId && item.readable && item.mode !== 'classic',
     );
@@ -818,7 +822,7 @@ export function createProactivity(options: {
       ).rows[0];
       if (current?.notification_rule !== prefs.notificationRule || current?.rules !== prefs.rules)
         throw new Error('The monitoring rules changed. Start a new assessment.');
-      if (current?.proactive_paused) throw new Error('Private preparation is paused.');
+      if (current?.proactive_paused) throw new Error('Proactive work is paused.');
       const active = await sourceCatalog(signal, client);
       const sources = await evidence(client, input.sources, turn, input);
       if (

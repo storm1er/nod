@@ -1,0 +1,292 @@
+{
+  "automatic": "Automātiski",
+  "backToChat": "Atpakaļ uz sarunu",
+  "close": "Aizvērt",
+  "commands": "Komandas",
+  "copy": "Kopēt",
+  "goTo": "Doties uz {name}",
+  "openPage": "Atvērt {name}",
+  "openKey": "↵ Atvērt",
+  "pageNotFound": "Šī lapa šeit nav.",
+  "previewFile": "Priekšskatījums: {name}",
+  "reconnecting": "Atkārtota savienojuma izveide…",
+  "remove": "Noņemt",
+  "settings": "Iestatījumi",
+  "sidebar": "Sānjosla",
+  "resizeSidebar": "Mainīt sānjoslas izmēru",
+  "tryAgain": "Mēģiniet vēlreiz",
+  "audioMessage": "Balss ziņa",
+  "messagesCount": "{count, plural, one {# ziņa} other {# ziņas}}",
+  "commandsCount": "{count, plural, one {# komanda} other {# komandas}}",
+  "navigateKeys": "↑ ↓ Pārvietoties",
+  "noCommands": "Nav atrastu komandu.",
+  "noMessagesFound": "Nav atbilstošu ziņu",
+  "searchHint": "Meklēt pēc vārda, nosaukuma vai frāzes.",
+  "searchKeysHelp": "Ar bultu taustiņiem augšup un lejup izvēlieties rezultātu, ar Enter atveriet un ar Esc aizveriet.",
+  "searchResults": "Meklēšanas rezultāti",
+  "searching": "Notiek meklēšana…",
+  "searchingMessages": "Ziņu meklēšana",
+  "skipToContent": "Pāriet uz saturu",
+  "tryAnotherPhrase": "Mēģiniet ar citu vārdu vai frāzi.",
+  "useSelectedFile": "Izmantot izvēlēto failu ziņā",
+  "you": "Jūs",
+  "composer": {
+    "placeholder": "Ziņa {name}…",
+    "sendAnother": "Sūtīt vēl vienu ziņu lietotājam {name}…",
+    "attachFiles": "Pievienot failus",
+    "attachFilesHint": "Pievienot failus vai ielīmēt attēlu",
+    "cancelReply": "Atcelt atbildi",
+    "checkFailed": "Pārbaude neizdevās",
+    "checking": "Pārbauda…",
+    "chooseFileAgain": "Izvēlieties šo failu vēlreiz.",
+    "chooseFiles": "Izvēlēties failus",
+    "messageAttachments": "Ziņas pielikumi",
+    "micCannotRecord": "Šis pārlūks nevar ierakstīt skaņu",
+    "micHoldHint": "Turiet nospiestu, lai ierakstītu\nLabais klikšķis — mikrofona iestatījumi",
+    "micNeedsAttention": "Skaņai nepieciešama uzmanība",
+    "micPreparing": "Gatavo ierakstu",
+    "micRecord": "Ierakstīt balss ziņu",
+    "micRecordAgain": "Ierakstīt vēlreiz",
+    "micSettingsHint": "\nLabais klikšķis — mikrofona iestatījumi",
+    "micStopPreview": "Apturēt un pārklausīties ierakstu",
+    "micWaitingMic": "Gaida mikrofonu",
+    "removeFile": "Noņemt {name}",
+    "replyCheckFailed": "Šo atbildi neizdevās pārbaudīt.",
+    "replyChecking": "Pārbauda atbilzes pieejamību…",
+    "retry": "Mēģināt vēlreiz",
+    "retryCheckingFile": "Mēģināt vēlreiz pārbaudīt {name}",
+    "retryReplyAvailability": "Vēlreiz pārbaudīt atbildes pieejamību",
+    "retryUploadingFile": "Mēģināt vēlreiz ielādēt {name}",
+    "sendAudio": "Sūtīt balss ziņu",
+    "sendHint": "Enter, lai sūtītu. Shift vai Alt plus Enter — jauna rinda vai saraksta vienums.",
+    "sendHintTouch": "Return — jauna rinda vai saraksta vienums. Sūtīšanai lietojiet sūtīšanas pogu{command}.",
+    "sendHintTouchMac": " vai Command plus Return,",
+    "sendMessage": "Sūtīt ziņu",
+    "sendingAudio": "Sūta skaņu",
+    "stopAllWork": "Apturēt visu darbu",
+    "uploadFailed": "Ielāde neizdevās",
+    "uploading": "Ielādē…",
+    "uploadingFile": "Ielādē {name}",
+    "waiting": "Gaida…",
+    "waitingToUploadFile": "Gaida {name} ielādi",
+    "writeTo": "Ziņa {name}"
+  },
+  "send": "Sūtīt",
+  "senderApps": {
+    "emailFromLead": "Jums arī tiek saņemti e-pasti no šīm programmām:",
+    "joinAnd": " un ",
+    "joinComma": ", ",
+    "moreIdeas": "Ja vēlaties vairāk ideju, vienkārši pajautājiet.",
+    "offerClose": "{count, plural, one {Pievienojiet programmu, un es varu palīdzēt arī ar to, kas tur notiek.} other {Pievienojiet programmas, un es varu palīdzēt arī ar to, kas tur notiek.}}"
+  },
+  "cancel": "Atcelt",
+  "save": "Saglabāt",
+  "edit": "Rediģēt",
+  "back": "Atpakaļ",
+  "chat": {
+    "backToLatest": "Uz jaunāko",
+    "backToLatestCount": "Uz jaunāko, {count, plural, zero {# jaunu atbilžu} one {# jauna atbilde} other {# jaunas atbildes}}",
+    "newReplies": "{count, plural, zero {# jaunu atbilžu} one {# jauna atbilde} other {# jaunas atbildes}}",
+    "newRepliesPlus": "99+ jaunas atbildes",
+    "returnToPrevious": "Atgriezties iepriekšējā pozīcijā",
+    "repeats": "Atkārtojas",
+    "statusOnIt": "Strādāju pie tā…",
+    "statusWaitingForYou": "Gaida jūs",
+    "statusWaiting": "Gaida",
+    "statusRequestSent": "Pieprasījums nosūtīts",
+    "statusSetUp": "Iestatīts",
+    "statusDone": "Gatavs",
+    "reconnectModel": "Atkārtoti pievienojiet savu modeli, lai turpinātu sarunu",
+    "chooseModelToStart": "Izvēlieties modeli, lai sāktu sarunu",
+    "checkingModel": "Pārbauda jūsu modeļa savienojumu…",
+    "modelNeedsAttention": "Jūsu modeļa savienojumam nepieciešama uzmanība: {reason}.",
+    "modelLastFailed": "Jūsu pēdējais pieprasījums modelim neizdevās.",
+    "useModel": "Izmantot {name}",
+    "skeletonWelcome": "Par ko jūs domājat?",
+    "skeletonStill": "Joprojām strādā.",
+    "skeletonGettingReady": "Gatavo visu…",
+    "skeletonOpening": "Notiek Nod atvēršana…",
+    "preparingFiles": "Sagatavo failus…",
+    "waitingToSend": "Gaida nosūtīšanu…",
+    "openingChat": "Atver sarunu…",
+    "newMessages": "Jaunas ziņas",
+    "title": "Saruna"
+  },
+  "turnStatus": {
+    "queued": "Rindā",
+    "running": "Strādā",
+    "waiting": "Nepieciešama jūsu atbilde",
+    "succeeded": "Gatavs",
+    "failed": "Nevarēja pabeigt",
+    "cancelled": "Apturēts"
+  },
+  "loading": "Notiek ielāde…",
+  "retrying": "Mēģina vēlreiz…",
+  "showAll": "Rādīt visus {count}",
+  "message": {
+    "attachment": "Pielikums",
+    "choiceDismissFailed": "Šo aicinājumu neizdevās noraidīt. Mēģiniet vēlreiz.",
+    "choiceSendFailed": "Jūsu izvēli neizdevās nosūtīt. Mēģiniet vēlreiz.",
+    "choiceUnavailable": "Šī izvēle vairs nav pieejama.",
+    "copied": "Kopēts",
+    "copyCode": "Kopēt kodu",
+    "copyMarkdown": "Kopēt kā Markdown",
+    "copyMessage": "Kopēt ziņu",
+    "copyTable": "Kopēt tabulu",
+    "copyTextFailed": "Kopēt neizdevās. Atlasiet tekstu un kopējiet to.",
+    "goToMessage": "Doties uz sākotnējo ziņu",
+    "goToTask": "Doties uz uzdevumu",
+    "image": "Attēls",
+    "messageActions": "Ziņas darbības",
+    "messageCopied": "Ziņa nokopēta",
+    "moreActions": "Vairāk ziņas darbību",
+    "nodReacted": "Nod reaģēja: {name}",
+    "react": "Reaģēt",
+    "reactAria": "Reaģēt uz ziņu",
+    "removeReaction": "Noņemt jūsu reakciju {name}",
+    "reply": "Atbildēt",
+    "replyAria": "Atbildēt uz ziņu",
+    "replyToSelection": "Atbildēt uz atlasījumu",
+    "replyingTo": "Atbilde uz ",
+    "responding": "{name} atbild",
+    "seeSchedule": "Skatīt grafiku",
+    "seeSchedules": "Skatīt grafikus",
+    "yourReaction": "Jūsu reakcija: {name}. Klikšķiniet, lai noņemtu",
+    "yourself": "sev"
+  },
+  "feedback": {
+    "dismissHint": "Slēpt šo ieteikumu",
+    "helpShapeNod": "Palīdziet veidot Nod",
+    "hintBody": "Pastāstiet mums, kas strādā, kas nogāja greizi vai ko vēlaties redzēt. Mēs izlasām katru ziņu.",
+    "reportBug": "Paziņot par kļūdu"
+  },
+  "reactions": {
+    "chooseReaction": "Izvēlēties reakciju",
+    "loadingEmoji": "Ielādē emocijzīmes…",
+    "moreEmoji": "Vairāk emocijzīmju",
+    "quickReactions": "Ātrās reakcijas"
+  },
+  "taskCard": {
+    "details": "Detalizēta informācija",
+    "done": "Uzdevums pabeigts",
+    "failed": "Uzdevums neizdevās",
+    "finishing": "Pabeidz",
+    "fromNodShowRequest": "No Nod · Rādīt pieprasījumu",
+    "needsYou": "Nepieciešams jūs",
+    "open": "Atvērt",
+    "reply": "Atbildēt",
+    "running": "Uzdevums darbojas",
+    "seeAnswer": "Skatīt atbildi",
+    "show": "Rādīt",
+    "stopped": "Uzdevums apturēts",
+    "waiting": "Uzdevums gaida"
+  },
+  "boundary": {
+    "body": "Darbvietu neizdevās parādīt.",
+    "reload": "Ielādēt Nod vēlreiz",
+    "title": "Mēģināsim vēlreiz."
+  },
+  "emoji": {
+    "categories": {
+      "activities": "Darbības",
+      "animalsNature": "Dzīvnieki un daba",
+      "flags": "Karogi",
+      "foodDrink": "Ēdiens un dzērieni",
+      "objects": "Priekšmeti",
+      "symbols": "Simboli",
+      "smileysPeople": "Smaidiņi un cilvēki",
+      "travelPlaces": "Ceļojumi un vietas"
+    },
+    "search": "Meklēt emocijzīmes"
+  },
+  "chatTools": {
+    "goToPage": "Doties uz lapu, failu vai uzdevumu",
+    "searchChat": "Meklēt sarunā",
+    "searchCommands": "Meklēt komandas",
+    "searchMessages": "Meklēt ziņas"
+  },
+  "onboarding": {
+    "suggestions": {
+      "choosing": "Izvēlos vairākas idejas",
+      "fallbackIntro": "Tagad varu nekavējoties izpildīt vienu uzdevumu un turpināt vēl divus jūsu labā. Izvēlieties vienu, un es sāku darboties.",
+      "greeting": "Sveiki! Es esmu Nod. **Pastāstiet, ko jūs vēlētos, lai es izdarītu jūsu vietā**, vai sāciet ar vienu no zemāk esošajām idejām. Pirms kaut ko nosūtīšu, iegādāšos vai dzēsīšu, ko neesat lūguši, ar jums saskaņošu.",
+      "greetingNamed": "Sveiki, {name}! Es esmu Nod. **Pastāstiet, ko jūs vēlētos, lai es izdarītu jūsu vietā**, vai sāciet ar vienu no zemāk esošajām idejām. Pirms kaut ko nosūtīšu, iegādāšos vai dzēsīšu, ko neesat lūguši, ar jums saskaņošu.",
+      "learnedIntro": "Pārskatīju jūsu jaunāko darbību ({sources}) un atlasīju pirmās divas idejas pēc tā, ko redzēju. Izvēlieties vienu, un es sāku darboties.",
+      "reading": "Lasu {apps}",
+      "askNow": "Vai sākt?",
+      "askOngoing": "Vai to iestatīt?",
+      "closingSeveral": "Atbildiet ar numuru, un es sāku darboties.",
+      "closingSeveralConnected": "Atbildiet ar numuru vai {more}",
+      "closingSingleConnected": "Vai {more}",
+      "introSeveral": "Šeit ir {count, select, 2 {divas} other {trīs}} lietas, kuras es varu izdarīt:",
+      "introSeveralOpening": "{opening} šeit ir {count, select, 2 {divas} other {trīs}} lietas, kuras es varu izdarīt:",
+      "introSingle": "Varu arī {pitch}. {ask}",
+      "introSingleOpening": "{opening} varu arī {pitch}. {ask}",
+      "introSingleTitle": "Šeit ir viena lieta, ko varu izdarīt: „{title}”. {ask}",
+      "introSingleTitleOpening": "{opening} šeit ir viena lieta, ko varu izdarīt: „{title}”. {ask}",
+      "moreIdeas": "lūdziet man iedziļināties, lai iegūtu vairāk ideju.",
+      "openingConnected": "Gatavs, programma {app} ir pievienota. Īsi to apskatīju un",
+      "openingNamed": "Pamatojoties uz to, ko redzēju programmā {app},",
+      "sourceCalendar": "kalendārs",
+      "sourceEmail": "e-pasts",
+      "tasks": {
+        "briefDay": {
+          "pitch": "katru rītu informēt jūs par jūsu dienu",
+          "title": "Informējiet mani par manu dienu katru rītu"
+        },
+        "briefNewEmailMorning": {
+          "pitch": "katru rītu informēt jūs par jaunām e-pasta vēstulēm",
+          "title": "Informējiet mani par jaunām e-pasta vēstulēm katru rītu"
+        },
+        "checkBillsMonthly": {
+          "pitch": "katru mēnesi pārbaudīt jūsu rēķinus un meklēt lētākus plānus",
+          "title": "Pārbaudiet manus rēķinus katru mēnesi un meklējiet lētākus plānus"
+        },
+        "checkInFriday": {
+          "pitch": "katru piektdienu sazināties ar jums",
+          "title": "Sazinieties ar mani katru piektdienu"
+        },
+        "draftReplies": {
+          "pitch": "sagatavot atbilžu melnrakstus vēstulēm, kurām jāatbild",
+          "title": "Sagatavojiet atbilžu melnrakstus vēstulēm, kurām man jāatbild"
+        },
+        "findCheaperPlan": {
+          "pitch": "atrast lētāku plānu rēķinam, kuru apmaksājat",
+          "title": "Atrodiet lētāku plānu rēķinam, kuru apmaksāju"
+        },
+        "planNextTwoWeeks": {
+          "pitch": "plānot jūsu nākamās divas nedēļas",
+          "title": "Plānojiet manas nākamās divas nedēļas"
+        },
+        "planWeekMonday": {
+          "pitch": "katru pirmdienas rītā plānot jūsu nedēļu",
+          "title": "Plānojiet manu nedēļu katru pirmdienas rītu"
+        },
+        "recapFriday": {
+          "pitch": "katru piektdienu nosūtīt jums kopsavilkumu",
+          "title": "Nosūtiet man kopsavilkumu katru piektdienu"
+        },
+        "scanNewsMonday": {
+          "pitch": "katru pirmdienu pārbaudīt jaunumus jūsu jomā",
+          "title": "Pārbaudiet jaunumus manā jomā katru pirmdienu"
+        },
+        "summarizeRepliesEvening": {
+          "pitch": "katru vakaru apkopot vēstules, kurām jāatbild",
+          "title": "Katru vakaru apkopojiet vēstules, kurām man jāatbild"
+        }
+      }
+    }
+  },
+  "onboardingFrame": {
+    "stepOf": "Solis {current} no {total}",
+    "steps": {
+      "about": "Par jums",
+      "brain": "Pievienot MI pakalpojumu sniedzēju",
+      "email": "Pievienojiet savu e-pastu",
+      "join": "Esi informēts",
+      "notifications": "Paziņojumi",
+      "privacy": "Palīdziet uzlabot Nod",
+      "welcome": "Laipni lūdzam Nod"
+    }
+  }
+}

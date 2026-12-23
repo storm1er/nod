@@ -7,7 +7,8 @@ import type {
   VaultActivityEntry,
   VaultActivityReason,
 } from '../shared/contracts.ts';
-import type { TrustReason } from './trust.ts';
+import { askedBecause, type TrustReason } from './trust.ts';
+import type { TrustCheck } from '../shared/trust.ts';
 import { becauseOf, type TrustBasis } from './trust-basis.ts';
 import type { TurnRef } from './thread.ts';
 import { turnOrigin } from './approvals.ts';
@@ -51,7 +52,10 @@ export async function createVaultAccess(
       turn: TurnRef,
       action: string,
       args: Record<string, unknown>,
-    ): Promise<{ confirm: false; basis: TrustBasis } | { confirm: true; reason: TrustReason }>;
+    ): Promise<
+      | { confirm: false; basis: TrustBasis }
+      | { confirm: true; reason: TrustReason; trustCheck?: TrustCheck }
+    >;
     refresh?(): void;
   },
 ) {
@@ -183,7 +187,7 @@ export async function createVaultAccess(
         kind: target.kind,
         origin,
         ...(target.account ? { account: target.account } : {}),
-        reason: verdict.reason,
+        ...askedBecause(verdict),
       },
     };
   }

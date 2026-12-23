@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { FeedbackReceipt, FeedbackReport } from '../../shared/feedback';
 import { api, ApiError, errorMessage } from '../lib/api';
 import { feedbackActivitySnapshot } from '../lib/feedback-activity';
@@ -8,9 +9,11 @@ import { sessionStore } from '../lib/session';
 import { readUiPreference, writeUiPreference } from '../lib/ui-preferences';
 import { ActionCard } from './action-card';
 import { FeedbackDiagnostics, feedbackReportData } from './feedback-diagnostics';
-import { AlertCircle, Bug, Check, CircleAlert, Send } from './icons';
+import { AlertCircle, Bug, Check, CircleAlert, Send } from '../ui/icons';
 import { NoticeDetails } from './model-failure';
-import { Button } from './ui';
+import { Button } from '../ui/ui';
+import './feedback.css';
+import './bug-report-card.css';
 
 type Draft = {
   summary: string;
@@ -27,6 +30,7 @@ export function BugReportCard({
   title: string;
   summary: string;
 }) {
+  const { t } = useTranslation('common');
   const ownerId = useSyncExternalStore(sessionStore.subscribe, sessionStore.getSnapshot).session
     ?.user?.id;
   const reportKey = `nod.feedback.report.${ownerId ?? ''}` as const;
@@ -59,9 +63,7 @@ export function BugReportCard({
 
   function applyReceipt(value: FeedbackReceipt) {
     setReceipt(value);
-    setError(
-      value.status === 'rejected' ? value.message || 'Couldn’t send the report. Try again.' : '',
-    );
+    setError(value.status === 'rejected' ? value.message || t('bugReport.sendFailed') : '');
   }
 
   function prepareReport() {
@@ -84,10 +86,7 @@ export function BugReportCard({
       signal: AbortSignal.timeout(30_000),
     })
       .then((snapshot) => {
-        if (!feedbackReportData(snapshot.content))
-          throw new Error(
-            'Update Nod to prepare a redacted diagnostic report, or continue without one.',
-          );
+        if (!feedbackReportData(snapshot.content)) throw new Error(t('bugReport.prepareOutdated'));
         reportRef.current = snapshot;
         setReport(snapshot);
         return snapshot;
@@ -148,7 +147,7 @@ export function BugReportCard({
           <div className="action-card-note" role="status">
             <p className="action-card-note-title">
               <AlertCircle size={16} aria-hidden="true" />
-              Delivery not confirmed yet
+              {t('bugReport.deliveryUnconfirmed')}
             </p>
             {sent.message && <p>{sent.message}</p>}
             <button
@@ -166,14 +165,14 @@ export function BugReportCard({
                 }
               }}
             >
-              Check again
+              {t('bugReport.checkAgain')}
             </button>
           </div>
         ) : sent?.status === 'partial' ? (
           <div className="action-card-note" role="status">
             <p className="action-card-note-title">
               <AlertCircle size={16} aria-hidden="true" />
-              Sent without the diagnostic report
+              {t('bugReport.sentWithoutReport')}
             </p>
             {sent.message && <p>{sent.message}</p>}
             {error && (
@@ -213,7 +212,7 @@ export function BugReportCard({
                   }
                 }}
               >
-                Send the report again
+                {t('bugReport.sendAgain')}
               </button>
             )}
           </div>
@@ -221,7 +220,7 @@ export function BugReportCard({
           <div className="action-card-footer">
             <span className="action-card-status" data-state="done" role="status">
               <Check size={16} aria-hidden="true" />
-              Sent to the Nod team
+              {t('bugReport.sentToTeam')}
             </span>
             {sent.issueUrl && (
               <a
@@ -242,11 +241,11 @@ export function BugReportCard({
               </p>
             )}
             {draft && !draft.enabled && (
-              <p className="bug-report-card-note">Sending isn’t enabled in this build.</p>
+              <p className="bug-report-card-note">{t('bugReport.notEnabled')}</p>
             )}
             <Button type="button" disabled={busy || !draft?.enabled} onClick={() => void send()}>
               <Send size={16} aria-hidden="true" />
-              {busy ? 'Sending…' : 'Send report'}
+              {busy ? t('presentation.sending') : t('bugReport.sendReport')}
             </Button>
           </div>
         )
@@ -288,18 +287,19 @@ export function BugReportNotice({
   summary: string;
   details: string;
 }) {
+  const { t } = useTranslation('common');
   const [reporting, setReporting] = useState(false);
   if (reporting) return <BugReportCard draftId={draftId} title={title} summary={summary} />;
   return (
-    <section className="chat-notice" aria-label="Something broke on Nod's side">
+    <section className="chat-notice" aria-label={t('bugReport.noticeAria')}>
       <header className="chat-notice-header">
         <CircleAlert size={16} className="chat-notice-icon" aria-hidden="true" />
-        <span className="chat-notice-title">Something broke on Nod's side.</span>
+        <span className="chat-notice-title">{t('bugReport.noticeTitle')}</span>
       </header>
-      <p className="chat-notice-text">Ask again, or send us a report so we can fix it.</p>
+      <p className="chat-notice-text">{t('bugReport.noticeBody')}</p>
       <div className="chat-notice-actions">
         <Button type="button" size="sm" variant="secondary" onClick={() => setReporting(true)}>
-          Send report
+          {t('bugReport.sendReport')}
         </Button>
       </div>
       {details.trim() && <NoticeDetails>{details.trim()}</NoticeDetails>}

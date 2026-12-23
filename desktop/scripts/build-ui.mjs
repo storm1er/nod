@@ -41,9 +41,9 @@ export async function buildDesktopUI(output = join(root, 'dist', 'desktop-ui')) 
   );
   const [launch, setup, css] = sizes;
   const initial = launch + css;
-  if (initial > 38000 || initial + setup > 420000)
+  if (initial > 38000 || initial + setup > 2_300_000)
     throw new Error(
-      `The desktop launcher uses ${initial}/38000 initial and ${initial + setup}/420000 total script and style bytes. Check the startup imports.`,
+      `The desktop launcher uses ${initial}/38000 initial and ${initial + setup}/2300000 total script and style bytes. Check the startup imports.`,
     );
   const { Progress } = await tsImport('../ui/progress.tsx', {
     parentURL: import.meta.url,

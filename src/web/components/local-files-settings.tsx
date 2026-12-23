@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { KeepOutList } from './keep-out-list';
-import { Switch } from './check-controls';
-import { SettingRow } from './setting-row';
-import { Notice } from './ui';
+import { Switch } from '../ui/check-controls';
+import { SettingRow } from '../ui/setting-row';
+import { Notice } from '../ui/ui';
 import { api, errorMessage } from '../lib/api';
 import { usePageData } from '../hooks/use-page-data';
 import { savePreferences } from '../lib/preferences';
@@ -12,6 +13,7 @@ type KeepOut = { available: boolean; paths: string[] };
 const path = '/api/local-files/keep-out';
 
 export function LocalFilesSettings() {
+  const { t } = useTranslation('settings');
   const { data, update } = usePageData<KeepOut>(path);
   const { data: preferences, error: loadError } =
     usePageData<AccountPreferences>('/api/preferences');
@@ -49,23 +51,20 @@ export function LocalFilesSettings() {
 
   return (
     <section className="account-region">
-      <SettingRow
-        label="Local file access"
-        description="Let Nod work with files in your home folder and external drives in work you start. You can also turn this on or off in chat."
-      >
+      <SettingRow label={t('localFiles.access')} description={t('localFiles.accessHint')}>
         <Switch
           checked={preferences?.localFilesEnabled ?? false}
           disabled={busy || !preferences}
-          aria-label="Local file access"
+          aria-label={t('localFiles.access')}
           onCheckedChange={(enabled) => void setEnabled(enabled)}
         />
       </SettingRow>
       {!!data.paths.length && (
         <KeepOutList
-          title="Kept out of local files"
-          hint="Nod never opens or changes anything in these folders. Tell Nod to add one; only you can remove it here."
+          title={t('localFiles.keptOut')}
+          hint={t('localFiles.keptOutHint')}
           items={data.paths}
-          removeLabel={(folder) => `Let Nod into ${folder} again`}
+          removeLabel={(folder) => t('localFiles.letIn', { folder })}
           disabled={busy}
           onRemove={(folder) => void letIn(folder)}
         />

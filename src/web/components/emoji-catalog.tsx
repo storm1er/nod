@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
+import { useTranslation } from 'react-i18next';
 import Picker, { Categories, EmojiStyle, Theme } from 'emoji-picker-react';
-import { Flag, Gamepad2, Heart, Leaf, Lightbulb, Plane, Smile, Utensils } from './icons';
+import { Flag, Gamepad2, Heart, Leaf, Lightbulb, Plane, Smile, Utensils } from '../ui/icons';
 import { currentTheme, subscribeTheme } from '../lib/theme';
 
 const EmojiPicker = (Picker as typeof Picker & { default?: typeof Picker }).default ?? Picker;
@@ -24,6 +25,7 @@ export default function EmojiCatalog({
   skinTones?: boolean;
 }) {
   const theme = useSyncExternalStore(subscribeTheme, currentTheme, () => 'light');
+  const { t } = useTranslation('common');
   return (
     <EmojiPicker
       emojiStyle={EmojiStyle.NATIVE}
@@ -33,17 +35,17 @@ export default function EmojiCatalog({
       categoryIcons={categoryIcons}
       autoFocusSearch={autoFocus}
       skinTonesDisabled={!skinTones}
-      searchPlaceholder="Search emoji"
+      searchPlaceholder={t('emoji.search')}
       previewConfig={{ showPreview: false }}
       categories={[
-        { category: Categories.SMILEYS_PEOPLE, name: 'Smileys and people' },
-        { category: Categories.ANIMALS_NATURE, name: 'Animals and nature' },
-        { category: Categories.FOOD_DRINK, name: 'Food and drink' },
-        { category: Categories.TRAVEL_PLACES, name: 'Travel and places' },
-        { category: Categories.ACTIVITIES, name: 'Activities' },
-        { category: Categories.OBJECTS, name: 'Objects' },
-        { category: Categories.SYMBOLS, name: 'Symbols' },
-        { category: Categories.FLAGS, name: 'Flags' },
+        { category: Categories.SMILEYS_PEOPLE, name: t('emoji.categories.smileysPeople') },
+        { category: Categories.ANIMALS_NATURE, name: t('emoji.categories.animalsNature') },
+        { category: Categories.FOOD_DRINK, name: t('emoji.categories.foodDrink') },
+        { category: Categories.TRAVEL_PLACES, name: t('emoji.categories.travelPlaces') },
+        { category: Categories.ACTIVITIES, name: t('emoji.categories.activities') },
+        { category: Categories.OBJECTS, name: t('emoji.categories.objects') },
+        { category: Categories.SYMBOLS, name: t('emoji.categories.symbols') },
+        { category: Categories.FLAGS, name: t('emoji.categories.flags') },
       ]}
       onEmojiClick={(selection) => {
         if (!selection.isCustom)

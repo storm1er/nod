@@ -1,11 +1,13 @@
+import { useTranslation } from 'react-i18next';
 import { useNotificationChoice } from '../../../components/browser-notifications';
 import { useDesktopSettings } from '../../../components/desktop-settings';
-import { Ellipsis, X } from '../../../components/icons';
-import { Rise } from '../../../components/motion';
-import { Button } from '../../../components/ui';
+import { Ellipsis, X } from '../../../ui/icons';
+import { Rise } from '../../../ui/motion';
+import { Button } from '../../../ui/ui';
 import { desktopSettingsAvailable } from '../../../lib/desktop';
 import type { StepProps } from '..';
 import { Bubble, Footer, Messages, useReveal, type RevealStep } from '../motion';
+import './notifications.css';
 
 type Choice = {
   on: boolean;
@@ -18,9 +20,9 @@ type Choice = {
 };
 
 const sequence: RevealStep[] = [{ typing: 450 }, { wait: 200 }];
-const sample = 'Your morning brief is ready: 3 calls today, the first at 9:30 with Maya.';
 
 function SampleBanner() {
+  const { t } = useTranslation('common');
   if (/Win/.test(navigator.platform))
     return (
       <div className="ob-notify-banner" data-platform="windows" aria-hidden="true">
@@ -34,7 +36,7 @@ function SampleBanner() {
           <img src="/nod-logo.png" alt="" />
           <span className="ob-notify-text">
             <strong>Nod</strong>
-            <span>{sample}</span>
+            <span>{t('onboarding.notifications.sample')}</span>
           </span>
         </span>
       </div>
@@ -47,7 +49,7 @@ function SampleBanner() {
           <strong>Nod</strong>
           <span>now</span>
         </span>
-        <span>{sample}</span>
+        <span>{t('onboarding.notifications.sample')}</span>
       </div>
     </div>
   );
@@ -103,6 +105,7 @@ function NotificationsStep({
   onSkip,
   choice,
 }: StepProps & { choice: Choice }) {
+  const { t } = useTranslation('common');
   const { revealed, typing, done, skip } = useReveal(sequence, {
     enabled: arrived === 'forward',
   });
@@ -111,12 +114,7 @@ function NotificationsStep({
       <Messages
         revealed={revealed}
         typing={typing}
-        items={[
-          <Bubble>
-            I keep working when you step away, on longer tasks and the jobs you schedule. Can I let
-            you know when something’s ready?
-          </Bubble>,
-        ]}
+        items={[<Bubble>{t('onboarding.notifications.bubble')}</Bubble>]}
       />
       <Rise show={done} className="ob-notify">
         <SampleBanner />
@@ -124,7 +122,7 @@ function NotificationsStep({
       <Rise show={done} className="ob-choices">
         {choice.on ? (
           <Button autoFocus onClick={onNext}>
-            Continue
+            {t('onboarding.continue')}
           </Button>
         ) : (
           <>
@@ -137,14 +135,14 @@ function NotificationsStep({
                 onNext();
               }}
             >
-              Not now
+              {t('phoneOffer.notNow')}
             </Button>
             <Button
               disabled={choice.busy}
               aria-busy={choice.busy}
               onClick={() => void choice.enable()}
             >
-              {choice.retry ? 'Try again' : 'Turn on notifications'}
+              {choice.retry ? t('tryAgain') : t('onboarding.notifications.turnOn')}
             </Button>
           </>
         )}
@@ -154,8 +152,11 @@ function NotificationsStep({
           </p>
         ) : (
           <p className="ob-notify-note">
-            {choice.on ? 'Notifications are on.' : 'No sound.'}
-            {choice.tab && ' Keep this tab open.'} Change it anytime in Settings.
+            {choice.on
+              ? t('onboarding.notifications.onNote')
+              : t('onboarding.notifications.noSound')}
+            {choice.tab && t('onboarding.notifications.keepTab')}
+            {t('onboarding.notifications.settingsNote')}
           </p>
         )}
       </Rise>

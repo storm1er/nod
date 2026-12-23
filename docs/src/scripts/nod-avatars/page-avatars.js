@@ -181,7 +181,7 @@ export function mountPageAvatars(placement, { interactive = true, zIndex = 40, o
   const breakpoints = placement.breakpoints?.length ? placement.breakpoints : BREAKPOINTS;
   const layer = document.createElement('div');
   layer.className = 'nod-page-avatars';
-  layer.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;';
+  layer.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:0;overflow-x:clip;';
   document.body.append(layer);
 
   const copiesOfAvatar = (a) => Math.max(1, ...[a, ...Object.values(a.at || {})].map((v) => (v.anchor?.name ? findAnchors(v.anchor).length : 1)));

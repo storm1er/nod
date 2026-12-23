@@ -1,4 +1,5 @@
 import { useEffect, useRef, type MouseEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { settingsSections } from '../lib/settings-sections';
 import type { AccountTab } from './account-menu';
 import {
@@ -12,9 +13,10 @@ import {
   Settings,
   ShieldCheck,
   Vault,
-} from './common-icons';
+} from '../ui/common-icons';
 import { usePageData } from '../hooks/use-page-data';
 import { modelsNeedAttention, type ModelsResponse } from '../../shared/models';
+import '../pages/usage.css';
 
 const plain = (event: MouseEvent) =>
   !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0);
@@ -44,6 +46,7 @@ export function SettingsNav({
   active: string;
   onSection(tab: AccountTab, trigger: HTMLElement): void;
 }) {
+  const { t } = useTranslation('settings');
   const models = usePageData<ModelsResponse>('/api/models').data;
   const modelsAttention = !!models && modelsNeedAttention(models.connections);
   const nav = useRef<HTMLElement>(null);
@@ -53,7 +56,7 @@ export function SettingsNav({
       ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   }, [active]);
   return (
-    <nav ref={nav} className="settings-nav" aria-label="Settings sections">
+    <nav ref={nav} className="settings-nav" aria-label={t('sectionsAria')}>
       {groups.map((group, index) => (
         <ul key={index} className={index ? 'settings-nav-ruled' : undefined}>
           {group.map((item) => (
@@ -65,14 +68,14 @@ export function SettingsNav({
                 onClick={(event) => {
                   if (!plain(event)) return;
                   event.preventDefault();
-                  onSection(item.label, event.currentTarget);
+                  onSection(item.id, event.currentTarget);
                 }}
               >
                 <item.icon size={16} aria-hidden="true" />
-                <span>{item.label}</span>
+                <span>{t(`sections.${item.id}`)}</span>
                 {item.id === 'models' && modelsAttention && (
                   <span className="settings-nav-attention">
-                    <span className="sr-only">Needs attention</span>
+                    <span className="sr-only">{t('needsAttention')}</span>
                   </span>
                 )}
               </a>

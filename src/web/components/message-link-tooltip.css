@@ -1,0 +1,39 @@
+.message-link-positioner {
+  z-index: 400;
+}
+.message-link-tooltip {
+  position: relative;
+  max-width: min(420px, calc(100vw - 16px));
+  text-decoration: none;
+}
+.message-link-tooltip::before {
+  content: '';
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 10px;
+}
+.message-link-tooltip[data-side='bottom']::before {
+  top: auto;
+  bottom: 100%;
+}
+.message-link-tooltip:hover {
+  background: var(--gray-90);
+  color: var(--white);
+}
+.message-link-tooltip:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.message-link-tooltip span {
+  min-width: 0;
+  max-height: calc(100vh - 28px);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+.message-link-tooltip svg {
+  flex-shrink: 0;
+  color: inherit;
+  opacity: 0.65;
+}

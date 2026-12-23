@@ -51,7 +51,7 @@ export function createHistorySearch({
 }) {
   const kept = (alias: string) =>
     standing ? ` AND NOT (${alias}.role='user' AND ${withdrawnSql(alias)})` : '';
-  return async function search(raw: unknown) {
+  return async function search(raw: unknown, size = 20) {
     const { query, before, cursor, from, to, around, order } = inputSchema.parse(raw);
     if (around) {
       const { rows } = await pool.query<HistoryMessage>(
@@ -121,7 +121,7 @@ export function createHistorySearch({
         : Promise.resolve({ rows: [] }),
       pool.query<HistoryMessage & { place: string; total: number }>(
         `${terms}, docs AS (
-         SELECT m.id,m.owner_id,m.turn_id,m.role,m.text,m.created_at,to_tsvector('english',m.text) AS v
+         SELECT m.id,m.owner_id,m.turn_id,m.role,m.text,m.created_at,${query && order === 'relevance' ? "to_tsvector('english',m.text)" : 'NULL::tsvector'} AS v
          FROM messages m CROSS JOIN terms WHERE ${where('m', 'm.text')} AND m.hidden_at IS NULL${kept('m')}),
        corpus_size AS (
          SELECT CASE WHEN (SELECT count(*) FROM (SELECT DISTINCT lexeme FROM unnest(tsvector_to_array(to_tsvector('english',coalesce($2,'')))) lexeme) lex)>1
@@ -138,7 +138,7 @@ export function createHistorySearch({
        ranked AS (
          SELECT id,role,text,created_at,row_number() OVER (ORDER BY ${query && order === 'relevance' ? 'score DESC,' : ''}created_at DESC,id DESC) AS place FROM scores),
        position AS (SELECT place FROM ranked WHERE id=$7::uuid),
-       hits AS (SELECT * FROM ranked WHERE $7::uuid IS NULL OR place>(SELECT place FROM position) ORDER BY place LIMIT 21)
+       hits AS (SELECT * FROM ranked WHERE $7::uuid IS NULL OR place>(SELECT place FROM position) ORDER BY place LIMIT ${size + 1})
        SELECT hits.id,hits.role,left(hits.text,6000) AS text,length(hits.text)>6000 AS shortened,hits.created_at,hits.place,
          (SELECT count(*)::int FROM ranked) AS total FROM hits ORDER BY place`,
         [...values, cursor ?? null],
@@ -151,8 +151,8 @@ export function createHistorySearch({
       );
       if (!rows.length) throw new Error('This history cursor does not match the search.');
     }
-    const picked = page.rows.slice(0, 20);
-    const nextCursor = page.rows.length > 20 ? picked.at(-1)!.id : null;
+    const picked = page.rows.slice(0, size);
+    const nextCursor = page.rows.length > size ? picked.at(-1)!.id : null;
     const { rows: messages } = picked.length
       ? await pool.query<HistoryMessage>(
           `WITH terms AS (

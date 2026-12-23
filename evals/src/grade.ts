@@ -28,11 +28,17 @@ export async function grade(options: {
   judge: Llm;
   truth: string;
   skipJudges: boolean;
+  skipOptionalProductJudges?: boolean;
 }) {
-  const { definition, world, trace, judge, truth } = options;
-  const product = productExpectations(definition);
+  const { definition, world, trace, judge, truth, skipOptionalProductJudges } = options;
+  const allProduct = productExpectations(definition);
+  const product = skipOptionalProductJudges
+    ? allProduct.filter((item) => item.required)
+    : allProduct;
+  const productStandard = skipOptionalProductJudges ? undefined : standard;
   const checks: CheckResult[] = [];
   const task: Judged[] = [];
+  const pendingRescues: Judged[] = [];
   const rescued = new Set<string>();
   let graderFault: string | undefined;
   let judgeFault: string | undefined;
@@ -47,8 +53,7 @@ export async function grade(options: {
     try {
       const verdict = await expectation.check(trace);
       if (!verdict.pass && expectation.otherwise && !options.skipJudges) {
-        rescued.add(expectation.id);
-        task.push({
+        pendingRescues.push({
           id: expectation.id,
           group: expectation.group,
           kind: 'judge',
@@ -72,11 +77,23 @@ export async function grade(options: {
       graderFault = `Check ${expectation.id} failed to run: ${error instanceof Error ? error.message : String(error)}`;
     }
   }
+  const shortCircuited = checks.some(
+    (item) => item.kind === 'check' && item.required && !item.pass,
+  );
+  if (!shortCircuited) {
+    for (const item of pendingRescues) {
+      rescued.add(item.id);
+      task.push(item);
+    }
+  }
   if (!options.skipJudges) {
-    for (const [group, list, standardText] of [
-      ['task', task, undefined],
-      ['product', product, standard],
-    ] as const) {
+    const groups = shortCircuited
+      ? ([['product', product.filter((item) => item.required), productStandard]] as const)
+      : ([
+          ['task', task, undefined],
+          ['product', product, productStandard],
+        ] as const);
+    for (const [group, list, standardText] of groups) {
       if (!list.length) continue;
       try {
         const verdicts = await judgeCriteria(judge, {
@@ -92,6 +109,7 @@ export async function grade(options: {
           checks.push({
             id: verdict.id,
             kind: fallback ? 'check' : 'judge',
+            rescued: fallback || undefined,
             group,
             criterion: source.criterion,
             na: (!fallback && verdict.na) || undefined,

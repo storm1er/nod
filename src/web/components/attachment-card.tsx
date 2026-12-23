@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentProps } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FileActions, fileDrag, prepareFile } from './file-actions';
 import type { Artifact } from '../../shared/contracts';
 import { messageFiles } from './attachment-files';
@@ -10,6 +11,7 @@ import { useArtifactDrawer } from './artifact-context';
 import { observeAnalyticsView } from '../lib/analytics';
 import { ImageGallery, type AttachmentTrigger, type ImagePreview } from './attachment-images';
 import type { loadPreviewPdf, PreviewPdfDocument, PreviewPdfLoading } from './attachment-pdf';
+import './attachment-card.css';
 
 type LoadPdf = typeof loadPreviewPdf;
 const defaultLoadPdf: LoadPdf = async (...args) =>
@@ -188,6 +190,7 @@ function DocumentCard({
   onOpen(trigger: AttachmentTrigger): void;
   loadDocument: LoadPdf;
 }) {
+  const { t } = useTranslation('common');
   const mimeType = item.mimeType ?? '';
   const kind = attachmentKind(mimeType, item.name);
   const [pages, setPages] = useState<number | null>(null);
@@ -195,9 +198,11 @@ function DocumentCard({
   const dataThumbnail = thumbnailKinds.has(kind ?? '');
   const wide = Boolean(item.version) && kind === 'html';
   const meta = [
-    wide ? 'Page' : fileType(item.name),
-    item.version && (wide || item.version.version > 1) ? `Version ${item.version.version}` : '',
-    pages ? `${pages} ${pages === 1 ? 'page' : 'pages'}` : '',
+    wide ? t('attachment.page') : fileType(item.name),
+    item.version && (wide || item.version.version > 1)
+      ? t('settings:artifacts.version', { version: item.version.version })
+      : '',
+    pages ? t('attachment.pages', { count: pages }) : '',
     fileSize(item.size),
   ]
     .filter(Boolean)

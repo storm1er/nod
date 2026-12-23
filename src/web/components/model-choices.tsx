@@ -1,20 +1,17 @@
 import type { Schedule, Task } from '../../shared/contracts';
+import { useTranslation } from 'react-i18next';
 import { routeModel, type WorkUsageResponse } from '../../shared/models';
 import type { Bot } from '../../shared/bots';
 import { useModels } from '../hooks/use-models';
 import { usePageData } from '../hooks/use-page-data';
 import { money } from '../lib/money';
 import { ModelPicker } from './models';
-import {
-  botTarget,
-  kindNames,
-  modelOf,
-  scheduleTarget,
-  taskTarget,
-  workUsagePath,
-} from './model-targets';
+import { botTarget, modelOf, scheduleTarget, taskTarget, workUsagePath } from './model-targets';
+import './model-choices.css';
+import './models.css';
 
 export function WorkModel({ task }: { task: Task }) {
+  const { t } = useTranslation('settings');
   const models = useModels();
   const usage = usePageData<WorkUsageResponse>(workUsagePath);
   const data = models.data;
@@ -25,22 +22,34 @@ export function WorkModel({ task }: { task: Task }) {
   const chosen = modelOf(data, current.selection);
   const follows =
     current.follows === 'task'
-      ? 'its own choice'
+      ? t('models.ownChoice')
       : current.follows === 'schedule'
-        ? 'same as its schedule'
+        ? t('models.sameAsItsScheduleShort')
         : current.follows === 'light'
-          ? `same as ${kindNames[kind]}, the light model`
-          : `same as ${kindNames[kind]}`;
+          ? t(
+              kind === 'chat'
+                ? 'models.sameAsChatLight'
+                : kind === 'schedule'
+                  ? 'models.sameAsSchedulesLight'
+                  : 'models.sameAsBackgroundLight',
+            )
+          : t(
+              kind === 'chat'
+                ? 'models.sameAsChat'
+                : kind === 'schedule'
+                  ? 'models.sameAsSchedules'
+                  : 'models.sameAsBackground',
+            );
   return (
     <div className="work-model">
-      <span className="work-model-label">Model</span>
+      <span className="work-model-label">{t('models.modelLabel')}</span>
       <span className="work-model-value">
-        <strong>{chosen?.name ?? 'Model unavailable'}</strong> · {follows}
+        <strong>{chosen?.name ?? t('models.modelUnavailable')}</strong> · {follows}
       </span>
       <ModelPicker
         manageConnections={false}
         target={taskTarget(data, { ...task, work: kind }, usage.data?.tasks[task.id])}
-        label="Change"
+        label={t('models.change')}
         appearance="quiet"
       />
     </div>
@@ -48,6 +57,7 @@ export function WorkModel({ task }: { task: Task }) {
 }
 
 export function ScheduleCost({ schedule }: { schedule: Schedule }) {
+  const { t } = useTranslation('settings');
   const models = useModels();
   const usage = usePageData<WorkUsageResponse>(workUsagePath);
   const data = models.data;
@@ -58,23 +68,24 @@ export function ScheduleCost({ schedule }: { schedule: Schedule }) {
   if (schedule.kind !== 'recurring' && recent <= 0) return null;
   return (
     <div className="work-model">
-      <span className="work-model-label">Expected cost</span>
+      <span className="work-model-label">{t('models.expectedCost')}</span>
       <span className="work-model-value">
         {schedule.monthlyUsd !== null ? (
           <>
-            <strong>≈{money(schedule.monthlyUsd)} a month</strong>
-            {schedule.runUsd !== null && ` (≈${money(schedule.runUsd)} a run)`}
-            {name && ` on ${name}`}
-            {recent > 0 && ` · ${money(recent)} in the last 30 days`}
+            <strong>{t('models.perMonth', { amount: money(schedule.monthlyUsd) })}</strong>
+            {schedule.runUsd !== null &&
+              ` ${t('models.perRun', { amount: money(schedule.runUsd) })}`}
+            {name && ` ${t('models.onModel', { name })}`}
+            {recent > 0 && ` ${t('models.costLast30', { amount: money(recent) })}`}
           </>
         ) : schedule.kind === 'recurring' ? (
           <>
-            <strong>No estimate yet</strong>
-            {recent > 0 && ` · ${money(recent)} in the last 30 days`}
+            <strong>{t('models.noEstimate')}</strong>
+            {recent > 0 && ` ${t('models.costLast30', { amount: money(recent) })}`}
           </>
         ) : (
           <>
-            <strong>{money(recent)}</strong> in the last 30 days
+            <strong>{money(recent)}</strong> {t('models.last30Only')}
           </>
         )}
       </span>
@@ -83,6 +94,7 @@ export function ScheduleCost({ schedule }: { schedule: Schedule }) {
 }
 
 export function ScheduleModel({ schedule }: { schedule: Schedule }) {
+  const { t } = useTranslation('settings');
   const models = useModels();
   const usage = usePageData<WorkUsageResponse>(workUsagePath);
   const data = models.data;
@@ -93,7 +105,9 @@ export function ScheduleModel({ schedule }: { schedule: Schedule }) {
     <ModelPicker
       manageConnections={false}
       target={scheduleTarget(data, schedule, usage.data?.schedules[schedule.id])}
-      label={current && !modelOf(data, current.selection) ? 'Model unavailable' : undefined}
+      label={
+        current && !modelOf(data, current.selection) ? t('models.modelUnavailable') : undefined
+      }
     />
   );
 }

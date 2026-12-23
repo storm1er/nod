@@ -199,7 +199,7 @@ export function createOnboardingProfile(options: {
       if (!saved)
         return response.code(502).send({
           error:
-            'Nod couldn’t finish signing you up. Your email may already be saved. Try again, or write to privacy@n8n.io to request deletion.',
+            'The updates service didn’t confirm your email signup. Part of this attempt may still have been saved—try again, continue without subscribing, or write to privacy@n8n.io to request deletion.',
         });
       return { ok: true };
     });

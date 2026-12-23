@@ -1,0 +1,292 @@
+{
+  "automatic": "Automaticky",
+  "backToChat": "Zpět do chatu",
+  "close": "Zavřít",
+  "commands": "Příkazy",
+  "copy": "Kopírovat",
+  "goTo": "Přejít na {name}",
+  "openPage": "Otevřít {name}",
+  "openKey": "↵ Otevřít",
+  "pageNotFound": "Tato stránka tady není.",
+  "previewFile": "Náhled {name}",
+  "reconnecting": "Obnovování připojení…",
+  "remove": "Odebrat",
+  "settings": "Nastavení",
+  "sidebar": "Boční panel",
+  "resizeSidebar": "Změnit velikost bočního panelu",
+  "tryAgain": "Zkusit znovu",
+  "audioMessage": "Zvuková zpráva",
+  "messagesCount": "{count, plural, one {# zpráva} few {# zprávy} other {# zpráv}}",
+  "commandsCount": "{count, plural, one {# příkaz} few {# příkazy} other {# příkazů}}",
+  "navigateKeys": "↑ ↓ Navigovat",
+  "noCommands": "Nebyly nalezeny žádné příkazy.",
+  "noMessagesFound": "Žádné odpovídající zprávy",
+  "searchHint": "Hledat podle slova, názvu nebo fráze.",
+  "searchKeysHelp": "Pomocí šipek nahoru a dolů vyberte výsledek, Enter jej otevře a Esc zavře.",
+  "searchResults": "Výsledky hledání",
+  "searching": "Hledání…",
+  "searchingMessages": "Hledání ve zprávách",
+  "skipToContent": "Přejít na obsah",
+  "tryAnotherPhrase": "Zkuste jiné slovo nebo frázi.",
+  "useSelectedFile": "Použít vybraný soubor ve zprávě",
+  "you": "Vy",
+  "composer": {
+    "placeholder": "Napište zprávu {name}…",
+    "sendAnother": "Pošlete další zprávu {name}…",
+    "attachFiles": "Přiložit soubory",
+    "attachFilesHint": "Přiložit soubory nebo vložit obrázek",
+    "cancelReply": "Zrušit odpověď",
+    "checkFailed": "Kontrola selhala",
+    "checking": "Kontrola…",
+    "chooseFileAgain": "Zvolte tento soubor znovu.",
+    "chooseFiles": "Vybrat soubory",
+    "messageAttachments": "Přílohy zprávy",
+    "micCannotRecord": "Tento prohlížeč neumí nahrávat audio",
+    "micHoldHint": "Držením nahrávejte\nPravým tlačítkem nastavení mikrofonu",
+    "micNeedsAttention": "Audio vyžaduje pozornost",
+    "micPreparing": "Příprava nahrávky",
+    "micRecord": "Nahrát hlasovou zprávu",
+    "micRecordAgain": "Nahrát znovu",
+    "micSettingsHint": "\nPravým tlačítkem nastavení mikrofonu",
+    "micStopPreview": "Zastavit a poslechnout nahrávku",
+    "micWaitingMic": "Čekání na mikrofon",
+    "removeFile": "Odebrat {name}",
+    "replyCheckFailed": "Tuto odpověď se nepodařilo zkontrolovat.",
+    "replyChecking": "Kontrola dostupnosti odpovědi…",
+    "retry": "Zkusit znovu",
+    "retryCheckingFile": "Zkusit znovu zkontrolovat {name}",
+    "retryReplyAvailability": "Znovu zkontrolovat dostupnost odpovědi",
+    "retryUploadingFile": "Zkusit znovu nahrát {name}",
+    "sendAudio": "Odeslat hlasovou zprávu",
+    "sendHint": "Enter odesílá. Shift nebo Alt plus Enter vytvoří nový řádek nebo položku seznamu.",
+    "sendHintTouch": "Return vytvoří nový řádek nebo položku seznamu. K odeslání použijte tlačítko Odeslat{command}.",
+    "sendHintTouchMac": ", nebo Command plus Return,",
+    "sendMessage": "Odeslat zprávu",
+    "sendingAudio": "Odesílání audia",
+    "stopAllWork": "Zastavit veškerou práci",
+    "uploadFailed": "Nahrání selhalo",
+    "uploading": "Nahrávání…",
+    "uploadingFile": "Nahrávání {name}",
+    "waiting": "Čekání…",
+    "waitingToUploadFile": "Čekání na nahrání {name}",
+    "writeTo": "Napsat {name}"
+  },
+  "send": "Odeslat",
+  "senderApps": {
+    "emailFromLead": "Také dostáváte e-maily od",
+    "joinAnd": " a ",
+    "joinComma": ", ",
+    "moreIdeas": "Chcete-li více nápadů, stačí se zeptat.",
+    "offerClose": "{count, plural, one {Připojte jej a pomohu vám i s tím, co se tam děje.} other {Připojte je a pomohu vám i s tím, co se tam děje.}}"
+  },
+  "cancel": "Zrušit",
+  "save": "Uložit",
+  "edit": "Upravit",
+  "back": "Zpět",
+  "chat": {
+    "backToLatest": "Zpět na nejnovější",
+    "backToLatestCount": "Zpět na nejnovější, {count, plural, one {# nová odpověď} few {# nové odpovědi} other {# nové odpovědi}}",
+    "newReplies": "{count, plural, one {# nová odpověď} few {# nové odpovědi} other {# nové odpovědi}}",
+    "newRepliesPlus": "99+ nových odpovědí",
+    "returnToPrevious": "Vrátit se na předchozí pozici",
+    "repeats": "Opakuje se",
+    "statusOnIt": "Pracuji na tom…",
+    "statusWaitingForYou": "Čekám na vás",
+    "statusWaiting": "Čekání",
+    "statusRequestSent": "Požadavek odeslán",
+    "statusSetUp": "Nastaveno",
+    "statusDone": "Hotovo",
+    "reconnectModel": "Znovu připojte svůj model, abyste mohli pokračovat v chatu",
+    "chooseModelToStart": "Vyberte model a začněte chatovat",
+    "checkingModel": "Kontroluji vaše připojení k modelu…",
+    "modelNeedsAttention": "Vaše připojení k modelu vyžaduje pozornost: {reason}.",
+    "modelLastFailed": "Poslední požadavek na váš model selhal.",
+    "useModel": "Použít {name}",
+    "skeletonWelcome": "S čím vám mohu pomoci?",
+    "skeletonStill": "Stále na tom pracuji.",
+    "skeletonGettingReady": "Připravuji vše…",
+    "skeletonOpening": "Otevírám Nod…",
+    "preparingFiles": "Připravuji soubory…",
+    "waitingToSend": "Čekám na odeslání…",
+    "openingChat": "Otevírám chat…",
+    "newMessages": "Nové zprávy",
+    "title": "Chat"
+  },
+  "turnStatus": {
+    "queued": "Ve frontě",
+    "running": "Pracuje",
+    "waiting": "Čeká na váš vstup",
+    "succeeded": "Hotovo",
+    "failed": "Nelze dokončit",
+    "cancelled": "Zastaveno"
+  },
+  "loading": "Načítání…",
+  "retrying": "Opakování…",
+  "showAll": "Zobrazit všech {count}",
+  "message": {
+    "attachment": "Příloha",
+    "choiceDismissFailed": "Tuto výzvu se nepodařilo zavřít. Zkuste to znovu.",
+    "choiceSendFailed": "Vaši volbu se nepodařilo odeslat. Zkuste to znovu.",
+    "choiceUnavailable": "Tato volba už není dostupná.",
+    "copied": "Zkopírováno",
+    "copyCode": "Kopírovat kód",
+    "copyMarkdown": "Kopírovat jako Markdown",
+    "copyMessage": "Kopírovat zprávu",
+    "copyTable": "Kopírovat tabulku",
+    "copyTextFailed": "Kopírování se nezdařilo. Označte text a zkopírujte ho.",
+    "goToMessage": "Přejít na původní zprávu",
+    "goToTask": "Přejít na úkol",
+    "image": "Obrázek",
+    "messageActions": "Akce zprávy",
+    "messageCopied": "Zpráva zkopírována",
+    "moreActions": "Více akcí zprávy",
+    "nodReacted": "Nod reagoval: {name}",
+    "react": "Reagovat",
+    "reactAria": "Reagovat na zprávu",
+    "removeReaction": "Odebrat vaši reakci {name}",
+    "reply": "Odpovědět",
+    "replyAria": "Odpovědět na zprávu",
+    "replyToSelection": "Odpovědět na výběr",
+    "replyingTo": "Odpověď na ",
+    "responding": "{name} odpovídá",
+    "seeSchedule": "Zobrazit plán",
+    "seeSchedules": "Zobrazit plány",
+    "yourReaction": "Vaše reakce: {name}. Kliknutím odeberete",
+    "yourself": "sobě"
+  },
+  "feedback": {
+    "dismissHint": "Skrýt tuto nápovědu",
+    "helpShapeNod": "Pomozte nám vylepšit Noda",
+    "hintBody": "Řekněte nám, co funguje, co se pokazilo nebo co byste chtěli vidět. Přečteme každou zprávu.",
+    "reportBug": "Nahlásit chybu"
+  },
+  "reactions": {
+    "chooseReaction": "Vybrat reakci",
+    "loadingEmoji": "Načítání emoji…",
+    "moreEmoji": "Více emoji",
+    "quickReactions": "Rychlé reakce"
+  },
+  "taskCard": {
+    "details": "Podrobnosti",
+    "done": "Úkol hotový",
+    "failed": "Úkol selhal",
+    "finishing": "Dokončování",
+    "fromNodShowRequest": "Od Nod · Zobrazit žádost",
+    "needsYou": "Potřebuje vás",
+    "open": "Otevřít",
+    "reply": "Odpovědět",
+    "running": "Úkol běží",
+    "seeAnswer": "Zobrazit odpověď",
+    "show": "Zobrazit",
+    "stopped": "Úkol zastaven",
+    "waiting": "Úkol čeká"
+  },
+  "boundary": {
+    "body": "Pracovní prostor se nepodařilo zobrazit.",
+    "reload": "Načíst Noda znovu",
+    "title": "Zkusme to znovu."
+  },
+  "emoji": {
+    "categories": {
+      "activities": "Aktivity",
+      "animalsNature": "Zvířata a příroda",
+      "flags": "Vlajky",
+      "foodDrink": "Jídlo a pití",
+      "objects": "Předměty",
+      "symbols": "Symboly",
+      "smileysPeople": "Úsměvy a lidé",
+      "travelPlaces": "Cestování a místa"
+    },
+    "search": "Hledat emoji"
+  },
+  "chatTools": {
+    "goToPage": "Přejít na stránku, soubor nebo úkol",
+    "searchChat": "Hledat v chatu",
+    "searchCommands": "Hledat příkazy",
+    "searchMessages": "Hledat zprávy"
+  },
+  "onboarding": {
+    "suggestions": {
+      "choosing": "Vybirám několik nápadů",
+      "fallbackIntro": "Tady je jedna věc, kterou mohu udělat hned teď, a dvě, ve kterých vám mohu dál pomáhat. Klepněte na jednu z nich a pustím se do toho.",
+      "greeting": "Ahoj! Jsem Nod. **Řekněte mi, co byste chtěli delegovat**, nebo začněte jedním z nápadů níže. Než něco odešlu, koupím nebo smažu, co jste nepožadovali, ověřím si to u vás.",
+      "greetingNamed": "Ahoj, {name}! Jsem Nod. **Řekněte mi, co byste chtěli delegovat**, nebo začněte jedním z nápadů níže. Než něco odešlu, koupím nebo smažu, co jste nepožadovali, ověřím si to u vás.",
+      "learnedIntro": "Prošel jsem vaši nedávnou aktivitu v {sources} a vybral první dva nápady z toho, co jsem viděl. Klepněte na jeden a pustím se do toho.",
+      "reading": "Čtu {apps}",
+      "askNow": "Chcete, abych začal?",
+      "askOngoing": "Chcete, abych to zařídil?",
+      "closingSeveral": "Odpovězte číslem a pustím se do toho.",
+      "closingSeveralConnected": "Odpovězte číslem, nebo {more}",
+      "closingSingleConnected": "Nebo {more}",
+      "introSeveral": "Tady je {count, select, 2 {dvě} other {tři}} věci, které mohu udělat:",
+      "introSeveralOpening": "{opening} tady je {count, select, 2 {dvě} other {tři}} věci, které mohu udělat:",
+      "introSingle": "Můžu také {pitch}. {ask}",
+      "introSingleOpening": "{opening} můžu také {pitch}. {ask}",
+      "introSingleTitle": "Tady je jedna věc, kterou mohu udělat: „{title}“. {ask}",
+      "introSingleTitleOpening": "{opening} tady je jedna věc, kterou mohu udělat: „{title}“. {ask}",
+      "moreIdeas": "řekněte mi, ať se podívám hlouběji pro další nápady.",
+      "openingConnected": "Hotovo, připojili jste {app}. Rychle jsem se podíval a",
+      "openingNamed": "Z toho, co jsem viděl v {app},",
+      "sourceCalendar": "kalendář",
+      "sourceEmail": "e-mail",
+      "tasks": {
+        "briefDay": {
+          "pitch": "připravit vám každý den ráno přehled o vašem dni",
+          "title": "Dejte mi každý den ráno přehled o mém dni"
+        },
+        "briefNewEmailMorning": {
+          "pitch": "připravit vám každý den ráno přehled o nových e-mailech",
+          "title": "Dejte mi každý den ráno přehled o nových e-mailech"
+        },
+        "checkBillsMonthly": {
+          "pitch": "zkontrolovat každý měsíc vaše účty, zda neexistují levnější tarify",
+          "title": "Každý měsíc zkontrolujte mé účty, zda neexistují levnější tarify"
+        },
+        "checkInFriday": {
+          "pitch": "spojit se s vámi každý pátek",
+          "title": "Spojte se se mnou každý pátek"
+        },
+        "draftReplies": {
+          "pitch": "připravit koncepty odpovědí, na které čekáte",
+          "title": "Připravte koncepty odpovědí, na které čekám"
+        },
+        "findCheaperPlan": {
+          "pitch": "najít levnější tarif k účtu, který platíte",
+          "title": "Najděte levnější tarif k účtu, který platím"
+        },
+        "planNextTwoWeeks": {
+          "pitch": "naplánovat vaše další dva týdny",
+          "title": "Naplánujte mé další dva týdny"
+        },
+        "planWeekMonday": {
+          "pitch": "naplánovat váš týden každé pondělí ráno",
+          "title": "Naplánujte můj týden každé pondělí ráno"
+        },
+        "recapFriday": {
+          "pitch": "poslat vám každý pátek souhrn",
+          "title": "Pošlete mi každý pátek souhrn"
+        },
+        "scanNewsMonday": {
+          "pitch": "prohledat každé pondělí zprávy z vašeho oboru",
+          "title": "Prohledávejte každé pondělí zprávy z mého oboru"
+        },
+        "summarizeRepliesEvening": {
+          "pitch": "shrnout každý večer, co vyžaduje vaši odpověď",
+          "title": "Shrňte každý večer, co vyžaduje mou odpověď"
+        }
+      }
+    }
+  },
+  "onboardingFrame": {
+    "stepOf": "Krok {current} z {total}",
+    "steps": {
+      "about": "O vás",
+      "brain": "Připojit poskytovatele AI",
+      "email": "Připojit e-mail",
+      "join": "Zůstaňte v obraze",
+      "notifications": "Oznámení",
+      "privacy": "Pomozte zlepšit Noda",
+      "welcome": "Vítejte u Noda"
+    }
+  }
+}

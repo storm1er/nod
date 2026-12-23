@@ -15,6 +15,7 @@
   align-items: center;
 }
 .secondary-heading-actions {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -188,26 +189,6 @@
   display: grid;
   gap: 16px;
   justify-items: start;
-}
-.statement-value {
-  padding: 0;
-  border: 0;
-  border-bottom: 2px dotted var(--brand-pink);
-  background: none;
-  color: var(--color-text);
-  font: inherit;
-  font-weight: 500;
-  letter-spacing: inherit;
-  cursor: pointer;
-}
-.statement-value:hover,
-.statement-value[data-popup-open] {
-  border-bottom-style: solid;
-}
-.statement-value:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-  border-radius: 4px;
 }
 .statement-pop-positioner {
   z-index: 60;

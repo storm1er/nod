@@ -1,4 +1,5 @@
 import type { AttachmentKind } from '../../shared/attachment-kind';
+import i18n from './i18n';
 import { textPreviewBytes } from './attachment-kind';
 import { printDocument } from './print';
 
@@ -9,7 +10,7 @@ export const exportFormats: Partial<
 > = {
   html: { format: 'pdf', label: 'PDF' },
   markdown: { format: 'pdf', label: 'PDF' },
-  csv: { format: 'xlsx', label: 'Excel file' },
+  csv: { format: 'xlsx', label: i18n.t('fileActions.excelFile') },
   spreadsheet: { format: 'csv', label: 'CSV file' },
 };
 
@@ -70,7 +71,7 @@ export async function exportFile(
 ) {
   const tooLarge = (bytes: number) => {
     if (kind !== 'html' && bytes > textPreviewBytes)
-      throw new Error('This file is too large to convert. Files up to 4 MB can be converted.');
+      throw new Error(i18n.t('attachmentData.convertTooLarge'));
   };
   tooLarge(size);
   const response = await fetch(url, { credentials: 'same-origin' });
@@ -123,10 +124,10 @@ export async function exportFile(
     );
   }
   if ((await expandedSize(data)) > expandedBytes)
-    throw new Error('This spreadsheet is too large to convert.');
+    throw new Error(i18n.t('attachmentData.spreadsheetTooLarge'));
   const workbook = read(data, { type: 'array' });
   const sheet = workbook.Sheets[workbook.SheetNames[0]];
-  if (!sheet) throw new Error('This spreadsheet has no sheets to convert.');
+  if (!sheet) throw new Error(i18n.t('attachmentData.spreadsheetNoSheets'));
   save(new Blob(['﻿', utils.sheet_to_csv(sheet)], { type: 'text/csv' }), `${stem}.csv`);
-  if (workbook.SheetNames.length > 1) return 'Only the first sheet was converted';
+  if (workbook.SheetNames.length > 1) return i18n.t('attachmentData.firstSheetOnly');
 }

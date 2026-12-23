@@ -1,0 +1,292 @@
+{
+  "automatic": "Automatski",
+  "backToChat": "Natrag na razgovor",
+  "close": "Zatvori",
+  "commands": "Naredbe",
+  "copy": "Kopiraj",
+  "goTo": "Idi na {name}",
+  "openPage": "Otvori {name}",
+  "openKey": "↵ Otvori",
+  "pageNotFound": "Ova stranica nije ovdje.",
+  "previewFile": "Pretpregled: {name}",
+  "reconnecting": "Ponovno povezivanje…",
+  "remove": "Ukloni",
+  "settings": "Postavke",
+  "sidebar": "Bočna traka",
+  "resizeSidebar": "Promijeni veličinu bočne trake",
+  "tryAgain": "Pokušaj ponovno",
+  "audioMessage": "Glasovna poruka",
+  "messagesCount": "{count, plural, one {# poruka} few {# poruke} other {# poruka}}",
+  "commandsCount": "{count, plural, one {# naredba} few {# naredbe} other {# naredbi}}",
+  "navigateKeys": "↑ ↓ Navigiraj",
+  "noCommands": "Nema pronađenih naredbi.",
+  "noMessagesFound": "Nema odgovarajućih poruka",
+  "searchHint": "Pretraživanje po riječi, nazivu ili frazi.",
+  "searchKeysHelp": "Strelicama gore i dolje odaberite rezultat, Enterom otvorite, Esc zatvorite.",
+  "searchResults": "Rezultati pretraživanja",
+  "searching": "Pretraživanje…",
+  "searchingMessages": "Pretraživanje poruka",
+  "skipToContent": "Preskoči na sadržaj",
+  "tryAnotherPhrase": "Pokušajte s drugom riječi ili frazom.",
+  "useSelectedFile": "Koristi odabranu datoteku u poruci",
+  "you": "Vi",
+  "composer": {
+    "placeholder": "Napišite poruku za {name}…",
+    "sendAnother": "Pošaljite još jednu poruku za {name}…",
+    "attachFiles": "Privpeci datoteke",
+    "attachFilesHint": "Privpeci datoteke ili zalijepi sliku",
+    "cancelReply": "Odustani od odgovora",
+    "checkFailed": "Provjera nije uspjela",
+    "checking": "Provjera…",
+    "chooseFileAgain": "Ponovno odaberite ovu datoteku.",
+    "chooseFiles": "Odaberi datoteke",
+    "messageAttachments": "Privici poruke",
+    "micCannotRecord": "Ovaj preglednik ne može snimati zvuk",
+    "micHoldHint": "Držite pritisnuto za snimanje\nDesni klik za postavke mikrofona",
+    "micNeedsAttention": "Zvuk treba pažnju",
+    "micPreparing": "Priprema snimanja",
+    "micRecord": "Snimi glasovnu poruku",
+    "micRecordAgain": "Snimi ponovno",
+    "micSettingsHint": "\nDesni klik za postavke mikrofona",
+    "micStopPreview": "Zaustavi i pregledaj snimku",
+    "micWaitingMic": "Čekanje na mikrofon",
+    "removeFile": "Ukloni {name}",
+    "replyCheckFailed": "Ovaj odgovor nije bilo moguće provjeriti.",
+    "replyChecking": "Provjera dostupnosti odgovora…",
+    "retry": "Pokušaj ponovno",
+    "retryCheckingFile": "Ponovno provjeri {name}",
+    "retryReplyAvailability": "Ponovno provjeri dostupnost odgovora",
+    "retryUploadingFile": "Ponovno pokušaj poslati {name}",
+    "sendAudio": "Pošalji glasovnu poruku",
+    "sendHint": "Enter za slanje. Shift ili Alt plus Enter za novi redak ili stavku popisa.",
+    "sendHintTouch": "Return za novi redak ili stavku popisa. Za slanje upotrijebite gumb za slanje{command}.",
+    "sendHintTouchMac": ", ili Command plus Return,",
+    "sendMessage": "Pošalji poruku",
+    "sendingAudio": "Slanje zvuka",
+    "stopAllWork": "Zaustavi sav rad",
+    "uploadFailed": "Slanje nije uspjelo",
+    "uploading": "Slanje…",
+    "uploadingFile": "Slanje {name}",
+    "waiting": "Čekanje…",
+    "waitingToUploadFile": "Čeka se slanje {name}",
+    "writeTo": "Poruka za {name}"
+  },
+  "send": "Pošalji",
+  "cancel": "Odustani",
+  "save": "Spremi",
+  "edit": "Uredi",
+  "back": "Natrag",
+  "chat": {
+    "backToLatest": "Natrag na najnovije",
+    "backToLatestCount": "Natrag na najnovije, {count, plural, one {# novi odgovor} few {# nova odgovora} other {# novih odgovora}}",
+    "newReplies": "{count, plural, one {# novi odgovor} few {# nova odgovora} other {# novih odgovora}}",
+    "newRepliesPlus": "99+ novih odgovora",
+    "returnToPrevious": "Vrati se na prijašnji položaj",
+    "repeats": "Ponavlja se",
+    "statusOnIt": "Radim na tome…",
+    "statusWaitingForYou": "Čekam na vas",
+    "statusWaiting": "Čekanje",
+    "statusRequestSent": "Zahtjev poslan",
+    "statusSetUp": "Postavljeno",
+    "statusDone": "Gotovo",
+    "reconnectModel": "Ponovno povežite model kako biste nastavili razgovor",
+    "chooseModelToStart": "Odaberite model za početak razgovora",
+    "checkingModel": "Provjeravam vezu s vašim modelom…",
+    "modelNeedsAttention": "Vaša veza s modelom zahtijeva pažnju: {reason}.",
+    "modelLastFailed": "Posljednji zahtjev vašem modelu nije uspio.",
+    "useModel": "Koristi {name}",
+    "skeletonWelcome": "Kako vam mogu pomoći?",
+    "skeletonStill": "Još uvijek radim na tome.",
+    "skeletonGettingReady": "Pripremam sve…",
+    "skeletonOpening": "Otvaranje Noda…",
+    "preparingFiles": "Priprema datoteka…",
+    "waitingToSend": "Čeka se slanje…",
+    "openingChat": "Otvaranje razgovora…",
+    "newMessages": "Nove poruke",
+    "title": "Razgovor"
+  },
+  "turnStatus": {
+    "queued": "U redu",
+    "running": "Aktivno",
+    "waiting": "Čeka vaš odgovor",
+    "succeeded": "Gotovo",
+    "failed": "Nije bilo moguće završiti",
+    "cancelled": "Zaustavljeno"
+  },
+  "loading": "Učitavanje…",
+  "retrying": "Ponovni pokušaj…",
+  "showAll": "Prikaži svih {count}",
+  "message": {
+    "attachment": "Privitak",
+    "choiceDismissFailed": "Ovaj upit nije bilo moguće odbaciti. Pokušajte ponovno.",
+    "choiceSendFailed": "Vaš izbor nije bilo moguće poslati. Pokušajte ponovno.",
+    "choiceUnavailable": "Ovaj izbor više nije dostupan.",
+    "copied": "Kopirano",
+    "copyCode": "Kopiraj kôd",
+    "copyMarkdown": "Kopiraj kao Markdown",
+    "copyMessage": "Kopiraj poruku",
+    "copyTable": "Kopiraj tablicu",
+    "copyTextFailed": "Kopiranje nije uspjelo. Označite tekst i kopirajte ga.",
+    "goToMessage": "Idi na izvornu poruku",
+    "goToTask": "Idi na zadatak",
+    "image": "Slika",
+    "messageActions": "Radnje poruke",
+    "messageCopied": "Poruka kopirana",
+    "moreActions": "Više radnji poruke",
+    "nodReacted": "Nod je reagirao: {name}",
+    "react": "Reagiraj",
+    "reactAria": "Reagiraj na poruku",
+    "removeReaction": "Ukloni vašu reakciju {name}",
+    "reply": "Odgovori",
+    "replyAria": "Odgovori na poruku",
+    "replyToSelection": "Odgovori na odabir",
+    "replyingTo": "Odgovor na ",
+    "responding": "{name} odgovara",
+    "seeSchedule": "Vidi raspored",
+    "seeSchedules": "Vidi rasporede",
+    "yourReaction": "Vaša reakcija: {name}. Kliknite za uklanjanje",
+    "yourself": "sebi"
+  },
+  "feedback": {
+    "dismissHint": "Odbaci ovaj savjet",
+    "helpShapeNod": "Pomozite oblikovati Nod",
+    "hintBody": "Recite nam što radi, što je pošlo po zlu ili što biste željeli vidjeti. Čitamo svaku poruku.",
+    "reportBug": "Prijavi grešku"
+  },
+  "reactions": {
+    "chooseReaction": "Odaberi reakciju",
+    "loadingEmoji": "Učitavanje emojija…",
+    "moreEmoji": "Više emojija",
+    "quickReactions": "Brze reakcije"
+  },
+  "taskCard": {
+    "details": "Pojedinosti",
+    "done": "Zadatak obavljen",
+    "failed": "Zadatak nije uspio",
+    "finishing": "Dovršavanje",
+    "fromNodShowRequest": "Od Nod · Prikaži zahtjev",
+    "needsYou": "Treba vas",
+    "open": "Otvori",
+    "reply": "Odgovori",
+    "running": "Zadatak u tijeku",
+    "seeAnswer": "Vidi odgovor",
+    "show": "Prikaži",
+    "stopped": "Zadatak zaustavljen",
+    "waiting": "Zadatak čeka"
+  },
+  "boundary": {
+    "body": "Radni prostor nije bilo moguće prikazati.",
+    "reload": "Ponovno učitaj Nod",
+    "title": "Pokušajmo ponovno."
+  },
+  "emoji": {
+    "categories": {
+      "activities": "Aktivnosti",
+      "animalsNature": "Životinje i priroda",
+      "flags": "Zastave",
+      "foodDrink": "Hrana i piće",
+      "objects": "Predmeti",
+      "symbols": "Simboli",
+      "smileysPeople": "Smajliji i ljudi",
+      "travelPlaces": "Putovanja i mjesta"
+    },
+    "search": "Pretraži emotikone"
+  },
+  "chatTools": {
+    "goToPage": "Idi na stranicu, datoteku ili zadatak",
+    "searchChat": "Pretraži razgovor",
+    "searchCommands": "Pretraži naredbe",
+    "searchMessages": "Pretraži poruke"
+  },
+  "onboarding": {
+    "suggestions": {
+      "choosing": "Biram nekoliko ideja",
+      "fallbackIntro": "Evo jedne stvari koju mogu odmah učiniti i dvije koje mogu nastaviti raditi za vas. Dodirnite jednu i krenut ću.",
+      "greeting": "Pozdrav! Ja sam Nod. **Recite mi što biste željeli maknuti s popisa obaveza**, ili počnite s jednom od ideja u nastavku. Provjerit ću s vama prije nego što nešto pošaljem, kupim ili izbrišem što niste zatražili.",
+      "greetingNamed": "Pozdrav {name}! Ja sam Nod. **Recite mi što biste željeli maknuti s popisa obaveza**, ili počnite s jednom od ideja u nastavku. Provjerit ću s vama prije nego što nešto pošaljem, kupim ili izbrišem što niste zatražili.",
+      "learnedIntro": "Pogledao sam vaše nedavne {sources} i odabrao prve dvije ideje iz onoga što sam vidio. Dodirnite jednu i krenut ću.",
+      "reading": "Čitam {apps}",
+      "askNow": "Želite li da započnem?",
+      "askOngoing": "Želite li da to postavim?",
+      "closingSeveral": "Odgovorite brojem i krenut ću.",
+      "closingSeveralConnected": "Odgovorite brojem ili {more}",
+      "closingSingleConnected": "Ili {more}",
+      "introSeveral": "Evo {count, select, 2 {dvije} other {tri}} stvari koje mogu učiniti:",
+      "introSeveralOpening": "{opening} Evo {count, select, 2 {dvije} other {tri}} stvari koje mogu učiniti:",
+      "introSingle": "Također mogu {pitch}. {ask}",
+      "introSingleOpening": "{opening} Mogu {pitch}. {ask}",
+      "introSingleTitle": "Evo jedne stvari koju mogu učiniti: “{title}”. {ask}",
+      "introSingleTitleOpening": "{opening} Evo jedne stvari koju mogu učiniti: “{title}”. {ask}",
+      "moreIdeas": "samo me zamolite da istražim dublje za još ideja.",
+      "openingConnected": "Gotovo, {app} je povezan. Brzo sam pogledao.",
+      "openingNamed": "Iz onoga što sam vidio u vašem {app}.",
+      "sourceCalendar": "kalendar",
+      "sourceEmail": "e-pošta",
+      "tasks": {
+        "briefDay": {
+          "pitch": "svakog jutra ukratko upoznati vas s vašim danom",
+          "title": "Upoznajte me svakog jutra ukratko s mojim danom"
+        },
+        "briefNewEmailMorning": {
+          "pitch": "svakog jutra ukratko upoznati vas s novom e-poštom",
+          "title": "Upoznajte me svakog jutra ukratko s novom e-poštom"
+        },
+        "checkBillsMonthly": {
+          "pitch": "svakog mjeseca provjeriti vaše račune radi jeftinijih planova",
+          "title": "Provjerite moje račune svaki mjesec radi jeftinijih planova"
+        },
+        "checkInFriday": {
+          "pitch": "svakog petka javiti vam se",
+          "title": "Javite mi se svakog petka"
+        },
+        "draftReplies": {
+          "pitch": "nacrtati odgovore koji čekaju na vas",
+          "title": "Nacrtajte odgovore koji čekaju na mene"
+        },
+        "findCheaperPlan": {
+          "pitch": "pronaći jeftiniji plan za račun koji plaćate",
+          "title": "Pronađite jeftiniji plan za račun koji plaćam"
+        },
+        "planNextTwoWeeks": {
+          "pitch": "isplanirati vaša sljedeća dva tjedna",
+          "title": "Isplanirajte mi sljedeća dva tjedna"
+        },
+        "planWeekMonday": {
+          "pitch": "svakog ponedjeljka ujutro isplanirati vaš tjedan",
+          "title": "Isplanirajte mi tjedan svakog ponedjeljka ujutro"
+        },
+        "recapFriday": {
+          "pitch": "svakog petka poslati vam sažetak",
+          "title": "Pošaljite mi sažetak svakog petka"
+        },
+        "scanNewsMonday": {
+          "pitch": "svakog ponedjeljka pregledati vijesti u vašem području",
+          "title": "Pregledajte vijesti u mom području svakog ponedjeljka"
+        },
+        "summarizeRepliesEvening": {
+          "pitch": "svake večeri sažeti što zahtijeva vaš odgovor",
+          "title": "Sažmite svake večeri što zahtijeva moj odgovor"
+        }
+      }
+    }
+  },
+  "senderApps": {
+    "emailFromLead": "Također primate e-poštu od",
+    "joinAnd": " i ",
+    "joinComma": ", ",
+    "moreIdeas": "Ako želite više ideja, samo me pitajte.",
+    "offerClose": "{count, plural, one {Povežite je i mogu pomoći i s onim što se tamo događa.} other {Povežite ih i mogu pomoći i s onim što se tamo događa.}}"
+  },
+  "onboardingFrame": {
+    "stepOf": "Korak {current} od {total}",
+    "steps": {
+      "about": "O vama",
+      "brain": "Poveži AI pružatelja",
+      "email": "Povežite svoju e-poštu",
+      "join": "Budite u toku",
+      "notifications": "Obavijesti",
+      "privacy": "Pomozite poboljšati Nod",
+      "welcome": "Dobrodošli u Nod"
+    }
+  }
+}

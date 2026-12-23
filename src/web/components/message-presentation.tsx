@@ -1,14 +1,16 @@
 import { lazy, Suspense, useContext, useEffect, useId, useRef, useState, type Ref } from 'react';
+import { useTranslation } from 'react-i18next';
 import { parseClayAvatar } from '../../shared/clay-avatar';
 import { ApiError, errorMessage } from '../lib/api';
 import { botPath, ChatBots } from '../lib/bots';
 import { navigate } from '../lib/navigation';
 import { presentationSchema, type Presentation } from '../../shared/presentation';
-import { ArrowRight, Check, ChevronDown, ExternalLink, LoaderCircle, Maximize2 } from './icons';
+import { ArrowRight, Check, ChevronDown, ExternalLink, LoaderCircle, Maximize2 } from '../ui/icons';
 import { useArtifactDrawer } from './artifact-context';
 import { useAnalyticsView } from '../hooks/use-analytics-view';
 import { captureAnalytics } from '../lib/analytics';
-import { Button, Notice } from './ui';
+import { Button, Notice } from '../ui/ui';
+import './message-presentation.css';
 
 export {
   presentationChoices,
@@ -24,10 +26,7 @@ const ConnectApps = lazy(() =>
 );
 const Booking = lazy(() => import('./presentation-booking').then((m) => ({ default: m.Booking })));
 const PresentationChart = lazy(() =>
-  Promise.all([
-    import('./presentation-chart'),
-    import.meta.env?.SSR === false && import('./presentation-chart.css'),
-  ]).then(([m]) => ({ default: m.PresentationChart })),
+  import('./presentation-chart').then((m) => ({ default: m.PresentationChart })),
 );
 const Flights = lazy(() => import('./presentation-travel').then((m) => ({ default: m.Flights })));
 const Seats = lazy(() => import('./presentation-travel').then((m) => ({ default: m.Seats })));
@@ -80,6 +79,7 @@ function PassCard({
   disabled?: boolean;
   onPass?(): Promise<{ botId: string; alreadySent: boolean }>;
 }) {
+  const { t } = useTranslation('common');
   const bot = useContext(ChatBots).find((item) => item.id === visual.botId);
   const [sending, setSending] = useState(false);
   const [localSent, setLocalSent] = useState(false);
@@ -149,7 +149,7 @@ function PassCard({
                 <BotAvatar name={bot.name} avatar={bot.avatar} size="sm" />
               </Suspense>
               <Check size={14} aria-hidden="true" />
-              Sent to {bot.name}
+              {t('presentation.sentTo', { name: bot.name })}
             </a>
           </div>
         ) : onPass ? (
@@ -167,16 +167,18 @@ function PassCard({
               {sending ? (
                 <>
                   <LoaderCircle size={14} className="spin" aria-hidden="true" />
-                  Sending…
+                  {t('presentation.sending')}
                 </>
               ) : (
-                `Send to ${bot.name}`
+                t('presentation.sendTo', { name: bot.name })
               )}
             </button>
           </div>
         ) : null
       ) : sent || onPass ? (
-        <p className="pass-gone">{sent ? 'Sent to a removed bot.' : 'This bot was removed.'}</p>
+        <p className="pass-gone">
+          {sent ? t('presentation.sentRemoved') : t('presentation.botRemoved')}
+        </p>
       ) : null}
       {issue && (
         <Notice kind={issue.waiting ? 'info' : 'error'}>
@@ -185,7 +187,7 @@ function PassCard({
             <>
               {' '}
               <Button type="button" variant="ghost" size="sm" onClick={openBot}>
-                Open {bot.name}
+                {t('presentation.openBot', { name: bot.name })}
               </Button>
             </>
           )}
@@ -212,6 +214,7 @@ export function MessagePresentation({
   passDisabled?: boolean;
   onPass?(): Promise<{ botId: string; alreadySent: boolean }>;
 }) {
+  const { t } = useTranslation('common');
   const parsed = presentationSchema.safeParse(value);
   const drawer = useArtifactDrawer();
   const titleId = useId();
@@ -224,7 +227,7 @@ export function MessagePresentation({
   if (!parsed.success)
     return (
       <p className="presentation-unavailable" role="status">
-        This visual is unavailable. The answer is still available above.
+        {t('presentation.unavailable')}
       </p>
     );
   const visual = parsed.data;
@@ -250,8 +253,8 @@ export function MessagePresentation({
         variant="ghost"
         size="icon"
         className="presentation-expand"
-        aria-label={`Open ${visual.title}`}
-        title="Open visual"
+        aria-label={t('presentation.openVisualAria', { title: visual.title })}
+        title={t('presentation.openVisual')}
         onClick={(event) => {
           drawer.open(`presentation:${messageId}`, {
             element: event.currentTarget,
@@ -297,11 +300,11 @@ export function MessagePresentation({
       {visual.type !== 'flights' && (visual.asOf || visual.sources.length > 0) && (
         <details className="presentation-sources">
           <summary>
-            {visual.sources.length ? 'Sources' : 'Data details'}
+            {visual.sources.length ? t('presentation.sources') : t('presentation.dataDetails')}
             <ChevronDown size={14} aria-hidden="true" />
           </summary>
           <div>
-            {visual.asOf && <p>As of {visual.asOf}</p>}
+            {visual.asOf && <p>{t('presentation.asOf', { date: visual.asOf })}</p>}
             {visual.sources.length > 0 && (
               <ul>
                 {visual.sources.map((source, index) => (
@@ -327,19 +330,20 @@ export function MessagePresentation({
 }
 
 function PresentedImage({ visual }: { visual: Visual<'image'> }) {
+  const { t } = useTranslation('common');
   const drawer = useArtifactDrawer();
   const [failed, setFailed] = useState(false);
   return failed ? (
     <p className="presentation-empty">
       {visual.alt}
       <br />
-      The image could not be loaded.
+      {t('presentation.imageFailed')}
     </p>
   ) : (
     <button
       type="button"
       className="presentation-image-button"
-      aria-label={`Open image: ${visual.alt}`}
+      aria-label={t('presentation.openImage', { alt: visual.alt })}
       onClick={(event) => {
         drawer.open(visual.artifactId, {
           element: event.currentTarget,
@@ -363,6 +367,7 @@ function PresentedImage({ visual }: { visual: Visual<'image'> }) {
 }
 
 function Diagram({ visual }: { visual: Visual<'diagram'> }) {
+  const { t } = useTranslation('common');
   const viewport = useRef<HTMLDivElement>(null);
   const [availableWidth, setAvailableWidth] = useState(0);
   useEffect(() => {
@@ -433,7 +438,12 @@ function Diagram({ visual }: { visual: Visual<'diagram'> }) {
   const connections = visual.edges.filter((edge) => edge.from === selected || edge.to === selected);
   return (
     <>
-      <div className="diagram-scroll" ref={viewport} role="group" aria-label="Diagram">
+      <div
+        className="diagram-scroll"
+        ref={viewport}
+        role="group"
+        aria-label={t('presentation.diagramAria')}
+      >
         <div className="diagram-fit" style={{ width: width * scale, height: height * scale }}>
           <div className="diagram-canvas" style={{ width, height, transform: `scale(${scale})` }}>
             <svg width={width} height={height} aria-hidden="true">

@@ -4239,7 +4239,7 @@ test('decision routing uses the selected connection and never sends subscription
   assert.equal(reads, count);
   assert.deepEqual(requests, [
     { url: 'https://eu.api.openai.com/v1/decisions', key: 'Bearer fixture-owner-one-key' },
-    { url: 'https://openrouter.ai/api/alpha/decisions', key: 'Bearer fixture-owner-two-key' },
+    { url: 'https://openrouter.ai/api/v1/decisions', key: 'Bearer fixture-owner-two-key' },
     { url: 'https://api.openai.com/v1/decisions', key: 'Bearer fixture-rotated-key' },
   ]);
   const overridden = createDefaultAdapters({
@@ -5833,11 +5833,7 @@ test('each model call yields one chat-format trace without image data', async ()
     ['The per-day endpoint returned too many requests. (HTTP 429)', 'rate_limit'],
     ['The free-tier model connection failed.', 'connection'],
     ['Unknown parameter: daily.', 'unknown'],
-    [
-      'Automatic preparation stopped because this model has no cost estimate.',
-      'model_config',
-      'prepare',
-    ],
+    ['Proactive work stopped because this model has no cost estimate.', 'model_config', 'prepare'],
     ['The selected model connection is unavailable.', 'model_config', 'prepare'],
     ['The provider gave no reason. (HTTP 402)', 'billing'],
     ['The request contains 401 tokens.', 'unknown'],
@@ -6830,6 +6826,7 @@ test('an idle chat on a paid model compacts once its prompt cache has lapsed, ke
 });
 
 test('owner context stays out of the system prompt and compaction summaries and is added only when it changes', async (t) => {
+  const { firstInstruction } = await import('../src/runtime/prompt.ts');
   const { createServer } = await import('node:http');
   const { createPiModelBackend } = await import('../src/providers/pi/models.ts');
   const chunk = (value: object) => `data: ${JSON.stringify(value)}\n\n`;
@@ -6918,7 +6915,15 @@ test('owner context stays out of the system prompt and compaction summaries and 
       onEvent: () => {},
     });
     await session.prompt(
-      `Synthetic request ${index}: ${'filler words '.repeat(index === 5 ? 1000 : 200)}`,
+      firstInstruction(
+        {
+          ...context('/fixture'),
+          prompt: `${index === 1 ? 'Never share the pickup address. ' : ''}Synthetic request ${index}: ${'filler words '.repeat(index === 5 ? 1000 : 200)}`,
+          promptFrom: 'owner',
+        },
+        false,
+        new Set(),
+      ),
       [],
     );
     await session.dispose();
@@ -6963,6 +6968,7 @@ test('owner context stays out of the system prompt and compaction summaries and 
       JSON.stringify(six.messages).lastIndexOf('Synthetic request 6'),
   );
   assert.ok(!JSON.stringify(six).includes('Jordi Fixture'));
+  assert.match(JSON.stringify(six.messages), /- decision: owner: Never share the pickup address/);
   const seven = await turn(owner('Private fixture preferences. '.repeat(8000)), 7);
   assert.ok(JSON.stringify(seven).includes('workspaceFile'));
   assert.ok(!JSON.stringify(recorded).includes('Private fixture preferences.'));
@@ -7398,6 +7404,75 @@ test('Pi recovers a text companion overflow under an audio model selection', asy
         event.usage.status === 'succeeded',
     ),
   );
+});
+
+test('a long saved summary reaches the next compaction whole, so the goals and rules at its start survive', async (t) => {
+  const saved = `## Goal\nSynthetic goal\n\n## Constraints & Preferences\n- Never email Jordan.\n\n## Progress\n${'- [x] Filed a synthetic item\n'.repeat(1_000)}`;
+  const priors: string[] = [];
+  const server = createServer((request, response) => {
+    const parts: Buffer[] = [];
+    request.on('data', (part) => parts.push(part));
+    request.on('end', () => {
+      const body = Buffer.concat(parts).toString();
+      const text = (JSON.parse(body).messages as Array<{ content: unknown }>)
+        .map(({ content }) =>
+          typeof content === 'string'
+            ? content
+            : (content as Array<{ text?: string }>).map((part) => part.text ?? '').join('\n'),
+        )
+        .join('\n');
+      const compacting = text.includes('<conversation>');
+      const prior = /<previous-summary>\n([\s\S]*?)\n<\/previous-summary>/.exec(text)?.[1];
+      if (compacting && prior) priors.push(prior);
+      const tokens = Math.ceil(body.length / 4);
+      response.writeHead(200, { 'content-type': 'text/event-stream' });
+      response.end(
+        `data: ${JSON.stringify({
+          id: 'long-summary',
+          choices: [
+            {
+              index: 0,
+              delta: { role: 'assistant', content: compacting ? saved : 'Synthetic answer' },
+              finish_reason: 'stop',
+            },
+          ],
+          usage: { prompt_tokens: tokens, completion_tokens: 2, total_tokens: tokens + 2 },
+        })}\n\ndata: [DONE]\n\n`,
+      );
+    });
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise<void>((resolve) => server.close(() => resolve())));
+  const url = `http://127.0.0.1:${(server.address() as import('node:net').AddressInfo).port}/v1`;
+  const access = smallContextAccess('compatible', 'fixture-large', 300_000);
+  access.read = async () => ({ type: 'endpoint', url });
+  access.definition.spec = { ...access.definition.spec, baseUrl: url };
+  const directory = await mkdtemp(join(tmpdir(), 'nod-pi-long-summary-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const agent = createPiAgent({
+    provider: 'compatible',
+    sessionRoot: directory,
+    resolve: async () => access,
+  });
+  t.after(() => agent.dispose());
+  const execution = fakeExecution(randomUUID());
+  for (let turn = 0; turn < 16 && !priors.length; turn++) {
+    const session = await agent.open({
+      ...execution,
+      restricted: true,
+      systemPrompt: 'Synthetic instructions',
+      workspace: recordingWorkspace().workspace,
+      runTool: async (_name, _params, run) => run(),
+      tools: [],
+      shouldStop: () => false,
+      onEvent: () => {},
+    });
+    await session.prompt(`Turn ${turn}: ${'filler words '.repeat(9_000)}`, []);
+    await session.dispose();
+  }
+
+  assert.equal(priors.length, 1);
+  assert.ok(priors[0]!.startsWith(saved.trim()));
 });
 
 test('a provider-reported mid-turn context overflow compacts without repeating tools', async (t) => {
@@ -8749,6 +8824,85 @@ test('inactive deferred tool schemas do not block a small-window pending request
       (tool) => !JSON.stringify(tool).includes('synthetic_deferred_schema'),
     ),
   );
+});
+
+test('tool results stay visible when the context has no room left', async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), 'nod-pi-no-room-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const window = 131_072;
+  const access = smallContextAccess('compatible', 'fixture-full', window);
+  const calls: string[] = [];
+  const agent = createPiAgent({
+    provider: 'compatible',
+    sessionRoot: directory,
+    resolve: async () => access,
+    createSession: async (options) => {
+      const result = await createAgentSession(options);
+      result.session.agent.streamFunction = (_model, context) => {
+        calls.push(JSON.stringify(context.messages));
+        const step = calls.length;
+        const reply = fauxAssistantMessage(
+          step === 1
+            ? [
+                { type: 'toolCall', id: 'small', name: 'echo_fixture', arguments: {} },
+                { type: 'toolCall', id: 'large', name: 'large_fixture', arguments: {} },
+              ]
+            : 'Synthetic answer',
+          { stopReason: step === 1 ? 'toolUse' : 'stop' },
+        );
+        const message = {
+          ...reply,
+          usage: { ...reply.usage, input: window, totalTokens: window },
+        };
+        const stream = createAssistantMessageEventStream();
+        stream.push({ type: 'start', partial: message });
+        stream.push({ type: 'done', reason: step === 1 ? 'toolUse' : 'stop', message });
+        return stream;
+      };
+      return result;
+    },
+  });
+  t.after(() => agent.dispose());
+  const session = await agent.open({
+    ...fakeExecution(randomUUID()),
+    restricted: true,
+    systemPrompt: 'Synthetic fixture instructions.',
+    workspace: recordingWorkspace().workspace,
+    runTool: async (_name, _params, run) => run(),
+    tools: [
+      {
+        name: 'echo_fixture',
+        description: 'Echo a synthetic word.',
+        parameters: Type.Object({}),
+        execute: async () => ({ content: [{ type: 'text' as const, text: 'hello' }] }),
+      },
+      {
+        name: 'large_fixture',
+        description: 'Return a large synthetic result.',
+        parameters: Type.Object({}),
+        execute: async () => ({
+          content: [{ type: 'text' as const, text: 'Synthetic start ' + 'x'.repeat(50_000) }],
+        }),
+      },
+    ],
+    shouldStop: () => false,
+    onEvent: () => {},
+  });
+  await session.prompt('Run the synthetic fixtures.', []);
+  await session.dispose();
+  const results = (
+    JSON.parse(calls.find((call) => call.includes('"role":"toolResult"'))!) as Array<{
+      role: string;
+      toolName?: string;
+      content: unknown;
+    }>
+  ).filter((message) => message.role === 'toolResult');
+  const small = JSON.stringify(results.find((message) => message.toolName === 'echo_fixture'));
+  const large = JSON.stringify(results.find((message) => message.toolName === 'large_fixture'));
+  assert.ok(small.includes('hello'), small);
+  assert.ok(!small.includes('workspaceFile'), small);
+  assert.ok(large.includes('workspaceFile'), large);
+  assert.ok(large.includes('Synthetic start'), large);
 });
 
 test('a discovered tool schema reduces the room for its next result', async (t) => {

@@ -1,11 +1,13 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { Menu } from '@base-ui/react/menu';
 import { Progress } from '@base-ui/react/progress';
 import type { SpeechVoice } from '../../shared/speech';
-import { Check, ChevronDown, Download, LoaderCircle, Play, RefreshCw, Square } from './icons';
-import { ActionMenuItem, ActionMenuPopup, useActionMenu } from './action-menu';
+import { Check, ChevronDown, Download, LoaderCircle, Play, RefreshCw, Square } from '../ui/icons';
+import { ActionMenuItem, ActionMenuPopup, useActionMenu } from '../ui/action-menu';
 import { ModelProviderLogo } from './models';
-import { Button, SearchField } from './ui';
+import { Button, SearchField } from '../ui/ui';
 
 export const voiceProviderNames = {
   local: 'Free voices',
@@ -19,6 +21,13 @@ export interface LocalVoiceStatus {
   progress?: number;
 }
 
+export function providerGroupName(
+  group: NonNullable<SpeechVoice['source']>,
+  t: TFunction<'common'>,
+) {
+  return group === 'local' ? t('voicePicker.providerLocal') : voiceProviderNames[group];
+}
+
 export function voiceProvider(voice: SpeechVoice | string): NonNullable<SpeechVoice['source']> {
   if (typeof voice !== 'string') return voice.source ?? voiceProvider(voice.id);
   return voice.startsWith('local:')
@@ -30,10 +39,10 @@ export function voiceProvider(voice: SpeechVoice | string): NonNullable<SpeechVo
         : 'openrouter';
 }
 
-function sourceLabel(voice: SpeechVoice) {
+function sourceLabel(voice: SpeechVoice, t: TFunction<'common'>) {
   return voiceProvider(voice) === 'openrouter'
     ? `${voice.engine} · OpenRouter`
-    : voiceProviderNames[voiceProvider(voice)];
+    : providerGroupName(voiceProvider(voice), t);
 }
 
 export function VoiceSample({
@@ -51,9 +60,14 @@ export function VoiceSample({
   menu?: boolean;
   onPlay(): void;
 }) {
+  const { t } = useTranslation('common');
   const label = voice
-    ? `${loading || playing ? 'Stop' : 'Play'} ${voice.name} sample, ${voice.description}`
-    : 'Preview voice';
+    ? t('voicePicker.previewAria', {
+        action: t(loading || playing ? 'voicePicker.previewStop' : 'voicePicker.previewPlay'),
+        name: voice.name,
+        description: voice.description,
+      })
+    : t('voicePicker.previewVoice');
   const icon = loading ? (
     <LoaderCircle size={16} className="voice-preview-loading" />
   ) : playing ? (
@@ -130,6 +144,7 @@ export function VoicePicker({
   onConnect(provider: ConnectedVoiceProvider): void;
   onRefresh(): void;
 }) {
+  const { t } = useTranslation('common');
   const [query, setQuery] = useState('');
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -143,13 +158,16 @@ export function VoicePicker({
     );
   const matches = voices.filter((voice) =>
     matchesText(
-      `${voice.name} ${voice.description} ${voice.language ?? 'Multilingual'} ${voice.engine} ${sourceLabel(voice)}`,
+      `${voice.name} ${voice.description} ${voice.language ?? t('voicePicker.multilingual')} ${voice.engine} ${sourceLabel(voice, t)}`,
     ),
   );
   const groups = [...new Set(matches.map(voiceProvider))];
   const showAutomatic =
-    voices.length > 0 && matchesText('Automatic matches the conversation language');
-  const showLocal = local?.state !== 'ready' && matchesText('Free voices on this device local');
+    voices.length > 0 &&
+    matchesText(`${t('voicePicker.automatic')} ${t('voicePicker.automaticHint')}`);
+  const showLocal =
+    local?.state !== 'ready' &&
+    matchesText(`${t('voicePicker.providerLocal')} on this device local`);
   const more = providers.filter((provider) => matchesText(voiceProviderNames[provider.id]));
   const downloading = preparing || local?.state === 'downloading';
   const progress = Math.max(0, Math.min(100, local?.progress ?? 0));
@@ -205,21 +223,21 @@ export function VoicePicker({
         <span id={`${id}-value`}>
           {value === null
             ? voices.length
-              ? 'Automatic'
-              : 'Choose voice'
-            : (selected?.name ?? 'Unavailable voice')}
+              ? t('voicePicker.triggerAutomatic')
+              : t('voicePicker.triggerChoose')
+            : (selected?.name ?? t('voicePicker.triggerUnavailable'))}
         </span>
         <ChevronDown size={12} />
       </Menu.Trigger>
       <ActionMenuPopup
         menu={menu}
-        label="Choose voice"
+        label={t('voicePicker.chooseVoice')}
         className="voice-choice-menu"
         search={
           <SearchField
             inputRef={search}
-            aria-label="Search voices"
-            placeholder="Search voices or languages"
+            aria-label={t('voicePicker.searchAria')}
+            placeholder={t('voicePicker.searchPlaceholder')}
             value={query}
             autoComplete="off"
             spellCheck={false}
@@ -236,7 +254,7 @@ export function VoicePicker({
               setQuery('');
               search.current?.focus();
             }}
-            clearLabel="Clear voice search"
+            clearLabel={t('voicePicker.clearSearch')}
           />
         }
       >
@@ -248,8 +266,8 @@ export function VoicePicker({
             onClick={() => onChange(null)}
           >
             <span className="voice-picker-label">
-              <span>Automatic</span>
-              <small>Matches the conversation language</small>
+              <span>{t('voicePicker.automatic')}</span>
+              <small>{t('voicePicker.automaticHint')}</small>
             </span>
             {value === null && <Check size={16} />}
           </ActionMenuItem>
@@ -259,11 +277,11 @@ export function VoicePicker({
             className="voice-choice-group"
             key={group}
             role="group"
-            aria-label={voiceProviderNames[group]}
+            aria-label={providerGroupName(group, t)}
           >
             <div className="voice-choice-heading">
               {group !== 'local' && <ModelProviderLogo provider={group} />}
-              <span>{voiceProviderNames[group]}</span>
+              <span>{providerGroupName(group, t)}</span>
             </div>
             {matches
               .filter((voice) => voiceProvider(voice) === group)
@@ -276,7 +294,11 @@ export function VoicePicker({
                   <ActionMenuItem
                     className="voice-choice"
                     textValue={voice.name}
-                    aria-label={`Choose ${voice.name}, ${voice.description}, ${sourceLabel(voice)}`}
+                    aria-label={t('voicePicker.chooseAria', {
+                      name: voice.name,
+                      description: voice.description,
+                      source: sourceLabel(voice, t),
+                    })}
                     checked={voice.id === value}
                     aria-disabled={disabled || undefined}
                     onClick={() => onChange(voice.id)}
@@ -306,47 +328,53 @@ export function VoicePicker({
           >
             <div className="voice-download-row">
               <span className="voice-picker-label">
-                <span>Free voices</span>
+                <span>{t('voicePicker.providerLocal')}</span>
                 <small>
                   {!local
-                    ? 'Unavailable on this server'
+                    ? t('voicePicker.unavailableOnServer')
                     : initializing
-                      ? 'Preparing voices…'
+                      ? t('voicePicker.preparingVoices')
                       : downloading
-                        ? `Downloading · ${Math.round(progress)}%`
+                        ? t('voicePicker.downloadingPercent', {
+                            percent: Math.round(progress),
+                          })
                         : local.state === 'failed' || preparationError
-                          ? 'Download interrupted'
-                          : '180 MB download'}
+                          ? t('voicePicker.downloadInterrupted')
+                          : t('voicePicker.downloadSize')}
                 </small>
               </span>
               {local && (!downloading || preparing) && (
                 <ActionMenuItem
                   className="voice-download-action"
                   disabled={disabled}
-                  aria-label={
+                  aria-label={t(
                     downloading
-                      ? 'Cancel voice download'
+                      ? 'voicePicker.cancelDownloadAria'
                       : local.state === 'failed' || preparationError
-                        ? 'Retry voice download'
-                        : 'Download free voices'
-                  }
+                        ? 'voicePicker.retryDownloadAria'
+                        : 'voicePicker.downloadAria',
+                  )}
                   onClick={downloading ? onCancelPreparation : onPrepare}
                 >
                   {!downloading && <Download size={14} />}
-                  {downloading
-                    ? 'Cancel'
-                    : local.state === 'failed' || preparationError
-                      ? 'Retry'
-                      : 'Download'}
+                  {t(
+                    downloading
+                      ? 'voicePicker.cancel'
+                      : local.state === 'failed' || preparationError
+                        ? 'voicePicker.retry'
+                        : 'voicePicker.download',
+                  )}
                 </ActionMenuItem>
               )}
             </div>
             <Progress.Root
               className="voice-download-progress"
               data-active={downloading}
-              aria-label="Voice download"
+              aria-label={t('voicePicker.downloadProgressAria')}
               value={downloading ? progress : null}
-              getAriaValueText={initializing ? () => 'Downloaded. Preparing voices.' : undefined}
+              getAriaValueText={
+                initializing ? () => t('voicePicker.downloadedPreparing') : undefined
+              }
             >
               <Progress.Indicator className="voice-download-bar" />
             </Progress.Root>
@@ -358,9 +386,15 @@ export function VoicePicker({
           </div>
         )}
         {more.length > 0 && (
-          <div className="voice-choice-group" role="group" aria-label="Voice connections">
+          <div
+            className="voice-choice-group"
+            role="group"
+            aria-label={t('voicePicker.connectionsAria')}
+          >
             <div className="voice-choice-heading">
-              {groups.some((group) => group !== 'local') ? 'Connections' : 'More voices'}
+              {groups.some((group) => group !== 'local')
+                ? t('voicePicker.connections')
+                : t('voicePicker.moreVoices')}
             </div>
             {more.map((provider) => (
               <ActionMenuItem
@@ -382,7 +416,7 @@ export function VoicePicker({
         )}
         {!matches.length && !showAutomatic && !showLocal && !more.length && (
           <p className="voice-picker-empty" role="status">
-            No voices found. Try another name or language.
+            {t('voicePicker.empty')}
           </p>
         )}
         <ActionMenuItem
@@ -391,7 +425,7 @@ export function VoicePicker({
           onClick={onRefresh}
         >
           <RefreshCw size={14} className={refreshing ? 'voice-preview-loading' : undefined} />
-          {refreshing ? 'Refreshing voices…' : 'Refresh voices'}
+          {refreshing ? t('voicePicker.refreshing') : t('voicePicker.refresh')}
         </ActionMenuItem>
         {error && (
           <p className="voice-picker-error" role="alert">

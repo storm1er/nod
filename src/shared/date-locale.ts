@@ -47,12 +47,12 @@ export function timeZoneRegion(value: string) {
   return timeZoneRegions.get(value) ?? null;
 }
 
-export function formattingLocale(region: string | null) {
-  const candidate = `en-${region ?? 'GB'}`;
+export function formattingLocale(region: string | null, language = 'en') {
+  const candidate = `${language}-${region ?? 'GB'}`;
   try {
     if (new Intl.DateTimeFormat(candidate).resolvedOptions().locale === candidate) return candidate;
   } catch {}
-  return 'en-GB';
+  return language === 'en' ? 'en-GB' : language;
 }
 
 export function clockOptions(

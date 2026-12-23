@@ -1,5 +1,6 @@
-import { Maximize2, Play } from './icons';
+import { Maximize2, Play } from '../ui/icons';
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FileActions, fileDrag, prepareFile } from './file-actions';
 import type { Artifact } from '../../shared/contracts';
 import type { Presentation } from '../../shared/presentation';
@@ -9,7 +10,8 @@ import { FileGlyph } from './attachment-glyph';
 import { useArtifactDrawer } from './artifact-context';
 import { StickerPlayer } from './media-players';
 import { AttachmentVideo } from './attachment-video';
-import { Button } from './ui';
+import { Button } from '../ui/ui';
+import './attachment-images.css';
 
 export interface ImagePreview {
   id: string;
@@ -94,6 +96,7 @@ function StickerVideo({ item }: { item: ImagePreview }) {
 }
 
 export function ImageGallery({ images }: { images: ImagePreview[] }) {
+  const { t } = useTranslation('common');
   images = images.filter(
     (image) =>
       ownedArtifactUrl(image.url) && attachmentKind(image.mimeType ?? 'image/png', image.name),
@@ -133,8 +136,8 @@ export function ImageGallery({ images }: { images: ImagePreview[] }) {
                   type="button"
                   variant="ghost"
                   size="icon"
-                  aria-label={`Open ${image.name} in gallery`}
-                  title="Open in gallery"
+                  aria-label={t('attachmentImages.openInGallery', { name: image.name })}
+                  title={t('attachmentImages.gallery')}
                   onClick={(event) =>
                     drawer.open(image.id, {
                       element: event.currentTarget,

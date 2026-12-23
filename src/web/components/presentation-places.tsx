@@ -1,13 +1,15 @@
-import './presentation-places.css';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { mapLocationUrl, type Presentation } from '../../shared/presentation';
-import { ExternalLink, MapPin } from './icons';
-import { Button, Toggle, ToggleGroup } from './ui';
-import { Tooltip } from './tooltip';
+import { ExternalLink, MapPin } from '../ui/icons';
+import { Button, Toggle, ToggleGroup } from '../ui/ui';
+import { Tooltip } from '../ui/tooltip';
+import './presentation-places.css';
 
 type PlacesVisual = Extract<Presentation, { type: 'map' }>;
 
 export function Places({ visual }: { visual: PlacesVisual }) {
+  const { t } = useTranslation('common');
   const [selected, setSelected] = useState(visual.places[0]!.id);
   const [map, setMap] = useState(false);
   const plot = useRef<HTMLDivElement>(null);
@@ -130,19 +132,19 @@ export function Places({ visual }: { visual: PlacesVisual }) {
       <div className="places-toolbar">
         <span>
           <MapPin size={16} aria-hidden="true" />
-          {visual.places.length} {visual.places.length === 1 ? 'place' : 'places'}
+          {t('places.count', { count: visual.places.length })}
         </span>
         <ToggleGroup
           className="places-view"
-          aria-label="Location view"
+          aria-label={t('places.viewAria')}
           value={[map ? 'map' : 'overview']}
           onValueChange={([value]) => value && setMap(value === 'map')}
         >
           <Toggle value="overview" render={<Button variant="ghost" size="sm" />}>
-            Overview
+            {t('places.overview')}
           </Toggle>
           <Toggle value="map" render={<Button variant="ghost" size="sm" />}>
-            Map
+            {t('places.map')}
           </Toggle>
         </ToggleGroup>
       </div>
@@ -151,7 +153,7 @@ export function Places({ visual }: { visual: PlacesVisual }) {
           {map ? (
             <iframe
               key={selected}
-              title={`Map of ${place.name}`}
+              title={t('places.mapOf', { name: place.name })}
               src={`https://www.openstreetmap.org/export/embed.html?${query}`}
               sandbox="allow-scripts allow-same-origin"
               referrerPolicy="no-referrer"
@@ -162,7 +164,7 @@ export function Places({ visual }: { visual: PlacesVisual }) {
               <div
                 ref={plot}
                 className="places-plot"
-                aria-label="Relative location overview"
+                aria-label={t('places.relativeAria')}
                 data-place-options
               >
                 {groups.map((group) => {
@@ -183,7 +185,7 @@ export function Places({ visual }: { visual: PlacesVisual }) {
                             type="button"
                             className="place-pin"
                             data-place-id={item.id}
-                            aria-label={`Show ${item.name}`}
+                            aria-label={t('places.show', { name: item.name })}
                             aria-pressed={item.id === selected}
                             onClick={() => setSelected(item.id)}
                             onKeyDown={(event) => move(event, index)}
@@ -196,11 +198,11 @@ export function Places({ visual }: { visual: PlacesVisual }) {
                   );
                 })}
               </div>
-              <span className="places-map-label">Relative locations</span>
+              <span className="places-map-label">{t('presentation.relativeLocations')}</span>
             </>
           )}
         </div>
-        <ol className="places-list" aria-label="Places" data-place-options>
+        <ol className="places-list" aria-label={t('places.listAria')} data-place-options>
           {visual.places.map((item, index) => (
             <li key={item.id}>
               <button
@@ -243,7 +245,8 @@ export function Places({ visual }: { visual: PlacesVisual }) {
             rel="noopener noreferrer"
             referrerPolicy="no-referrer"
           >
-            Open in Maps<span className="sr-only"> for {place.name}</span>
+            {t('places.openInMaps')}
+            <span className="sr-only">{t('places.forName', { name: place.name })}</span>
             <ExternalLink size={13} aria-hidden="true" />
           </a>
         </div>

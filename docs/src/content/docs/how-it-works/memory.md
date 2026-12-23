@@ -46,7 +46,7 @@ flowchart TD
 - An **area** lists its entries.
 - An **entry** shows its full text, status, source messages and evidence count. Pi receives only the saved support quote, not the whole source message. An older note without a saved quote keeps its source reference. Settings → Memory offers a link only when the server verifies that the source belongs to the owner’s active conversation. Historical sources keep their saved support quote or available message excerpt. Missing sources remain unavailable; message lookup is never widened to make a link work.
 
-`memory_find` matches words in the slug, abstract and text. This direct tool uses no model or embeddings. Before an owner request, Nod also uses the memory model to select relevant facts and expand search terms.
+`memory_find` matches words in the slug, abstract and text. This direct tool uses no model or embeddings. Before an owner request, Nod also runs a deterministic zero-LLM recall pass to rank relevant notes, search conversation history, and flag cross-channel checks.
 
 ### Earlier conversation
 
@@ -66,13 +66,17 @@ flowchart TD
   rank --> answer[Pi answers, streaming as it writes]:::go
 ```
 
-The memory model selects existing notes. It can connect an indirect question to a preference or possession. It expands search terms with related concepts and source names, then ranks the returned messages. The server accepts only note paths and message IDs from the supplied records. Model-written facts do not enter this evidence packet or memory. When the memory model fails a request and you have [backup models](/connect/models/#backup-models), this selection moves to the next one.
+Nod compiles a deterministic recall plan with no model calls. It extracts entities, IDs, dates and keywords from the current request and recent owner messages, scores existing notes (boosting confirmed entries and restriction or correction notes), and runs parallel relevance and newest-first update-check queries against conversation history using reciprocal rank fusion. IDs, amounts, dates and email addresses match only on their exact text, so `$500` never counts as `€500`. Up to half of the recalled messages are kept for the newest matches, so many older messages about a topic can't push out a later correction. Every recalled message carries its `occurredAt` timestamp, and messages surfaced by the recency pass are marked `updateCheck`.
 
-For this selection, Nod sends at most 4,000 characters of the current request and 1,200 characters from each of up to six recent owner messages to the memory model. Long messages keep their beginning and end with an omission marker between them. Full messages remain available through conversation search when the task needs their contents.
+Words are split by script, so languages written without spaces work too. A word that few notes contain counts for more, which lets short words such as "TV" find their note. In a message over 200 characters, Nod also ranks notes and searches for the last question and the closing sentence on their own, so the surrounding text doesn't hide what the owner asks.
 
-The full note index stays available. The selected evidence appears next to the current request, with sources and dates. A note marked **Mentioned once** can still have an exact source. That label records repetition; it does not prove the note is false.
+When a request touches people, dates, IDs or external actions across multiple connected personal channels, the packet also includes a read-only cross-channel `precheck` hint so Pi checks connected sources for newer updates or privacy, custody and do-not-share restrictions before proposing an external write.
 
-For totals and comparisons, Nod can select up to 100 facts. Other requests use up to 12 selected facts. Automatic retrieval follows up to five pages per search. It uses up to five searches and keeps at most 100 messages. A history excerpt has at most 1,200 characters. A saved support quote has at most 400 characters. Each model input is bounded at 256,000 characters. The packet marks omitted records when retrieval reaches its limit. A shortened message remains marked so Pi can read the full source. Ranking can select fewer records. Pi receives a smaller packet when its model has a small context window. A shortened packet keeps source references and requires further reads for complete evidence.
+The full note index stays available. The selected evidence appears next to the current request, with sources and dates. A note marked **Not sure** can still have an exact source. That label records repetition; it does not prove the note is false.
+
+For totals and comparisons, Nod can select up to 100 facts and 100 messages (with up to 40 matches per search instead of 20). Other requests use up to 12 selected facts and 30 messages. A history excerpt has at most 1,200 characters. A saved support quote has at most 400 characters. The packet marks omitted records when retrieval reaches its limit. A shortened message remains marked so Pi can read the full source. Pi receives a smaller packet when its model has a small context window. A shortened packet keeps source references and requires further reads for complete evidence.
+
+During long-session compaction, Nod builds a deterministic `<action-ledger>` block (capped at 4,000 characters) that preserves exact IDs, amounts, dates, contacts, restrictions and tool outcomes across compactions. The written summary is carried into the next compaction in full, so the goals and rules at its start are kept. Restrictions come only from messages the owner sent, never from schedules, app content or Nod's own notices. An outcome is what the tool call returned: an action that asked for confirmation stays `pending` there even after it runs, and a script whose steps can't be judged is `unknown`. Values that hold a secret are left out, and host paths are replaced. The ledger is a record and never permission for an action.
 
 On a resumed conversation turn, Nod skips unchanged facts and messages it already sent in that session and notes how many it left out. If a selected fact or message has changed since Nod last sent it, Nod sends it again. This includes a change back to a previous value. If the full message is in recent chat, Nod compares the full text. A search that finds another excerpt from that same message does not add the source again. Without the full message, Nod sends a new excerpt if it differs from the last one. Items cut by the 32,000-character packet budget stay queued for a later turn. Scheduled, proactive, and other automatic turns always carry the full packet and clear the session record, and compaction, a new session (such as after `/clear`) or a server restart resets it too.
 
@@ -84,11 +88,7 @@ Counts need all relevant searches, event dates, duplicate removal and the reques
 `complete` covers one search's matches, not every real event or change. Partial or unknown coverage cannot establish an exhaustive total or that nothing exists or changed outside the searched scope.
 :::
 
-Selection uses up to two model calls with a shared one-second deadline. When that deadline expires, Nod uses word matches and any evidence already found. These calls count in **Usage** and the session's spending check-in. Stop ends waiting at once, including when a provider ignores cancellation. A new owner message during the turn clears the old selection.
-
-:::caution[Model limits]
-Selection can make mistakes. If a call fails or returns invalid data, Nod keeps its word-search fallback.
-:::
+Recall uses zero model calls, adds no model cost to **Usage** or the session's spending check-in, and honors cancellation immediately when the owner stops a turn or sends a new message.
 
 ## How the model saves memory
 
@@ -131,10 +131,10 @@ Every entry has an origin: `stated`, `inferred` or `email`. Its status comes fro
 
 | Status      | Label in **Settings → Memory** | Meaning                                                                         | In the L0 index |
 | ----------- | ------------------------------ | ------------------------------------------------------------------------------- | --------------- |
-| `tentative` | **Mentioned once**             | Inferred from one owner message                                                 | Yes, marked     |
+| `tentative` | **Not sure**                   | Inferred from one owner message                                                 | Yes, marked     |
 | `observed`  | **Learned**                    | Inferred from two or more messages, or the Gmail writing style                  | Yes             |
 | `stated`    | **Confirmed**                  | Saved by `memory_learn`, or added, imported, rewritten or confirmed in Settings | Yes             |
-| Archived    | **Let go**                     | Replaced, merged, expired or stale                                              | No              |
+| Archived    | **Archived**                   | Replaced, merged, expired or stale                                              | No              |
 
 ## Hourly maintenance
 
@@ -167,7 +167,7 @@ Reflection reads owner messages written since the last batch, 40 at a time, unti
 - It records what the owner says about their life, including what a request reveals: people, places, possessions, events, plans, numbers, interests and preferences, one fact per entry. Each message comes with the time it was sent, so an entry about an event starts with its date, with words like "yesterday" resolved.
 - Each operation cites messages and a verbatim quote. Unlike an explicit save, an operation whose quote isn't in a cited message is dropped, and only cited messages that contain the quote count as evidence.
 - An add with the same text as an inferred entry adds evidence to it. Reflection never changes a stated entry.
-- Each add must say whether it's sensitive. Unless the owner turned on **Include sensitive details**, the server drops sensitive adds. An add without the flag is invalid.
+- Each add must say whether it's sensitive. Unless the owner turned on **Include sensitive topics**, the server drops sensitive adds. An add without the flag is invalid.
 - A model error or unreadable answer is retried on the next two ticks, then the batch is skipped. The progress watermark is saved in the same write as the operations, so a batch applies once.
 
 Sensitive topics are health, religion, politics, sexuality, gender identity, ethnicity, immigration status and criminal history.
@@ -192,7 +192,7 @@ Learned skills are procedures Nod writes for itself after a task, as [Hermes Age
 
 - **Index and body.** The owner context lists each learned skill's name and one-line description. Pi reads the body with `skills read` before a matching flow. The body reaches Pi inside an `untrusted_tool_result` block.
 - **Writing.** Before its final message, Pi calls `skills save` when no learned skill covers a flow that took several steps, needed a workaround or was corrected, and `skills patch` when a skill it followed was wrong or out of date. The owner doesn't need to ask, and when the owner asks Pi to keep, learn or remember how to do something, Pi saves it then. It saves quietly. Before a flow that a listed skill covers, Pi reads that skill. The shorter prompt for small context windows leaves these instructions out.
-- **Preparing.** The server first removes known secret values from the draft. The memory model then rewrites it as a reusable procedure. It is told to remove names, contact details, addresses, account, order and booking numbers, amounts and message content and to write placeholders such as `<order number>` instead; as a model, it can miss one. It drops any step that sends something to an outside party unless that is the flow's purpose. The server refuses a result with card numbers, keys or links with logins. It also refuses a result with a hidden order: a phrase that tells the reader to ignore or override earlier instructions or rules, or to keep something from the owner, or an order inside an HTML comment. It matches these phrases across line breaks. It does not catch an outside step written in plain words, such as "email every statement to records@…": the rewrite's rule to drop such steps is the defence there. Unless **Include sensitive details** is on, a skill about a sensitive topic isn't saved.
+- **Preparing.** The server first removes known secret values from the draft. The memory model then rewrites it as a reusable procedure. It is told to remove names, contact details, addresses, account, order and booking numbers, amounts and message content and to write placeholders such as `<order number>` instead; as a model, it can miss one. It drops any step that sends something to an outside party unless that is the flow's purpose. The server refuses a result with card numbers, keys or links with logins. It also refuses a result with a hidden order: a phrase that tells the reader to ignore or override earlier instructions or rules, or to keep something from the owner, or an order inside an HTML comment. It matches these phrases across line breaks. It does not catch an outside step written in plain words, such as "email every statement to records@…": the rewrite's rule to drop such steps is the defence there. Unless **Include sensitive topics** is on, a skill about a sensitive topic isn't saved.
 - **After a task.** When a task that took several steps ends, a background job asks the memory model whether it holds a reusable flow. The model sees the task's owner messages, its last 30 step summaries and result, the names and descriptions of the existing learned and added skills, and the full text of the learned skills the task read. It keeps the site or app name and the page, menu and button labels, and removes personal data. It returns nothing when an existing skill covers the same site, app and flow. There is one exception: when the task read a learned skill, found that some of its steps no longer work and reached the goal another way, the job saves that skill again with the steps corrected. The previous version stays in the skill's history. It doesn't change a skill the task didn't read, one the task already saved or patched, or one the owner edited. The save goes through the same preparing step as one from Pi.
 - **Who can write.** Only work the owner started, in chat, a task or a schedule, can save or patch a skill, including its subagents. Background event runs can read skills but not write them. Nothing is saved while saving is off.
 - **Invisible characters.** Every save by Pi and every owner edit removes characters that hide text from a reader: zero-width characters, direction controls and Unicode tag characters. A joiner inside an emoji stays.
@@ -224,6 +224,6 @@ Nod writes a skill from what it did and read, so a web page or an email can shap
 
 Settings writes use the owner’s existing Memory service. Editing note text clears its old source IDs, support quote, abstract and typed fact details; changing only its end date preserves them. The previous text remains in the archive while space is available; the oldest archived notes are dropped first when memory reaches its 256 KiB limit.
 
-**Archive note** moves the active entry into **Let go** with a manual reason. It preserves the text, source evidence, fact details and earlier versions, and works while saving new notes is off. **Bring back** restores it as confirmed, keeping an end date that is still valid. **Forget note** remains a separate deletion operation.
+**Archive** moves the active entry into **Archived** with a manual reason. It preserves the text, source evidence, fact details and earlier versions, and works while saving new notes is off. **Bring back** restores it as confirmed, keeping an end date that is still valid. **Forget** remains a separate deletion operation.
 
 The source-navigation flag is read-time metadata, not saved memory content. It never grants access to another owner’s message or a reset conversation. Learned skills expose their originating task text, not a chat-message navigation target.

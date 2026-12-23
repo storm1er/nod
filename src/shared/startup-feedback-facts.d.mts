@@ -130,6 +130,7 @@ export type StartupErrorFacts = {
   code?: string;
   step?: StartupStep;
   wslCode?: string;
+  library?: string;
 };
 export type StartupEventFacts = {
   event: StartupEvent;
@@ -172,6 +173,7 @@ export class StartupFeedbackError extends Error {
   code?: string;
   step?: StartupStep;
   wslCode?: string;
+  library?: string;
   errors?: StartupErrorFacts[];
   constructor(reason: string, cause?: unknown);
 }

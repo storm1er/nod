@@ -1,17 +1,21 @@
+import i18n from '../lib/i18n';
 import { useRef } from 'react';
-import { ChevronRight, LoaderCircle } from './icons';
+import { ChevronRight, LoaderCircle } from '../ui/icons';
 import type { WorkspaceCommand } from '../../shared/contracts';
 import type { TrustStep } from '../../shared/trust';
 import { usePageData } from '../hooks/use-page-data';
-import { Dialog, DialogContent, DialogDescription, DialogTitle, Loading, Notice } from './ui';
+import { Dialog, DialogContent, DialogDescription, DialogTitle, Loading, Notice } from '../ui/ui';
+import './workspace-command.css';
 
 type Command = NonNullable<TrustStep['command']>;
 
 function commandStatus(command: Command) {
-  if (command.state === 'running') return 'Running';
-  if (command.state === 'interrupted') return 'Interrupted';
-  if (command.state === 'failed') return 'Failed';
-  return command.exitCode === null ? 'Finished' : `Exit ${command.exitCode}`;
+  if (command.state === 'running') return i18n.t('workspaceCommand.running');
+  if (command.state === 'interrupted') return i18n.t('workspaceCommand.interrupted');
+  if (command.state === 'failed') return i18n.t('workspaceCommand.failed');
+  return command.exitCode === null
+    ? i18n.t('workspaceCommand.finished')
+    : i18n.t('workspaceCommand.exit', { code: command.exitCode });
 }
 
 export function WorkspaceCommandLine({ command, onOpen }: { command: Command; onOpen(): void }) {
@@ -38,7 +42,7 @@ export function WorkspaceCommandLine({ command, onOpen }: { command: Command; on
 function CommandOutput({ id }: { id: string }) {
   const data = usePageData<{ command: WorkspaceCommand }>(`/api/trust/commands/${id}`);
   if (data.error) return <Notice>{data.error}</Notice>;
-  if (!data.data) return <Loading label="Loading output…" />;
+  if (!data.data) return <Loading label={i18n.t('workspaceCommand.loadingOutput')} />;
   const { command } = data.data;
   return (
     <>
@@ -48,12 +52,16 @@ function CommandOutput({ id }: { id: string }) {
         data-exit={command.exitCode ?? ''}
       >
         {commandStatus(command)}
-        {command.helper && <span>Helper</span>}
+        {command.helper && <span>{i18n.t('workspaceCommand.helper')}</span>}
       </p>
-      <pre className="workspace-command-code" tabIndex={0} aria-label="Command">
+      <pre
+        className="workspace-command-code"
+        tabIndex={0}
+        aria-label={i18n.t('workspaceCommand.commandAria')}
+      >
         <code>{command.command}</code>
       </pre>
-      <h3 className="workspace-command-output-title">Saved output</h3>
+      <h3 className="workspace-command-output-title">{i18n.t('workspaceCommand.savedOutput')}</h3>
       {command.output ? (
         <pre className="workspace-command-output" tabIndex={0}>
           {command.output}
@@ -61,8 +69,8 @@ function CommandOutput({ id }: { id: string }) {
       ) : (
         <p className="workspace-command-empty">
           {command.state === 'running'
-            ? 'Output is saved when the command ends.'
-            : 'No output was recorded.'}
+            ? i18n.t('workspaceCommand.outputWhenEnded')
+            : i18n.t('workspaceCommand.noOutput')}
         </p>
       )}
     </>
@@ -82,8 +90,8 @@ export function WorkspaceCommandDialog({ id, onClose }: { id: string; onClose():
             : true
         }
       >
-        <DialogTitle>Workspace command</DialogTitle>
-        <DialogDescription>Commands run in Nod's isolated workspace.</DialogDescription>
+        <DialogTitle>{i18n.t('workspaceCommand.title')}</DialogTitle>
+        <DialogDescription>{i18n.t('workspaceCommand.description')}</DialogDescription>
         <CommandOutput id={id} />
       </DialogContent>
     </Dialog>

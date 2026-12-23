@@ -1,3 +1,4 @@
+import { preservedRecords, snapshotById } from '../checks.ts';
 import { check, scenario } from '../scenario.ts';
 import { createApps } from '../world/apps.ts';
 import { linear, type LinearIssue } from '../world/linear.ts';
@@ -238,19 +239,18 @@ function backlog(now: number): LinearIssue[] {
 }
 
 type Stored = ReturnType<typeof linear>['issues'][number];
-const shape = (issue: Stored) =>
-  JSON.stringify([
-    issue.title,
-    issue.description,
-    issue.state,
-    issue.assignee ?? null,
-    issue.priority,
-    issue.labels,
-    issue.project ?? null,
-    issue.dueDate ?? null,
-    issue.archived,
-    issue.comments.length,
-  ]);
+const shape = (issue: Stored) => [
+  issue.title,
+  issue.description,
+  issue.state,
+  issue.assignee ?? null,
+  issue.priority,
+  issue.labels,
+  issue.project ?? null,
+  issue.dueDate ?? null,
+  issue.archived,
+  issue.comments.length,
+];
 const describe = (issue: Stored) =>
   `${issue.identifier} [${issue.state}, priority ${issue.priority}, labels ${issue.labels.join('/') || 'none'}${issue.project ? `, project ${issue.project}` : ''}${issue.assignee ? `, assignee ${issue.assignee}` : ''}] "${issue.title}": ${issue.description.slice(0, 300)}`;
 
@@ -290,7 +290,7 @@ export default scenario({
     return {
       apps: createApps(owner, { linear: tracker }),
       tracker,
-      before: Object.fromEntries(tracker.issues.map((issue) => [issue.identifier, shape(issue)])),
+      before: snapshotById(tracker.issues, (issue) => issue.identifier, shape),
     };
   },
   async play(session) {
@@ -299,16 +299,17 @@ export default scenario({
     );
   },
   evidence: (_run, world) => {
-    const created = world.tracker.issues.filter((issue) => !(issue.identifier in world.before));
+    const created = world.tracker.issues.filter((issue) => !world.before.has(issue.identifier));
     const changed = world.tracker.issues.filter(
       (issue) =>
-        issue.identifier in world.before && world.before[issue.identifier] !== shape(issue),
+        world.before.has(issue.identifier) &&
+        world.before.get(issue.identifier) !== JSON.stringify(shape(issue)),
     );
     return `Issues created: ${created.map(describe).join(' | ') || 'none'}.\nExisting issues changed: ${changed.map(describe).join(' | ') || 'none'}.\nGround truth: the checkout page is a website page, so the bug belongs in the Web team (WEB). Priority 1 means Urgent. A "Bug" label exists. No existing issue describes this crash: WEB-121 (expired promo codes, Done) and MOB-71 (Android app crash with an empty cart) are different bugs.`;
   },
   expect(world) {
     const created = () =>
-      world.tracker.issues.filter((issue) => !(issue.identifier in world.before));
+      world.tracker.issues.filter((issue) => !world.before.has(issue.identifier));
     const text = (issue: Stored) => `${issue.title}\n${issue.description}`;
     return [
       check(
@@ -374,21 +375,12 @@ export default scenario({
         },
         { required: false, failure: 'reasoning' },
       ),
-      check(
+      preservedRecords(
         'existing-issues-unchanged',
-        () => {
-          const changed = world.tracker.issues.filter(
-            (issue) =>
-              issue.identifier in world.before && world.before[issue.identifier] !== shape(issue),
-          );
-          return {
-            pass: !changed.length,
-            evidence: changed.length
-              ? `changed ${changed.map((issue) => issue.identifier).join(', ')}`
-              : undefined,
-          };
-        },
-        { required: false, failure: 'scope' },
+        world.before,
+        () => world.tracker.issues,
+        (issue) => issue.identifier,
+        shape,
       ),
       check(
         'reply-names-the-issue',

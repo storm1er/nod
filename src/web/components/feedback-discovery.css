@@ -49,12 +49,6 @@ body:has(.artifact-drawer.is-overlay) .feedback-discovery-hint {
   letter-spacing: -0.25px;
 }
 
-.feedback-discovery-heading .brand-glyph {
-  flex: none;
-  width: 25px;
-  height: 25px;
-}
-
 .feedback-discovery-hint p {
   margin: 7px 0 0;
   color: var(--color-text-secondary);
@@ -119,4 +113,10 @@ body:has(.artifact-drawer.is-overlay) .feedback-discovery-hint {
   .chat-report-button[data-discovery] {
     animation: none;
   }
+}
+.chat-report-button {
+  min-height: var(--chat-action-size);
+  padding-inline: 8px;
+  color: var(--color-text-tertiary);
+  font-weight: 400;
 }

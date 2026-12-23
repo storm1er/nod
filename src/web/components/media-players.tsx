@@ -1,6 +1,7 @@
 import { lazy, Suspense, useRef, type ComponentProps } from 'react';
 import { localPreviewUrl, ownedArtifactUrl } from '../lib/attachment-url';
 import type { ImagePreview } from './attachment-images';
+import './media-players.css';
 
 const AudioControls = lazy(() =>
   import('./audio-player').then((m) => ({ default: m.AudioControls })),

@@ -4,6 +4,7 @@ import { dirname } from 'node:path';
 
 const defaults = {
   locale: null,
+  language: null,
   timeZone: null,
   hourCycle: 'auto',
   quietHoursEnabled: true,
@@ -28,6 +29,16 @@ function validate(input, complete = false) {
       result.locale = locale;
     } catch {
       throw new Error('Choose a valid region.');
+    }
+  }
+  if (Object.hasOwn(result, 'language') && result.language !== null) {
+    try {
+      if (typeof result.language !== 'string' || result.language.length > 35) throw new Error();
+      const [locale] = Intl.getCanonicalLocales(result.language.trim());
+      if (!locale || !Intl.DateTimeFormat.supportedLocalesOf(locale).length) throw new Error();
+      result.language = locale;
+    } catch {
+      throw new Error('Choose a supported language.');
     }
   }
   if (Object.hasOwn(result, 'timeZone') && result.timeZone !== null) {

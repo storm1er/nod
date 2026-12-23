@@ -23,6 +23,7 @@ on:
       - 'pnpm-workspace.yaml'
       - 'tsconfig.json'
       - 'vite.config.ts'
+      - 'scripts/css-imports.mjs'
       - 'patches/**'
       - 'src/providers/docker/**'
       - 'src/providers/container-browser/**'

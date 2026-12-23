@@ -1,4 +1,5 @@
 import './n8n-canvas.css';
+import { useTranslation } from 'react-i18next';
 import {
   useCallback,
   useEffect,
@@ -34,11 +35,12 @@ import {
   Wrench,
   X,
   type IconComponent,
-} from './icons';
+} from '../ui/icons';
 import { formatNumber } from '../lib/date-format';
 import { safeMessageLink } from '../lib/message-links';
 import { CodeView } from './attachment-code';
-import { Button } from './ui';
+import { Button } from '../ui/ui';
+import './n8n-canvas.css';
 
 type Category = 'trigger' | 'ai' | 'flow' | 'code' | 'http' | 'other';
 type WorkflowNode = {
@@ -344,6 +346,7 @@ function edgePath(connection: Connection, boxes: Map<string, Box>) {
 }
 
 function Canvas({ workflow }: { workflow: Workflow }) {
+  const { t } = useTranslation('common');
   const id = `n8n-${useId().replace(/[^\w-]/g, '')}`;
   const frame = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
@@ -723,8 +726,8 @@ function Canvas({ workflow }: { workflow: Workflow }) {
         <Button
           variant="outline"
           size="icon"
-          aria-label="Fit to view"
-          title="Fit to view"
+          aria-label={t('canvas.fitView')}
+          title={t('canvas.fitView')}
           shortcut="0"
           onClick={() => fit(true)}
         >
@@ -737,7 +740,7 @@ function Canvas({ workflow }: { workflow: Workflow }) {
             render={<a href={workflow.url} target="_blank" rel="noopener noreferrer" />}
           >
             <ExternalLink size={16} aria-hidden="true" />
-            Open in n8n
+            {t('canvas.openIn')}
           </Button>
         )}
       </div>
@@ -754,8 +757,8 @@ function Canvas({ workflow }: { workflow: Workflow }) {
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Close details"
-              title="Close"
+              aria-label={t('canvas.closeDetails')}
+              title={t('close')}
               shortcut="Esc"
               onClick={close}
             >

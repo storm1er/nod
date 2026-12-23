@@ -4,7 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { packager } from '@electron/packager';
 import { assetHash } from '../runtime/assets.mjs';
-import { missingWindowsDatabaseFiles } from '../runtime/database.mjs';
+import { windowsDatabaseLibraries, windowsSystemLibraries } from '../runtime/database.mjs';
 import { copyBundleSource, copyEngineDependencies } from './engine-dependencies.mjs';
 import { buildDesktopUI } from './build-ui.mjs';
 import { copyPostgres, copyWindowsRuntime } from './postgres-binaries.mjs';
@@ -53,11 +53,29 @@ await copyEngineSource({ root, target: engine, platform: 'win32' });
 await copyEngineDependencies({ root, target: engine, platform: 'win32', arch: 'x64' });
 await copyPostgres({ target: engine, platform: 'win32', arch: 'x64' });
 const visualRuntime = await copyWindowsRuntime(engine);
-const missingPostgresFiles = await missingWindowsDatabaseFiles(join(engine, 'postgres/bin'));
-if (missingPostgresFiles.length)
+const windowsLibraries = await windowsSystemLibraries(
+  join(process.env.SystemRoot || 'C:\\Windows', 'System32'),
+);
+for (const name of windowsLibraries)
+  if (/^(?:vcruntime|msvcp|concrt|vccorlib|vcomp)\d/.test(name)) windowsLibraries.delete(name);
+const postgresLibraries = await windowsDatabaseLibraries(
+  join(engine, 'postgres/bin'),
+  windowsLibraries,
+);
+if (postgresLibraries.missing.length)
   throw new Error(
-    `The Windows build is missing required PostgreSQL files: ${missingPostgresFiles.join(', ')}.`,
+    `The Windows build is missing libraries that PostgreSQL loads: ${postgresLibraries.missing.join(', ')}.`,
   );
+const postgresFiles = join(stage, 'postgres-files.nsh');
+await writeFile(
+  postgresFiles,
+  postgresLibraries.files
+    .map(
+      (file) =>
+        `IfFileExists "$INSTDIR\\resources\\engine\\postgres\\bin\\${file}" 0 install_failed\n`,
+    )
+    .join(''),
+);
 console.log('Windows engine files prepared.');
 for (const path of ['main', 'preload'])
   await copyBundleSource(join(root, 'desktop', path), join(source, path));
@@ -133,6 +151,7 @@ await run(
     `/DOUTPUT=${installer}`,
     `/DVERSION=${configuration.version}`,
     `/DICON=${join(root, 'desktop/assets/nod.ico')}`,
+    `/DPOSTGRES_FILES=${postgresFiles}`,
     ...(signed
       ? [
           `/DNODE=${process.execPath}`,

@@ -244,16 +244,6 @@
     opacity: 0;
   }
 }
-.ob-rise {
-  transition:
-    opacity 220ms var(--ease-enter) var(--rise-delay, 0ms),
-    transform 300ms var(--ease-reveal) var(--rise-delay, 0ms);
-}
-.ob-rise[data-show='false'] {
-  opacity: 0;
-  transform: var(--rise-from, translateY(14px));
-  pointer-events: none;
-}
 .ob-footer {
   position: fixed;
   bottom: 0;

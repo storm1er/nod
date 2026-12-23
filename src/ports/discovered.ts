@@ -56,7 +56,14 @@ export interface DiscoveredOAuthTokens {
 export interface DiscoveredOAuthServerMetadata {
   issuer: string;
   authorization_response_iss_parameter_supported?: boolean;
+  revocation_endpoint?: string;
+  revocation_endpoint_auth_methods_supported?: string[];
 }
+
+export type DiscoveredRevocationStatus = 'revoked' | 'unsupported' | 'failed';
+
+export type DiscoveredRevocationResult =
+  { status: 'revoked' } | { status: 'unsupported' } | { status: 'failed'; reason: string };
 
 export interface DiscoveredOAuthDiscovery {
   authorizationServerUrl: string;
@@ -105,4 +112,9 @@ export interface DiscoveredOAuth {
     saved: DiscoveredOAuthState,
     signal?: AbortSignal,
   ): Promise<DiscoveredOAuthState>;
+  revoke?(
+    endpoint: string,
+    saved: DiscoveredOAuthState,
+    signal?: AbortSignal,
+  ): Promise<DiscoveredRevocationResult>;
 }

@@ -22,6 +22,7 @@ import {
   type ModelSelection,
 } from '../../shared/models.ts';
 import type { MemoryCurator } from '../../ports/memory-curator.ts';
+import { modelFailureReason } from '../../shared/model-quota.ts';
 import { agentModels, memoryModels } from '../../shared/model-defaults.ts';
 import { piUsageMetrics } from './usage.ts';
 import { capturePiModelCall, piModelTrace } from './traces.ts';
@@ -504,7 +505,13 @@ export function createPiMemoryCurator(options: {
         const status = [...(reply.errorMessage ?? '').matchAll(/\(HTTP (\d{3})\)/g)].at(-1)?.[1];
         throw Object.assign(
           new Error(`${label} Task: ${task}. Model: ${model.provider}/${model.id}.${detail}`),
-          { movesOn: failedBeforeAnswer(reply, requestFacts?.(reply)?.requestPhase) },
+          {
+            movesOn: failedBeforeAnswer(reply, requestFacts?.(reply)?.requestPhase),
+            providerModel: `${model.provider}/${model.id}`,
+            ...(reply.stopReason === 'error' && reply.errorMessage
+              ? { providerReason: modelFailureReason(reply.errorMessage) }
+              : {}),
+          },
           status
             ? {
                 providerStatus: Number(status),

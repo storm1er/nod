@@ -1,5 +1,6 @@
 import type { PostHog } from 'posthog-node';
 import type { ProductAnalytics } from '../../ports/analytics.ts';
+import { boundedNetworkFailure, logFailure } from '../../ports/failure-log.ts';
 import { posthogConfig } from '../../shared/analytics.ts';
 
 let posthogModule: Promise<typeof import('posthog-node')> | undefined;
@@ -107,12 +108,13 @@ export function createPostHogAnalytics(): ProductAnalytics {
       if (closing || signal.aborted || !input.distinctId || !Object.keys(input.properties).length)
         return Promise.resolve(false);
       const operation = (async () => {
+        const timeout = AbortSignal.timeout(3_000);
         try {
           const response = await fetch(`${posthogConfig.host}/i/v0/e/`, {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             redirect: 'error',
-            signal: AbortSignal.any([signal, AbortSignal.timeout(3_000)]),
+            signal: AbortSignal.any([signal, timeout]),
             body: JSON.stringify({
               api_key: posthogConfig.key,
               event: '$set',
@@ -126,10 +128,24 @@ export function createPostHogAnalytics(): ProductAnalytics {
           });
           if (response.status !== 200) {
             void response.body?.cancel().catch(() => {});
+            if (!signal.aborted)
+              logFailure(
+                'analytics_person_properties_failed',
+                { name: 'HttpStatusError', status: response.status },
+                { reason: 'http_status', status: response.status },
+              );
             return false;
           }
           const body: unknown = await response.json();
-          if (!body || typeof body !== 'object' || Array.isArray(body)) return false;
+          if (!body || typeof body !== 'object' || Array.isArray(body)) {
+            if (!signal.aborted)
+              logFailure(
+                'analytics_person_properties_failed',
+                { name: 'InvalidResponseError' },
+                { reason: 'invalid_response' },
+              );
+            return false;
+          }
           const result = body as Record<string, unknown>;
           const limited = result.quota_limited;
           const quotaAvailable =
@@ -137,8 +153,19 @@ export function createPostHogAnalytics(): ProductAnalytics {
             limited === '' ||
             (Array.isArray(limited) && limited.length === 0) ||
             (typeof limited === 'object' && Object.keys(limited).length === 0);
-          return result.status === 'Ok' && quotaAvailable && !signal.aborted;
-        } catch {
+          const accepted = result.status === 'Ok' && quotaAvailable;
+          if (!accepted && !signal.aborted)
+            logFailure(
+              'analytics_person_properties_failed',
+              { name: 'InvalidResponseError' },
+              { reason: quotaAvailable ? 'invalid_response' : 'quota_limited' },
+            );
+          return accepted && !signal.aborted;
+        } catch (error) {
+          if (!signal.aborted) {
+            const failure = boundedNetworkFailure(error, timeout.aborted);
+            logFailure('analytics_person_properties_failed', failure.error, failure.context);
+          }
           return false;
         }
       })();

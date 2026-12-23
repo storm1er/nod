@@ -1,7 +1,8 @@
-import { Tooltip } from './tooltip';
+import i18n from '../lib/i18n';
+import { Tooltip } from '../ui/tooltip';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Globe2, KeyRound, Link2 } from './icons';
+import { Globe2, KeyRound, Link2 } from '../ui/icons';
 import type { AppSetupStatus } from '../../shared/contracts';
 import { api, ApiError } from '../lib/api';
 import { appConnectionAnalytics, captureAnalytics } from '../lib/analytics';
@@ -11,7 +12,7 @@ import { desktopLinksAvailable, openConnection } from '../lib/desktop';
 import { AppConnectionDialog, type AppSignIn } from './app-connection-dialog';
 import { ServiceLogo } from './service-logo';
 import { usePrivateEntry } from './private-entry';
-import { Button } from './ui';
+import { Button } from '../ui/ui';
 
 const AppDiscoveryDialog = lazy(() =>
   import('./app-discovery-dialog').then((m) => ({ default: m.AppDiscoveryDialog })),
@@ -174,13 +175,18 @@ function SetupAction({
           data-setup={setup}
           className="setup-app-action"
           disabled={app?.available === false}
-          aria-label={`${app?.available === false ? 'Expired' : 'Connect'} ${app?.name ?? label.replace(/^Connect\s+/i, '')}`}
+          aria-label={i18n.t('common:presentation.connectAria', {
+            action: i18n.t(
+              app?.available === false ? 'settings:apps.expired' : 'settings:apps.connect',
+            ),
+            name: app?.name ?? label.replace(/^Connect\s+/i, ''),
+          })}
           onClick={(event) => {
             captureAnalytics('setup_link_clicked', { setup });
             onConnect(href, event.currentTarget);
           }}
         >
-          {app?.available === false ? 'Expired' : 'Connect'}
+          {i18n.t(app?.available === false ? 'settings:apps.expired' : 'settings:apps.connect')}
         </Button>
       </div>
     );
@@ -301,14 +307,14 @@ export function SetupActions({
     try {
       if (popup) {
         popup.opener = null;
-        popup.document.title = 'Connect to Nod';
-        popup.document.body.textContent = 'Preparing secure sign-in…';
+        popup.document.title = i18n.t('settings:apps.connectToNod');
+        popup.document.body.textContent = i18n.t('settings:apps.preparingSignIn');
       }
     } catch {}
     const previous = apps.get(href);
     setSignIn({
       service: previous?.slug ?? '',
-      name: previous?.name ?? 'app',
+      name: previous?.name ?? i18n.t('settings:apps.appFallback'),
       logoUrl: previous?.logoUrl,
       url: href,
       opened: opened.current.has(href),
@@ -336,7 +342,7 @@ export function SetupActions({
         }
         const app = result.apps.get(href);
         if (!app || app.available === false) {
-          fail(app?.error ?? 'This sign-in link is no longer available. Ask Nod to connect again.');
+          fail(app?.error ?? i18n.t('settings:apps.linkUnavailable'));
           return;
         }
         if (app.pairingConfirmed === true) {
@@ -350,7 +356,7 @@ export function SetupActions({
         if (!current()) return;
       }
       if (Date.now() >= deadline) {
-        fail('The sign-in link expired. Ask Nod to connect again.');
+        fail(i18n.t('settings:apps.linkExpired'));
         return;
       }
       timer.current = window.setTimeout(() => void check(), 5000);
@@ -367,7 +373,7 @@ export function SetupActions({
       const app = result.apps.get(href);
       if (!app || app.available === false) {
         popup?.close();
-        fail(app?.error ?? 'This sign-in link could not be opened. Ask Nod to connect again.');
+        fail(app?.error ?? i18n.t('settings:apps.linkNotOpened'));
         return;
       }
       const pairingConfirmed = app.pairingConfirmed === true;
@@ -430,7 +436,7 @@ export function SetupActions({
     } catch {
       popup?.close();
       if (!current()) return;
-      fail('This sign-in link could not be opened. Ask Nod to connect again.');
+      fail(i18n.t('settings:apps.linkNotOpened'));
     }
   }
   const pending = actions.filter(

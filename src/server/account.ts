@@ -1,6 +1,11 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import type { AccountUpdate, AccountUser, SessionResponse } from '../shared/account.ts';
+import type {
+  AccountUpdate,
+  AccountUser,
+  SessionResponse,
+  ToolOutputRetentionDays,
+} from '../shared/account.ts';
 import { logFailure } from '../ports/failure-log.ts';
 import type { AppState } from '../shared/contracts.ts';
 import type { AccountStore } from './account-store.ts';
@@ -35,6 +40,9 @@ const accountUpdate = z
     teamBotsNotified: z.literal(true).optional(),
     teamBotsDismissed: z.literal(true).optional(),
     botsIntroSeen: z.literal(true).optional(),
+    toolOutputRetentionDays: z
+      .union([z.literal(0), z.literal(7), z.literal(30), z.literal(90)])
+      .optional(),
   })
   .strict();
 
@@ -49,6 +57,7 @@ export function createAccountSession(options: {
   onboardingMissing?(): Promise<'brain' | 'email' | null>;
   traces?: boolean;
   onTraces?(enabled: boolean): void;
+  onToolOutputRetention?(days: ToolOutputRetentionDays): void;
   updatesEmail?: boolean;
   usageContext?(): Promise<AccountUsageContext>;
 }) {
@@ -118,6 +127,8 @@ export function createAccountSession(options: {
         if (accountVersion === version) {
           applyConsent(consent);
           options.onTraces?.(account.traces);
+          if (input.toolOutputRetentionDays !== undefined)
+            options.onToolOutputRetention?.(account.toolOutputRetentionDays);
         }
         captureSettingChanges(capture, 'owner', before, account, {
           theme: 'theme',
@@ -148,6 +159,7 @@ export function createAccountSession(options: {
       if (accountVersion !== version || pending) continue;
       return {
         user,
+        ...(options.analytics?.distinctId ? { analyticsId: options.analytics.distinctId } : {}),
         settings: {
           theme: account.theme,
           onboardingCompleted: account.onboardingCompleted,
@@ -157,6 +169,7 @@ export function createAccountSession(options: {
           teamBotsNotified: account.teamBotsNotified,
           teamBotsDismissed: account.teamBotsDismissed,
           botsIntroSeen: account.botsIntroSeen,
+          toolOutputRetentionDays: account.toolOutputRetentionDays,
         },
         capabilities: {
           developer: Boolean(options.developerIds?.has(owner)),

@@ -1,17 +1,61 @@
+import type { TFunction } from 'i18next';
 import type { WorkspaceCommand } from './contracts.ts';
 
 export type TrustSource = 'chat' | 'task' | 'started' | 'schedule' | 'event' | 'check' | 'resume';
-
-export interface TrustOutside {
-  kind: 'email' | 'memory' | 'style' | 'ideas' | 'other';
-  costUsd: number;
-}
 
 export type TrustBecause =
   | { kind: 'message'; text: string; whole?: true }
   | { kind: 'schedule' | 'standing' | 'rule'; text: string }
   | { kind: 'approved' }
   | { kind: 'scheduleApproval' };
+
+export const askReasons = [
+  'unrequested',
+  'rule',
+  'background',
+  'schedule',
+  'check_failed',
+  'answer_rejected',
+] as const;
+export type AskReason = (typeof askReasons)[number];
+
+export const trustErrorClasses = [
+  'Error',
+  'TypeError',
+  'SyntaxError',
+  'RangeError',
+  'TimeoutError',
+  'AbortError',
+  'ModelServiceError',
+] as const;
+export type TrustErrorClass = (typeof trustErrorClasses)[number];
+
+export const trustFailureCodes = [
+  'decision_transport',
+  'decision_http',
+  'decision_response',
+  'decision_json',
+  'decision_validation',
+  'spending_limit',
+] as const;
+export type TrustFailureCode = (typeof trustFailureCodes)[number];
+
+export const trustRejections = [
+  'no_answer',
+  'previous_instruction_unavailable',
+  'missing_source',
+  'invalid_source',
+  'out_of_range',
+  'not_authorizable',
+  'read_disallowed',
+  'source_unavailable',
+  'replacement_requires_message',
+] as const;
+export type TrustRejection = (typeof trustRejections)[number];
+
+export type TrustCheck =
+  | { errorClass: TrustErrorClass; status?: number; code?: TrustFailureCode }
+  | { rejection: TrustRejection };
 
 export interface TrustAction {
   label: string;
@@ -38,7 +82,13 @@ export function actionText(action: Pick<TrustAction, 'label' | 'target'>) {
   return action.target ? `${action.label} · ${action.target}` : action.label;
 }
 
-export function becauseText(reason: TrustBecause) {
+export function becauseText(reason: TrustBecause, t?: TFunction<'common'>) {
+  if (t) {
+    if (reason.kind === 'approved') return t('trustBecause.approved');
+    if (reason.kind === 'scheduleApproval') return t('trustBecause.scheduleApproval');
+    if (reason.kind === 'message' && reason.whole) return t('trustBecause.messageWhole');
+    return t(`trustBecause.${reason.kind}`, { quote: `“${reason.text}”` });
+  }
   if (reason.kind === 'approved') return 'You approved it';
   if (reason.kind === 'scheduleApproval') return 'You approved this schedule';
   if (reason.kind === 'message' && reason.whole) return 'You asked for it';
@@ -87,10 +137,15 @@ export interface TrustView extends TrustPage {
     daily: number[];
     unpriced: boolean;
     planUsage: boolean;
-    backgroundUsd: number;
-    outside: TrustOutside[];
+    proactiveUsd: number;
   };
   limit: { monthlyUsd: number; reached: boolean } | null;
   taskUsd: number | null;
-  preparation?: { monthlyUsd: number; spentUsd: number; reservedUsd?: number; reached: boolean };
+  preparation?: {
+    monthlyUsd: number;
+    spentUsd: number;
+    reservedUsd?: number;
+    reached: boolean;
+    exhausted: boolean;
+  };
 }

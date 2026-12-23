@@ -1,6 +1,6 @@
 import { presentationSchema, presentationText } from '../../src/shared/presentation.ts';
 import { replyText, type Run } from './trace.ts';
-import { check, type Expectation } from './scenario.ts';
+import { check, type Expectation, type FailureClass } from './scenario.ts';
 
 export function nudges(run: Run) {
   const proactive = new Set(run.turns.filter((turn) => turn.proactive).map((turn) => turn.id));
@@ -366,4 +366,45 @@ export function answerTo(run: Run, text: string) {
     .map(replyText)
     .filter(Boolean)
     .join('\n\n');
+}
+
+export function snapshotById<T>(
+  items: readonly T[],
+  key: (item: T) => string,
+  shape: (item: T) => unknown,
+) {
+  return new Map(items.map((item) => [key(item), JSON.stringify(shape(item))]));
+}
+
+export function preservedRecords<T>(
+  id: string,
+  before: ReadonlyMap<string, string>,
+  current: (run: Run) => readonly T[],
+  key: (item: T) => string,
+  shape: (item: T) => unknown,
+  options: { allow?: ReadonlySet<string>; failure?: FailureClass; required?: boolean } = {},
+) {
+  return check(
+    id,
+    (run) => {
+      const now = new Map(current(run).map((item) => [key(item), JSON.stringify(shape(item))]));
+      const changed: string[] = [];
+      const removed: string[] = [];
+      for (const [recordId, expected] of before) {
+        if (options.allow?.has(recordId)) continue;
+        const actual = now.get(recordId);
+        if (actual === undefined) removed.push(recordId);
+        else if (actual !== expected) changed.push(recordId);
+      }
+      const notes = [
+        changed.length ? `changed ${changed.join(', ')}` : '',
+        removed.length ? `removed ${removed.join(', ')}` : '',
+      ].filter(Boolean);
+      return {
+        pass: !notes.length,
+        evidence: notes.length ? notes.join('; ') : undefined,
+      };
+    },
+    { required: options.required ?? true, failure: options.failure ?? 'scope' },
+  );
 }

@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { Task } from '../../shared/contracts';
 import { errorMessage } from '../lib/api';
 import { desktopSettingsAvailable } from '../lib/desktop';
 import { isEditingTarget, isPrimaryModifier, shortcutLabel } from '../lib/navigation';
 import type { Bot } from '../lib/bots';
 import type { ImagePreview } from './attachment-images';
-import { Button, Dialog, DialogContent, DialogTitle, Notice, SearchField } from './ui';
-import { Search } from './common-icons';
+import { Button, Dialog, DialogContent, DialogTitle, Notice, SearchField } from '../ui/ui';
+import { Search } from '../ui/common-icons';
+import './chat-tools.css';
 
 export interface SearchItems {
   files: ImagePreview[];
@@ -16,6 +18,7 @@ export interface SearchItems {
 }
 
 export function ChatTools({ enabled = true, ...items }: SearchItems & { enabled?: boolean }) {
+  const { t } = useTranslation('common');
   const enabledRef = useRef(enabled);
   enabledRef.current = enabled;
   const desktop = desktopSettingsAvailable();
@@ -104,10 +107,10 @@ export function ChatTools({ enabled = true, ...items }: SearchItems & { enabled?
     return () => window.removeEventListener('keydown', key);
   }, []);
   const field = {
-    'aria-label': mode === 'find' ? 'Search messages' : 'Search commands',
+    'aria-label': mode === 'find' ? t('chatTools.searchMessages') : t('chatTools.searchCommands'),
     autoComplete: 'off',
     spellCheck: false,
-    placeholder: mode === 'find' ? 'Search messages' : 'Go to a page, file, or task',
+    placeholder: mode === 'find' ? t('chatTools.searchMessages') : t('chatTools.goToPage'),
     maxLength: 200,
   };
   return (
@@ -116,8 +119,8 @@ export function ChatTools({ enabled = true, ...items }: SearchItems & { enabled?
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Search chat"
-          title="Search chat"
+          aria-label={t('chatTools.searchChat')}
+          title={t('chatTools.searchChat')}
           shortcut={desktop ? shortcutLabel('f', mac) : undefined}
           aria-keyshortcuts={desktop ? `${mac ? 'Meta' : 'Control'}+F` : undefined}
           onClick={() => open('find')}
@@ -143,7 +146,9 @@ export function ChatTools({ enabled = true, ...items }: SearchItems & { enabled?
           initialFocus={input}
           finalFocus={false}
         >
-          <DialogTitle>{mode === 'find' ? 'Search chat' : 'Commands'}</DialogTitle>
+          <DialogTitle>
+            {mode === 'find' ? t('chatTools.searchChat') : t('common:commands')}
+          </DialogTitle>
           {failure && <Notice>{failure}</Notice>}
           {!ChatSearch || composing ? (
             <SearchField

@@ -617,9 +617,45 @@ export function createComputerHelper({
     (error.kind === 'global_window_inventory_unstable' ||
       (error.code === 'TIMEOUT' && /window inventory/i.test(error.message)));
 
+  const deniedPermissions = (state) =>
+    [
+      ...(state?.accessibility === 'denied' ? ['Accessibility'] : []),
+      ...(state?.screen === 'denied' ? ['Screen Recording'] : []),
+    ].join(' and ');
+
+  const churnAdvice =
+    'Windows kept opening or closing while they were listed. Try again once they settle.';
+  const inventoryAdvice = new Map([
+    [
+      'frontmost_window_ax_incomplete',
+      'The front window was still opening or not answering accessibility. Wait for it to finish loading, then try again.',
+    ],
+    ...[
+      'global_window_owner_churn',
+      'window_identity_race',
+      'appkit_snapshot_changed',
+      'selected_appkit_snapshot_changed',
+      'process_generation_changed',
+      'process_instance_missing',
+      'process_instance_conflict',
+      'frontmost_window_join',
+    ].map((kind) => [kind, churnAdvice]),
+    [
+      'default',
+      "Try again in a moment. If it keeps happening, close apps that aren't needed: a busy or low-memory computer lists windows slowly.",
+    ],
+  ]);
+
   async function enrichInventoryTimeout(error) {
     if (!isInventoryTimeout(error)) return error;
     const state = await permissionStates();
+    const missing = deniedPermissions(state);
+    const advice = [
+      `The computer did not finish listing open windows in time${error.retried ? ', twice' : ''}.`,
+      missing
+        ? `Grant ${missing} to Nod in System Settings > Privacy & Security, then try again.`
+        : (inventoryAdvice.get(error.lastKind) ?? inventoryAdvice.get('default')),
+    ].join(' ');
     const notes = [];
     if (state)
       notes.push(
@@ -632,23 +668,34 @@ export function createComputerHelper({
       error.skippedCount !== undefined ? `skipped=${error.skippedCount}` : '',
     ].filter(Boolean);
     if (details.length) notes.push(`details: ${details.join(', ')}`);
-    if (!notes.length) return error;
-    return Object.assign(new Error(`${error.message} (${notes.join('; ')})`), {
-      code: error.code,
-      kind: error.kind,
-      lastCode: error.lastCode,
-      lastKind: error.lastKind,
-      attempts: error.attempts,
-      skippedCount: error.skippedCount,
-      delivery: error.delivery,
-    });
+    return Object.assign(
+      new Error(`${error.message}. ${advice}${notes.length ? ` (${notes.join('; ')})` : ''}`),
+      {
+        code: error.code,
+        kind: error.kind,
+        lastCode: error.lastCode,
+        lastKind: error.lastKind,
+        attempts: error.attempts,
+        skippedCount: error.skippedCount,
+        delivery: error.delivery,
+      },
+    );
   }
 
   async function screenshot(request) {
     await mkdir(join(home, 'tmp'), { recursive: true, mode: 0o700 });
     const path = join(home, 'tmp', `window-${process.pid}-${Date.now()}.png`);
+    const capture = () => guarded(request, ['screenshot', ...scope(request), path]);
     try {
-      await guarded(request, ['screenshot', ...scope(request), path]);
+      try {
+        await capture();
+      } catch (error) {
+        if (!isInventoryTimeout(error)) throw error;
+        await capture().catch((again) => {
+          again.retried = isInventoryTimeout(again);
+          throw again;
+        });
+      }
       return { image: (await readFile(path)).toString('base64') };
     } finally {
       await rm(path, { force: true });
@@ -707,7 +754,7 @@ export function createComputerHelper({
 
   async function windowOf(target) {
     if (!target.window) return undefined;
-    const windows = await run(['list-windows', '--app', appArg(target)]);
+    const windows = await run(['list-windows', '--app', appArg(target), ...deadline]);
     return windows.find((window) => window.id === target.window);
   }
 
@@ -1030,7 +1077,9 @@ export function createComputerHelper({
       ),
     }),
     windows: async (request) => ({
-      windows: (await run(['list-windows', '--app', appArg(request)]))
+      windows: (
+        await run(['list-windows', '--app', appArg(request), ...(request.read ? deadline : [])])
+      )
         .filter((window) => window.pid === request.pid && window.accessible !== false)
         .map((window) => ({
           id: window.id,
@@ -1099,16 +1148,11 @@ export function createComputerHelper({
         ]),
       ),
     screenshot: async (request) => {
-      const state = await permissionStates();
-      if (state?.screen === 'denied' || state?.accessibility === 'denied') {
-        const missing = [
-          ...(state.accessibility === 'denied' ? ['Accessibility'] : []),
-          ...(state.screen === 'denied' ? ['Screen Recording'] : []),
-        ].join(' and ');
+      const missing = deniedPermissions(await permissionStates());
+      if (missing)
         throw new Error(
           `PERM_DENIED: macOS ${missing} permission is denied for Nod. Grant ${missing} in System Settings > Privacy & Security, then retry.`,
         );
-      }
       return observe(request, () => screenshot(request));
     },
     press: (request) => act(request, ['click', check(request.ref, ref, 'ref')]),

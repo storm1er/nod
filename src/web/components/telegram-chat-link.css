@@ -12,11 +12,6 @@
   text-decoration: none;
   vertical-align: middle;
 }
-.telegram-chat-link .service-logo {
-  flex: none;
-  margin: 0;
-  border-radius: 0;
-}
 .telegram-chat-name {
   flex: 1;
   text-align: left;

@@ -1,8 +1,9 @@
 import type { DecisionModel, DecisionQuestion } from '../ports/decisions.ts';
 import type { MemoryCurator } from '../ports/memory-curator.ts';
-import type { MailCheck } from './integration-result.ts';
-import { spendingLimitReached } from './ledger.ts';
+import type { Mail, MailCheck } from './integration-result.ts';
+import { limitReachedText, spendingLimitReached } from './ledger.ts';
 import { logFailure } from './failure-log.ts';
+import { secretTextSpans } from './redaction.ts';
 
 const decisionFailures: Record<string, string> = {
   decision_http: 'the check model request failed',
@@ -11,6 +12,76 @@ const decisionFailures: Record<string, string> = {
   decision_json: 'the check model returned invalid JSON',
   decision_validation: 'the check model returned an invalid response',
 };
+
+const words = (text: string) => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+
+const unescape = (text: string) =>
+  text.replace(/\\(u[\da-fA-F]{4}|[bfnrt"'\\/])/g, (_, escape: string) =>
+    escape.length === 5
+      ? String.fromCharCode(parseInt(escape.slice(1), 16))
+      : 'bfnrt'.includes(escape)
+        ? ' '
+        : escape,
+  );
+const unescapeAll = (text: string) => {
+  let current = text;
+  for (let next = unescape(current); next !== current; next = unescape(current)) current = next;
+  return current;
+};
+const flatten = (text: string) => text.replace(/[\p{Cc}\s]+/gu, ' ').trim();
+const maskPattern = (text: string, pattern: RegExp, masked: boolean[]) => {
+  for (const match of text.matchAll(pattern)) {
+    const start = match.index;
+    if (start !== undefined) masked.fill(true, start, start + match[0].length);
+  }
+};
+const maskOwnedWords = (source: string, owned: Set<string>, masked: boolean[]) => {
+  for (const match of source.matchAll(/[\p{L}\p{N}]*(?:\\+[\p{L}\p{N}]+)+|[\p{L}\p{N}]+/gu)) {
+    const start = match.index;
+    if (start === undefined) continue;
+    const token = match[0];
+    const candidates = token.includes('\\')
+      ? [...words(token), ...words(unescapeAll(token))]
+      : [token.toLowerCase()];
+    if (candidates.some((word) => owned.has(word))) masked.fill(true, start, start + token.length);
+  }
+};
+
+function providerSaid(value: unknown, email: Mail, known: Set<string>) {
+  if (typeof value !== 'string') return undefined;
+  const decoded = flatten(unescape(value));
+  const text = decoded.length > 600 ? decoded.slice(0, 601).replace(/\S+$/, '') : decoded;
+  const raw = flatten([email.from, email.subject, email.text].join('\n')).toLowerCase();
+  const decodedRaw = flatten(unescape(raw));
+  const content = `${raw}\n${decodedRaw}\n${flatten(unescapeAll(decodedRaw))}`;
+  const owned = new Set(words(content).filter((word) => !known.has(word)));
+  const masked = Array<boolean>(text.length).fill(false);
+  const lower = text.toLowerCase();
+  for (let at = 0; at + 12 <= text.length; at++)
+    if (content.includes(lower.slice(at, at + 12))) masked.fill(true, at, at + 12);
+  for (const span of secretTextSpans(text)) masked.fill(true, span.start, span.end);
+  maskPattern(
+    text,
+    /(?:\\+(?:u[\da-fA-F]{4}|[bfnrt])(?:[a-z][\w+.-]*:\/\/|www\.)|\b(?:[a-z][\w+.-]*:\/\/|www\.))\S+/gi,
+    masked,
+  );
+  maskPattern(text, /[^\s@"'<>()]+@[^\s@"'<>()]+/g, masked);
+  maskPattern(text, /\b(?=[\w-]*\d)[\w-]{16,}\b|\d{4,}/g, masked);
+  const unmasked = text.replace(/[\s\S]/g, (character, at: number) =>
+    masked[at] ? ' ' : character,
+  );
+  for (const span of secretTextSpans(unmasked)) masked.fill(true, span.start, span.end);
+  maskOwnedWords(text, owned, masked);
+  maskOwnedWords(unmasked, owned, masked);
+  const said = text
+    .replace(/\S/gu, (character, at: number) => (masked[at] ? '\0' : character))
+    .replace(/\0(?:\s*\0)*/g, '[redacted]')
+    .replace(/(?:\[redacted\][^\w[]*){2,}/g, '[redacted] ')
+    .replaceAll('"', "'")
+    .trim();
+  if (!said.replace(/\[redacted\]/g, '').replace(/\W/g, '')) return undefined;
+  return said.length > 200 ? `${said.slice(0, 200).replace(/\[[^\]]*$/, '')}…` : said;
+}
 
 export function createMailCheck({
   curator,
@@ -36,6 +107,13 @@ export function createMailCheck({
       },
     ],
   };
+  const known = new Set(
+    words(
+      [accessInstructions, ...accessQuestion.choices.map(({ description }) => description)].join(
+        ' ',
+      ),
+    ),
+  );
   const slots = 6;
   let checking = 0;
   const expired = Symbol('mail check limit');
@@ -135,7 +213,7 @@ export function createMailCheck({
           }
           if (read.signal.aborted) return stopped;
           if (error instanceof Error && error.message === spendingLimitReached)
-            return spendingLimitReached;
+            return limitReachedText();
           const status =
             (error as { status?: unknown })?.status ??
             (error as { providerStatus?: unknown })?.providerStatus;
@@ -155,7 +233,18 @@ export function createMailCheck({
               ...(httpStatus === undefined ? {} : { status: httpStatus }),
             }),
           );
-          return `${decisionFailures[code] ?? 'the check model request failed'}${httpStatus === undefined ? '' : ` (HTTP ${httpStatus})`}`;
+          const model = (error as { providerModel?: unknown })?.providerModel;
+          const said = providerSaid(
+            (error as { providerReason?: unknown })?.providerReason,
+            email,
+            known,
+          );
+          const details = [
+            httpStatus === undefined ? undefined : `HTTP ${httpStatus}`,
+            typeof model === 'string' && /^[\w.:/~-]{1,120}$/.test(model) ? model : undefined,
+            said === undefined ? undefined : `the provider said "${said}"`,
+          ].filter(Boolean);
+          return `${decisionFailures[code] ?? 'the check model request failed'}${details.length ? ` (${details.join(', ')})` : ''}`;
         }
       }),
     );

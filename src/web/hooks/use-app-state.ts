@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import i18n from '../lib/i18n';
 import type { Activity, AppState } from '../../shared/contracts';
 import { api, errorMessage, post } from '../lib/api';
 import { initialStreamState, streamReducer, type StreamDelta } from '../lib/streams';
@@ -114,7 +115,7 @@ export function useAppState(accountId?: string) {
         if (active.current && !controller.signal.aborted && version === requestVersion.current)
           setError(
             signal.aborted && signal.reason?.name === 'TimeoutError'
-              ? 'The chat update did not finish within 15 seconds.'
+              ? i18n.t('appState.chatTimeout')
               : errorMessage(cause),
           );
       } finally {
@@ -136,7 +137,7 @@ export function useAppState(accountId?: string) {
           ...(forget ? { forget } : {}),
         });
         if (typeof result.threadId !== 'string' || !result.threadId)
-          throw new Error('The conversation could not be restarted. Try again.');
+          throw new Error(i18n.t('appState.restartFailed'));
         if (!active.current) return result.threadId;
         advanceThread(result.threadId);
         setError('');
@@ -248,7 +249,7 @@ export function useAppState(accountId?: string) {
           }
         } catch {
           recordFeedbackError('error', 'stream message could not be read');
-          setError('An update could not be read. Refresh the page to reconnect.');
+          setError(i18n.t('appState.updateUnreadable'));
         }
       },
     });

@@ -9,6 +9,7 @@ export interface SettingsChange {
 export interface SettingsDraft {
   changes: SettingsChange[];
   busy: boolean;
+  inline?: boolean;
   save: () => Promise<boolean>;
   discard: () => void;
 }
@@ -35,6 +36,7 @@ export function useSettingsDraft(id: string, draft: SettingsDraft) {
       revision: Symbol(id),
       changes: latest.current.changes,
       busy: latest.current.busy,
+      inline: latest.current.inline,
       save: () => latest.current.save(),
       discard: () => latest.current.discard(),
     });

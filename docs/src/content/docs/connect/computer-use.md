@@ -107,6 +107,7 @@ Nod uses apps only in work you started: a message you sent, a task that started 
 - Window text and pictures go to your model provider like any other tool result, and are part of [conversation traces](/trust/conversation-traces/) when you share them. Pictures are replaced with `[image]` there. Window pictures aren't redacted: whatever is visible in the window, private content included, reaches the model. Only Vault entry in Nod's own browser keeps secrets out.
 - The check can see only what the accessibility service provides. Apps can hide content from that service. A window can also change between the last check and the operating system receiving input.
 - Apps that draw their own controls, such as some games, show little to accessibility. Nod can't use them.
+- Before each window picture, the system lists every open window. A busy or low-memory computer can take too long to list them, and agent-desktop gives a picture only 5 seconds. Nod then tries the picture once more. If that also times out, the error says so and gives a next step.
 
 ## Your Chrome browser
 

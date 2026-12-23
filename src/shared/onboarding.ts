@@ -1,4 +1,5 @@
 import type { Connection } from './contracts.ts';
+import type { LanguageCode } from './locales/index.ts';
 
 export const onboardingSteps = [
   'welcome',
@@ -113,6 +114,7 @@ export type SuggestedTask = {
 };
 export type TaskSuggestions = {
   intro: string;
+  interfaceLanguage?: LanguageCode;
   tasks: SuggestedTask[];
   apps?: string[];
   offer?: boolean;

@@ -1,7 +1,5 @@
 @layer base;
 @import 'tailwindcss/preflight.css' layer(base);
-@import './components/motion.css';
-@import './components/setup-progress.css';
 @import './base.css';
 
 @layer base {

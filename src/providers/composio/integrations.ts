@@ -93,17 +93,19 @@ export function providerFailure(action: string, result: Record<string, unknown>)
   });
   const dataError =
     data.error && typeof data.error === 'object' ? (data.error as Record<string, unknown>) : {};
-  const transientStatus = (value: unknown): 429 | 503 | undefined =>
-    value === 429 || value === 503 ? value : undefined;
+  const httpStatus = (value: unknown) =>
+    typeof value === 'number' && Number.isInteger(value) && value >= 400 && value <= 599
+      ? value
+      : undefined;
   const status =
-    transientStatus(data.status) ??
-    transientStatus(data.status_code) ??
-    transientStatus(data.code) ??
-    transientStatus(dataError.status) ??
-    transientStatus(dataError.status_code) ??
-    transientStatus(dataError.code) ??
-    transientStatus(result.status) ??
-    transientStatus(result.status_code);
+    httpStatus(data.status) ??
+    httpStatus(data.status_code) ??
+    httpStatus(data.code) ??
+    httpStatus(dataError.status) ??
+    httpStatus(dataError.status_code) ??
+    httpStatus(dataError.code) ??
+    httpStatus(result.status) ??
+    httpStatus(result.status_code);
   const text = [...permissions, detail || JSON.stringify(result)].join('; ');
   const log = typeof result.logId === 'string' ? ` (Composio log ${result.logId})` : '';
   const message = `Composio could not complete ${action}: ${text.slice(0, 4000)}${log}`;
@@ -113,7 +115,7 @@ export function providerFailure(action: string, result: Record<string, unknown>)
     );
   if (missingScope) return new IntegrationPermissionError(message);
   const errorLine = typeof result.error === 'string' ? result.error.trim() : '';
-  const statusMatch = /^(?:HTTP\s*|status\s+)(429|503)\b/i.exec(errorLine);
+  const statusMatch = /^(?:HTTP\s*|status\s+)([45]\d\d)\b/i.exec(errorLine);
   const slackRateLimit =
     data.ok === false &&
     typeof data.error === 'string' &&
@@ -543,12 +545,9 @@ export function createComposioProvider(options: {
   function session(value: ManagedSession, selectedToolkits: string[]): IntegrationSession {
     const enabled = new Set(selectedToolkits);
     function actionToolkit(action: string) {
-      toolSlug.parse(action);
-      const toolkit = [...enabled]
+      return [...enabled]
         .sort((left, right) => right.length - left.length)
         .find((slug) => action.startsWith(`${slug.toUpperCase()}_`));
-      if (!toolkit) throw new Error('This action is outside the connected apps.');
-      return toolkit;
     }
     return {
       id: value.sessionId,
@@ -562,25 +561,22 @@ export function createComposioProvider(options: {
         return options.proxy.authorize(slug, callbackUrl, { app: serviceName(slug) });
       },
       async search(query, signal, schemaLimit = 3) {
+        let operation: AbortSignal | undefined;
         try {
           signal?.throwIfAborted();
           const result = await value.search({ query, toolkits: [...enabled] }, { signal });
           signal?.throwIfAborted();
           if (!result.success || result.error != null) throw new Error();
-          const entries = Object.entries(result.toolSchemas).map(
+          const returned = Object.entries(result.toolSchemas).map(
             ([slug, tool]) =>
               [slug, { ...tool, toolkit: schemaToolkit.parse(tool.toolkit) }] as const,
           );
-          const advertised = new Set(entries.map(([slug]) => slug));
-          for (const [slug, tool] of entries) {
+          for (const [slug, tool] of returned) {
             toolSlug.parse(slug);
-            if (
-              !enabled.has(tool.toolkit) ||
-              tool.toolSlug !== slug ||
-              actionToolkit(slug) !== tool.toolkit
-            )
-              throw new Error();
+            if (!enabled.has(tool.toolkit) || tool.toolSlug !== slug) throw new Error();
           }
+          const advertised = new Set(returned.map(([slug]) => slug));
+          const entries = returned.filter(([slug, tool]) => actionToolkit(slug) === tool.toolkit);
           const missing = entries.filter(
             ([, tool]) =>
               tool.hasFullSchema === false || !schemaFields.safeParse(tool.inputSchema).success,
@@ -612,7 +608,7 @@ export function createComposioProvider(options: {
               : missing;
           for (let start = 0; start < hydrate.length; start += 20) {
             const batch = hydrate.slice(start, start + 20);
-            const operation = signal
+            operation = signal
               ? AbortSignal.any([signal, AbortSignal.timeout(15_000)])
               : AbortSignal.timeout(15_000);
             const response = await client.getClient().toolRouter.session.executeMeta(
@@ -655,19 +651,23 @@ export function createComposioProvider(options: {
           };
         } catch (error) {
           signal?.throwIfAborted();
-          const refusal = connectionRefusal(error, signal);
+          const activeSignal = operation ?? signal;
+          const refusal = connectionRefusal(error, activeSignal);
           if (refusal) throw refusal;
-          const status = proxyRequestFailure(error, signal)?.status;
+          const failure = proxyRequestFailure(error, activeSignal);
           throw Object.assign(
             new Error(
               `The app tool schemas could not be loaded: ${error instanceof Error ? error.message : String(error)}`,
             ),
-            status === undefined ? {} : { status },
+            failure?.status === undefined ? {} : { status: failure.status },
+            failure?.reason === 'timeout' || failure?.reason === 'unavailable'
+              ? { reason: failure.reason }
+              : {},
           );
         }
       },
       async offers(action, signal) {
-        actionToolkit(action);
+        toolSlug.parse(action);
         const response = await client
           .getClient()
           .toolRouter.session.executeMeta(
@@ -703,6 +703,7 @@ export function createComposioProvider(options: {
       },
       async execute(action, args, accountId, signal) {
         signal?.throwIfAborted();
+        toolSlug.parse(action);
         const toolkit = actionToolkit(action);
         const result = await value
           .execute(action, args, accountId ? { account: accountId } : undefined, {
@@ -754,7 +755,7 @@ export function createComposioProvider(options: {
         return files(result, signal ?? new AbortController().signal);
       },
       async upload(action, file, signal, accountId) {
-        actionToolkit(action);
+        toolSlug.parse(action);
         if (!accountId) throw new Error('Select an account before uploading a file.');
         return options.proxy.upload(value.sessionId, action, file, accountId, signal);
       },

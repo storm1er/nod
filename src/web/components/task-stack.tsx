@@ -1,9 +1,11 @@
 import { useContext } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ChatBot, ChatBots, focusMessage } from '../lib/bots';
 import { BotAvatar } from './bot-avatar';
 import { ArrowDown } from 'lucide-react';
 import { parseClayAvatar } from '../../shared/clay-avatar';
 import type { Task } from '../../shared/contracts';
+import './task-stack.css';
 
 const started = (task: Task) => task.status === 'queued' || task.status === 'working';
 
@@ -16,6 +18,7 @@ export function TaskChip({
   running: boolean;
   answerId?: string;
 }) {
+  const { t } = useTranslation('common');
   const botId = useContext(ChatBot);
   const assigned = useContext(ChatBots).find((b) => b.id === task.botId);
   const delegated = !botId && task.delegation;
@@ -35,29 +38,31 @@ export function TaskChip({
             : 'idle';
   const kicker =
     task.status === 'needs_you'
-      ? 'Needs you'
+      ? t('taskCard.needsYou')
       : task.status === 'failed'
-        ? 'Task failed'
+        ? t('taskCard.failed')
         : inStack
           ? started(task)
-            ? 'Task running'
-            : 'Finishing'
+            ? t('taskCard.running')
+            : t('taskCard.finishing')
           : task.status === 'done'
-            ? 'Task done'
+            ? t('taskCard.done')
             : task.status === 'cancelled'
-              ? 'Task stopped'
-              : 'Task waiting';
+              ? t('taskCard.stopped')
+              : t('taskCard.waiting');
   const action =
     delegated && task.status !== 'done'
       ? task.status === 'needs_you'
-        ? 'Open'
-        : 'Details'
+        ? task.browserHandoff
+          ? t('taskCard.open')
+          : t('taskCard.reply')
+        : t('taskCard.details')
       : inStack
         ? task.status === 'needs_you'
-          ? 'Reply'
-          : 'Show'
+          ? t('taskCard.reply')
+          : t('taskCard.show')
         : task.status === 'done' && doneTarget
-          ? 'See answer'
+          ? t('taskCard.seeAnswer')
           : null;
   const link = (taskId: string | null) =>
     window.dispatchEvent(new CustomEvent('nod:hover-task', { detail: { taskId } }));
@@ -88,7 +93,7 @@ export function TaskChip({
         type="button"
         onClick={() => focusMessage(task.delegation!.messageId)}
       >
-        From Nod · Show request
+        {t('taskCard.fromNodShowRequest')}
       </button>
     );
   const chip = {
@@ -108,8 +113,14 @@ export function TaskChip({
       onBlur={() => link(null)}
       onClick={() => {
         link(null);
-        if (delegated && assigned && task.status === 'needs_you' && task.questionMessageId)
-          return focusMessage(task.questionMessageId, assigned.id);
+        if (delegated && assigned && task.status === 'needs_you' && task.questionMessageId) {
+          if (task.browserHandoff) return focusMessage(task.questionMessageId, assigned.id);
+          const opened = !window.dispatchEvent(
+            new CustomEvent('nod:open-task', { detail: { taskId: task.id }, cancelable: true }),
+          );
+          if (!opened) focusMessage(task.questionMessageId, assigned.id);
+          return;
+        }
         if (inStack || (delegated && task.status !== 'done')) {
           window.dispatchEvent(
             new CustomEvent('nod:open-task', { detail: { taskId: task.id }, cancelable: true }),

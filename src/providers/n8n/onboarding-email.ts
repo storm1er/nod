@@ -1,3 +1,4 @@
+import { boundedNetworkFailure, logFailure } from '../../ports/failure-log.ts';
 import type {
   OnboardingEmailDelivery,
   OnboardingEmailSubmission,
@@ -25,6 +26,7 @@ export function createN8nOnboardingEmail(options: {
     configured: Boolean(endpoint),
     async submit(input: OnboardingEmailSubmission, signal: AbortSignal) {
       if (!endpoint || signal.aborted) return false;
+      const timeout = AbortSignal.timeout(35_000);
       try {
         const response = await request(endpoint, {
           method: 'POST',
@@ -50,13 +52,27 @@ export function createN8nOnboardingEmail(options: {
                 }
               : {}),
           }),
-          signal: AbortSignal.any([signal, AbortSignal.timeout(35_000)]),
+          signal: AbortSignal.any([signal, timeout]),
         });
         if (response.status !== 200) {
           await response.body?.cancel();
+          if (!signal.aborted)
+            logFailure(
+              'onboarding_email_failed',
+              { name: 'HttpStatusError', status: response.status },
+              { reason: 'http_status', status: response.status },
+            );
           return false;
         }
-        if (!response.body) return false;
+        if (!response.body) {
+          if (!signal.aborted)
+            logFailure(
+              'onboarding_email_failed',
+              { name: 'InvalidResponseError' },
+              { reason: 'empty_body' },
+            );
+          return false;
+        }
         const reader = response.body.getReader();
         const chunks: Uint8Array[] = [];
         let bytes = 0;
@@ -66,12 +82,29 @@ export function createN8nOnboardingEmail(options: {
           bytes += result.value.byteLength;
           if (bytes > 1024) {
             await reader.cancel();
+            if (!signal.aborted)
+              logFailure(
+                'onboarding_email_failed',
+                { name: 'InvalidResponseError' },
+                { reason: 'body_too_large' },
+              );
             return false;
           }
           chunks.push(result.value);
         }
-        return JSON.parse(Buffer.concat(chunks).toString('utf8'))?.ok === true && !signal.aborted;
-      } catch {
+        const accepted = JSON.parse(Buffer.concat(chunks).toString('utf8'))?.ok === true;
+        if (!accepted && !signal.aborted)
+          logFailure(
+            'onboarding_email_failed',
+            { name: 'InvalidResponseError' },
+            { reason: 'rejected_response' },
+          );
+        return accepted && !signal.aborted;
+      } catch (error) {
+        if (!signal.aborted) {
+          const failure = boundedNetworkFailure(error, timeout.aborted);
+          logFailure('onboarding_email_failed', failure.error, failure.context);
+        }
         return false;
       }
     },

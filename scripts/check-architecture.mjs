@@ -213,6 +213,15 @@ for (const file of [...srcFiles, ...desktopFiles]) {
             )
           )
             problem(`Import of ${dependency} crosses the ${layer} boundary.`);
+          const targetName = relative(sourceRoot, resolve(dirname(file), dependency)).replaceAll(
+            '\\',
+            '/',
+          );
+          if (
+            name.startsWith('web/ui/') &&
+            !['web/ui/', 'web/lib/', 'shared/'].some((path) => targetName.startsWith(path))
+          )
+            problem(`Import of ${dependency} reaches feature code from the UI library.`);
         } else {
           const targetPath = relative(root, resolve(dirname(file), dependency)).replaceAll(
             '\\',

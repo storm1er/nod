@@ -1,3 +1,54 @@
+.composer-editor {
+  min-height: 40px;
+  max-height: 240px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding: 0 4px 8px;
+  outline: none;
+  color: var(--color-text);
+  font-size: var(--text-body);
+  line-height: 1.6;
+  cursor: text;
+}
+
+.composer-editor p {
+  margin-bottom: 8px;
+}
+
+.composer-editor :is(p, h1, h2, h3) {
+  text-wrap-style: stable;
+}
+
+.composer-editor p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--color-text-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+.composer-editor ul[data-type='taskList'] {
+  list-style: none;
+  padding-left: 0;
+}
+
+.composer-editor li[data-type='taskItem'] {
+  display: flex;
+  gap: 8px;
+}
+
+.composer-editor li[data-type='taskItem'] > label {
+  flex: none;
+}
+
+.composer-editor li[data-type='taskItem'] > div {
+  flex: 1;
+}
+
+.composer-editor .selectedCell {
+  background: var(--accent-soft);
+}
+
 .composer-attachments {
   gap: 6px;
   padding: 0 4px 12px;
@@ -162,4 +213,41 @@
     opacity: 0.5;
     animation: none;
   }
+}
+.composer-reply {
+  padding: 8px 8px 8px;
+  gap: 8px;
+}
+.record-button {
+  color: var(--color-text-tertiary);
+}
+.stop-slot {
+  display: inline-flex;
+  width: var(--chat-action-size);
+  min-width: var(--chat-action-size);
+  height: var(--chat-action-size);
+}
+.record-button {
+  position: relative;
+  touch-action: none;
+}
+.record-button.is-recording {
+  color: var(--accent);
+}
+.record-button.has-error {
+  color: var(--destructive);
+}
+.record-button-progress {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+.record-button-progress-track {
+  stroke: var(--color-border-secondary);
 }

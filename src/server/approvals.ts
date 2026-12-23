@@ -451,7 +451,9 @@ export async function createApprovals(
       if (options.sourceMessageId && options.sourceMessageId !== current.message_id) {
         steering = (
           await client.query<{ id: string; text: string }>(
-            `SELECT m.id,m.text FROM messages m WHERE m.id=$1 AND m.owner_id=$2 AND m.thread_id=$3 AND m.turn_id=$4
+            `SELECT m.id,m.text FROM messages m WHERE m.id=$1 AND m.owner_id=$2 AND m.thread_id=$3
+             AND (m.turn_id=$4 OR EXISTS (SELECT 1 FROM turns q WHERE q.message_id=m.id AND q.owner_id=m.owner_id
+               AND q.thread_id=m.thread_id AND q.parent_turn_id=$4 AND q.source IN ('user','task') AND q.status='succeeded'))
              AND m.role='user' AND m.hidden_at IS NULL AND NOT ${withdrawnSql('m')}`,
             [options.sourceMessageId, ownerId, turn.threadId, turn.turnId],
           )

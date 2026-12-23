@@ -1,0 +1,219 @@
+@import './password-input.css';
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  font-size: var(--text-control);
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.button-default {
+  min-height: var(--control-height);
+  padding: 8px 24px;
+}
+.button-sm {
+  min-height: var(--control-height-sm);
+  padding: 4px 16px;
+  font-size: var(--text-control);
+}
+.button-icon {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+.button-primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.button-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+.button-primary:active:not(:disabled) {
+  background: var(--primary-pressed);
+}
+.button-secondary {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.button-secondary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent-soft), var(--accent) 8%);
+}
+.button-outline {
+  background: var(--control);
+  color: var(--control-foreground);
+}
+.button-outline:hover:not(:disabled) {
+  background: var(--control-hover);
+  color: var(--color-text);
+}
+.button-ghost {
+  background: transparent;
+  color: var(--color-text-tertiary);
+}
+.button-ghost:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--color-text);
+}
+.button-outline:active:not(:disabled),
+.button-ghost:active:not(:disabled) {
+  background: var(--control-active);
+}
+:where(:root:not([data-theme='dark'])) .button-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--primary), var(--black) 10%);
+}
+:where(:root:not([data-theme='dark'])) .button-primary:active:not(:disabled) {
+  background: color-mix(in srgb, var(--primary), var(--black) 18%);
+}
+:where(:root:not([data-theme='dark'])) .button-outline:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--control), var(--black) 6%);
+}
+:where(:root:not([data-theme='dark'])) .button-outline:active:not(:disabled) {
+  background: color-mix(in srgb, var(--control), var(--black) 12%);
+}
+.button-destructive {
+  background: var(--destructive);
+  color: var(--on-solid);
+}
+.button-destructive:hover:not(:disabled) {
+  background: var(--destructive-hover);
+}
+.button:disabled {
+  opacity: 0.45;
+}
+.button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.switch {
+  display: flex;
+  flex-shrink: 0;
+  width: 40px;
+  height: 24px;
+  padding: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--switch-off);
+}
+.switch > span {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--switch-thumb);
+  transition: transform 160ms ease;
+}
+.switch:not([data-checked]) > span {
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.2),
+    0 0 0 0.5px rgb(0 0 0 / 0.08);
+}
+.switch[data-checked] {
+  background: color-mix(in oklab, var(--accent) var(--switch-on-accent), var(--primary));
+}
+.switch[data-checked] > span {
+  transform: translateX(16px);
+}
+.switch[data-disabled] {
+  opacity: 0.45;
+}
+@media (prefers-reduced-motion: reduce) {
+  .switch > span {
+    transition: none;
+  }
+}
+
+.checkbox {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  background: var(--input-background);
+  color: var(--color-text-inverse);
+  cursor: pointer;
+}
+.checkbox > span {
+  display: flex;
+}
+.checkbox[data-checked] {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.checkbox[data-disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+:root[data-focus-input='pointer'] :focus-visible:not(input, textarea, [contenteditable='true']) {
+  outline: none;
+}
+
+:root[data-focus-input='pointer']
+  button.input:focus-visible:not([data-popup-open], [aria-invalid='true']) {
+  border-color: var(--color-border);
+  box-shadow: none;
+}
+
+.ob a:not(.button),
+.ob-link {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ob a:not(.button):hover,
+.ob-link:hover:not(:disabled) {
+  color: var(--link-hover);
+}
+.ob a:focus-visible,
+.ob-link:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.ob-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.ob-link:disabled {
+  opacity: 0.45;
+}
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.filter-chip {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-control);
+  font-weight: 500;
+  transition:
+    background-color 120ms var(--ease-enter),
+    color 120ms var(--ease-enter);
+}
+.filter-chip:hover {
+  color: var(--color-text);
+}
+.filter-chip[data-pressed] {
+  background: var(--color-bg-strong);
+  color: var(--color-text);
+}
+.filter-chips-divider {
+  width: 1px;
+  height: 18px;
+  margin: 0 6px;
+  background: var(--color-border-secondary);
+}

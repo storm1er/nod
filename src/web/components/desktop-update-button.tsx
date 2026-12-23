@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Tooltip } from '@base-ui/react/tooltip';
-import { ArrowUp } from './core-icons';
+import { ArrowUp } from '../ui/core-icons';
 import {
   type DesktopUpdateStatus,
   desktopUpdateStatus,
   restartDesktopUpdate,
   subscribeDesktopUpdateStatus,
 } from '../lib/desktop';
+import './desktop-update-button.css';
 
 type Failed = { key: string; message: string };
 
@@ -77,6 +79,7 @@ export function summarizeUpdateHighlights(markdown?: string, limit = 4): string[
 }
 
 export function DesktopUpdateButton({ rail = false }: { rail?: boolean }) {
+  const { t } = useTranslation('common');
   const [status, setStatus] = useState<DesktopUpdateStatus | undefined>();
   const [pending, setPending] = useState<{ version: string } | undefined>();
   const [failed, setFailed] = useState<Failed | undefined>();
@@ -108,12 +111,12 @@ export function DesktopUpdateButton({ rail = false }: { rail?: boolean }) {
 
   const busy = pending?.version === version;
   const label = busy
-    ? 'Restarting…'
+    ? t('desktopUpdate.restarting')
     : status.phase === 'downloading'
-      ? 'Downloading…'
+      ? t('desktopUpdate.downloading')
       : status.phase === 'preparing'
-        ? 'Preparing…'
-        : 'Restart to update';
+        ? t('desktopUpdate.preparing')
+        : t('desktopUpdate.restartToUpdate');
   const summary = summarizeUpdateHighlights(status.readyHighlights);
 
   return (
@@ -154,9 +157,9 @@ export function DesktopUpdateButton({ rail = false }: { rail?: boolean }) {
           <Tooltip.Popup
             className="desktop-update-card"
             role="region"
-            aria-label={`Nod ${version} changes`}
+            aria-label={t('desktopUpdate.changesAria', { version })}
           >
-            <strong>Nod {version} is ready</strong>
+            <strong>{t('desktopUpdate.readyTitle', { version })}</strong>
             {summary.length > 0 ? (
               <ul className="desktop-update-card-list">
                 {summary.map((item) => (
@@ -164,17 +167,17 @@ export function DesktopUpdateButton({ rail = false }: { rail?: boolean }) {
                 ))}
               </ul>
             ) : (
-              <p>Nod will update when you quit, or click to restart now.</p>
+              <p>{t('desktopUpdate.updateNote')}</p>
             )}
             {failed && failed.key === activeKey && <p role="alert">{failed.message}</p>}
             <p className="desktop-update-card-foot">
-              Click to restart now ·{' '}
+              {t('desktopUpdate.clickRestart')}{' '}
               <a
                 href={`https://github.com/n8n-io/nod/releases/tag/nod-v${encodeURIComponent(version)}`}
                 target="_blank"
                 rel="noreferrer"
               >
-                Release notes
+                {t('desktopUpdate.releaseNotes')}
               </a>
             </p>
           </Tooltip.Popup>

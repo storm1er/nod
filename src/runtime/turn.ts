@@ -7,6 +7,7 @@ import type { ExecutionScope } from '../shared/execution.ts';
 export interface ReplyDelivery {
   delivered: boolean;
   presentation: 'none' | 'original';
+  withheld?: true;
 }
 
 export interface Turn {

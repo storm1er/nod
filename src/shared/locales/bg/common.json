@@ -1,0 +1,292 @@
+{
+  "automatic": "Автоматично",
+  "backToChat": "Обратно към чата",
+  "close": "Затваряне",
+  "commands": "Команди",
+  "copy": "Копиране",
+  "goTo": "Към {name}",
+  "openPage": "Отваряне на {name}",
+  "openKey": "↵ Отваряне",
+  "pageNotFound": "Тази страница я няма тук.",
+  "previewFile": "Преглед на {name}",
+  "reconnecting": "Повторно свързване…",
+  "remove": "Премахване",
+  "settings": "Настройки",
+  "sidebar": "Странична лента",
+  "resizeSidebar": "Оразмеряване на страничната лента",
+  "tryAgain": "Опитайте отново",
+  "audioMessage": "Гласово съобщение",
+  "messagesCount": "{count, plural, one {# съобщение} other {# съобщения}}",
+  "commandsCount": "{count, plural, one {# команда} other {# команди}}",
+  "navigateKeys": "↑ ↓ Навигация",
+  "noCommands": "Няма намерени команди.",
+  "noMessagesFound": "Няма съвпадащи съобщения",
+  "searchHint": "Търсене по дума, име или фраза.",
+  "searchKeysHelp": "Използвайте стрелките нагоре и надолу, за да изберете резултат, Enter за отваряне и Esc за затваряне.",
+  "searchResults": "Резултати от търсенето",
+  "searching": "Търсене…",
+  "searchingMessages": "Търсене в съобщенията",
+  "skipToContent": "Към съдържанието",
+  "tryAnotherPhrase": "Опитайте с друга дума или фраза.",
+  "useSelectedFile": "Използване на избрания файл в съобщението",
+  "you": "Вие",
+  "composer": {
+    "placeholder": "Съобщение до {name}…",
+    "sendAnother": "Изпратете друго съобщение до {name}…",
+    "attachFiles": "Прикачи файлове",
+    "attachFilesHint": "Прикачи файлове или постави изображение",
+    "cancelReply": "Отказ на отговора",
+    "checkFailed": "Проверката е неуспешна",
+    "checking": "Проверка…",
+    "chooseFileAgain": "Изберете този файл отново.",
+    "chooseFiles": "Избор на файлове",
+    "messageAttachments": "Прикачени файлове към съобщението",
+    "micCannotRecord": "Този браузър не може да записва звук",
+    "micHoldHint": "Задръжте за запис\nДесен бутон за настройките на микрофона",
+    "micNeedsAttention": "Звукът изисква внимание",
+    "micPreparing": "Подготовка на записа",
+    "micRecord": "Запиши гласово съобщение",
+    "micRecordAgain": "Запиши отново",
+    "micSettingsHint": "\nДесен бутон за настройките на микрофона",
+    "micStopPreview": "Спри и прегледай записа",
+    "micWaitingMic": "Изчакване на микрофона",
+    "removeFile": "Премахни {name}",
+    "replyCheckFailed": "Този отговор не можа да бъде проверен.",
+    "replyChecking": "Проверка на наличността на отговора…",
+    "retry": "Опитай отново",
+    "retryCheckingFile": "Опитай отново проверката на {name}",
+    "retryReplyAvailability": "Провери отново наличността на отговора",
+    "retryUploadingFile": "Опитай отново качването на {name}",
+    "sendAudio": "Изпрати гласово съобщение",
+    "sendHint": "Enter за изпращане. Shift или Alt плюс Enter за нов ред или елемент от списък.",
+    "sendHintTouch": "Return за нов ред или елемент от списък. Използвайте бутона за изпращане{command}, за да изпратите.",
+    "sendHintTouchMac": ", или Command плюс Return,",
+    "sendMessage": "Изпрати съобщение",
+    "sendingAudio": "Изпращане на звука",
+    "stopAllWork": "Спри цялата работа",
+    "uploadFailed": "Качването е неуспешно",
+    "uploading": "Качване…",
+    "uploadingFile": "Качване на {name}",
+    "waiting": "Изчакване…",
+    "waitingToUploadFile": "Изчаква се качване на {name}",
+    "writeTo": "Съобщение до {name}"
+  },
+  "send": "Изпращане",
+  "senderApps": {
+    "emailFromLead": "Също така получавате имейли от",
+    "joinAnd": " и ",
+    "joinComma": ", ",
+    "moreIdeas": "Ако искате още идеи, просто попитайте.",
+    "offerClose": "{count, plural, one {Свържете го и мога да ви помогна и с каквото се случи там.} other {Свържете ги и мога да ви помогна и с каквото се случи там.}}"
+  },
+  "cancel": "Отказ",
+  "save": "Запазване",
+  "edit": "Редактиране",
+  "back": "Назад",
+  "chat": {
+    "backToLatest": "Към последните",
+    "backToLatestCount": "Към последните, {count, plural, one {# нов отговор} other {# нови отговора}}",
+    "newReplies": "{count, plural, one {# нов отговор} other {# нови отговора}}",
+    "newRepliesPlus": "99+ нови отговора",
+    "returnToPrevious": "Връщане на предишната позиция",
+    "repeats": "Повторения",
+    "statusOnIt": "Работя по него…",
+    "statusWaitingForYou": "Изчаква ви",
+    "statusWaiting": "Изчакване",
+    "statusRequestSent": "Заявката е изпратена",
+    "statusSetUp": "Настроено",
+    "statusDone": "Готово",
+    "reconnectModel": "Свържете отново модела си, за да продължите чата",
+    "chooseModelToStart": "Изберете модел, за да започнете чат",
+    "checkingModel": "Проверка на връзката с модела ви…",
+    "modelNeedsAttention": "Връзката с модела ви се нуждае от внимание: {reason}.",
+    "modelLastFailed": "Последната заявка към модела ви е неуспешна.",
+    "useModel": "Използване на {name}",
+    "skeletonWelcome": "За какво мислите?",
+    "skeletonStill": "Все още работя по него.",
+    "skeletonGettingReady": "Подготвям нещата…",
+    "skeletonOpening": "Nod се отваря…",
+    "preparingFiles": "Файловете се подготвят…",
+    "waitingToSend": "Изчаква се изпращане…",
+    "openingChat": "Чатът се отваря…",
+    "newMessages": "Нови съобщения",
+    "title": "Чат"
+  },
+  "turnStatus": {
+    "queued": "На опашка",
+    "running": "Работи",
+    "waiting": "Изисква вашия отговор",
+    "succeeded": "Готово",
+    "failed": "Не можа да завърши",
+    "cancelled": "Спряно"
+  },
+  "loading": "Зареждане…",
+  "retrying": "Нов опит…",
+  "showAll": "Покажи всички {count}",
+  "message": {
+    "attachment": "Прикачен файл",
+    "choiceDismissFailed": "Тази покана не можа да бъде отхвърлена. Опитайте отново.",
+    "choiceSendFailed": "Изборът ви не можа да бъде изпратен. Опитайте отново.",
+    "choiceUnavailable": "Този избор вече не е наличен.",
+    "copied": "Копирано",
+    "copyCode": "Копирай кода",
+    "copyMarkdown": "Копирай като Markdown",
+    "copyMessage": "Копирай съобщението",
+    "copyTable": "Копирай таблицата",
+    "copyTextFailed": "Копирането не успя. Маркирайте текста и го копирайте.",
+    "goToMessage": "Към оригиналното съобщение",
+    "goToTask": "Към задачата",
+    "image": "Изображение",
+    "messageActions": "Действия със съобщението",
+    "messageCopied": "Съобщението е копирано",
+    "moreActions": "Още действия със съобщението",
+    "nodReacted": "Nod реагира: {name}",
+    "react": "Реагирай",
+    "reactAria": "Реагирай на съобщението",
+    "removeReaction": "Премахни вашата реакция {name}",
+    "reply": "Отговор",
+    "replyAria": "Отговори на съобщението",
+    "replyToSelection": "Отговор към избраното",
+    "replyingTo": "Отговор на ",
+    "responding": "{name} отговаря",
+    "seeSchedule": "Виж графика",
+    "seeSchedules": "Виж графиките",
+    "yourReaction": "Вашата реакция: {name}. Кликнете за премахване",
+    "yourself": "себе си"
+  },
+  "feedback": {
+    "dismissHint": "Скрий тази подсказка",
+    "helpShapeNod": "Помогнете да подобрим Nod",
+    "hintBody": "Кажете ни какво работи, какво се обърка или какво бихте искали да видите. Четем всяко съобщение.",
+    "reportBug": "Докладвай грешка"
+  },
+  "reactions": {
+    "chooseReaction": "Избери реакция",
+    "loadingEmoji": "Зареждане на емотиконите…",
+    "moreEmoji": "Още емотикони",
+    "quickReactions": "Бързи реакции"
+  },
+  "taskCard": {
+    "details": "Подробности",
+    "done": "Задачата приключи",
+    "failed": "Задачата се провали",
+    "finishing": "Приключване",
+    "fromNodShowRequest": "От Nod · Покажи заявката",
+    "needsYou": "Трябва му помощ",
+    "open": "Отвори",
+    "reply": "Отговор",
+    "running": "Задачата работи",
+    "seeAnswer": "Виж отговора",
+    "show": "Покажи",
+    "stopped": "Задачата е спряна",
+    "waiting": "Задачата чака"
+  },
+  "boundary": {
+    "body": "Работното пространство не можа да бъде показано.",
+    "reload": "Презареди Nod",
+    "title": "Да опитаме отново."
+  },
+  "emoji": {
+    "categories": {
+      "activities": "Дейности",
+      "animalsNature": "Животни и природа",
+      "flags": "Знамена",
+      "foodDrink": "Храна и напитки",
+      "objects": "Предмети",
+      "symbols": "Символи",
+      "smileysPeople": "Усмивки и хора",
+      "travelPlaces": "Пътувания и места"
+    },
+    "search": "Търсене на емотикон"
+  },
+  "chatTools": {
+    "goToPage": "Към страница, файл или задача",
+    "searchChat": "Търсене в чата",
+    "searchCommands": "Търсене на команди",
+    "searchMessages": "Търсене на съобщения"
+  },
+  "onboarding": {
+    "suggestions": {
+      "choosing": "Избирам няколко идеи",
+      "fallbackIntro": "Ето едно нещо, което мога да направя веднага, и две, които мога да продължа за вас. Докоснете едно от тях и ще започна.",
+      "greeting": "Здравейте! Аз съм Nod. **Кажете ми какво да сваля от плещите ви**, или започнете с една от идеите по-долу. Ще се консултирам с вас, преди да изпратя, купя или изтрия нещо, което не сте поискали.",
+      "greetingNamed": "Здравейте, {name}! Аз съм Nod. **Кажете ми какво да сваля от плещите ви**, или започнете с една от идеите по-долу. Ще се консултирам с вас, преди да изпратя, купя или изтрия нещо, което не сте поискали.",
+      "learnedIntro": "Разгледах скорошната ви активност в {sources} и избрах първите две идеи от видяното. Докоснете една и ще започна.",
+      "reading": "Чета {apps}",
+      "askNow": "Искате ли да започна?",
+      "askOngoing": "Искате ли да го настроя?",
+      "closingSeveral": "Отговорете с число и ще започна.",
+      "closingSeveralConnected": "Отговорете с число или {more}",
+      "closingSingleConnected": "Или {more}",
+      "introSeveral": "Ето {count, select, 2 {две} other {три}} неща, които мога да направя:",
+      "introSeveralOpening": "{opening} ето {count, select, 2 {две} other {три}} неща, които мога да направя:",
+      "introSingle": "Мога също {pitch}. {ask}",
+      "introSingleOpening": "{opening} мога също {pitch}. {ask}",
+      "introSingleTitle": "Ето едно нещо, което мога да направя: „{title}“. {ask}",
+      "introSingleTitleOpening": "{opening} ето едно нещо, което мога да направя: „{title}“. {ask}",
+      "moreIdeas": "кажете ми да проуча по-задълбочено за още идеи.",
+      "openingConnected": "Готово, свързахте {app}. Накратко разгледах и",
+      "openingNamed": "От това, което видях в {app},",
+      "sourceCalendar": "календар",
+      "sourceEmail": "имейл",
+      "tasks": {
+        "briefDay": {
+          "pitch": "да ви давам кратък преглед на деня ви всяка сутрин",
+          "title": "Дайте ми кратък преглед на деня ми всяка сутрин"
+        },
+        "briefNewEmailMorning": {
+          "pitch": "да ви давам кратък преглед на новите имейли всяка сутрин",
+          "title": "Дайте ми кратък преглед на новите имейли всяка сутрин"
+        },
+        "checkBillsMonthly": {
+          "pitch": "да проверявам сметките ви за по-евтини планове всеки месец",
+          "title": "Проверявайте сметките ми за по-евтини планове всеки месец"
+        },
+        "checkInFriday": {
+          "pitch": "да се свързвам с вас всеки петък",
+          "title": "Свързвайте се с мен всеки петък"
+        },
+        "draftReplies": {
+          "pitch": "да изготвям чернови на отговорите, които ви чакат",
+          "title": "Изготвяйте чернови на отговорите, които ме чакат"
+        },
+        "findCheaperPlan": {
+          "pitch": "да намирам по-евтин план за сметка, която плащате",
+          "title": "Намерете по-евтин план за сметка, която плащам"
+        },
+        "planNextTwoWeeks": {
+          "pitch": "да планирам следващите ви две седмици",
+          "title": "Планирайте следващите ми две седмици"
+        },
+        "planWeekMonday": {
+          "pitch": "да планирам седмицата ви всяка понеделник сутрин",
+          "title": "Планирайте седмицата ми всяка понеделник сутрин"
+        },
+        "recapFriday": {
+          "pitch": "да ви изпращам обобщение всеки петък",
+          "title": "Изпращайте ми обобщение всеки петък"
+        },
+        "scanNewsMonday": {
+          "pitch": "да преглеждам новини от вашата сфера всяка понеделник",
+          "title": "Преглеждайте новини от моята сфера всяка понеделник"
+        },
+        "summarizeRepliesEvening": {
+          "pitch": "да обобщавам какво изисква вашия отговор всяка вечер",
+          "title": "Обобщавайте какво изисква моя отговор всяка вечер"
+        }
+      }
+    }
+  },
+  "onboardingFrame": {
+    "stepOf": "Стъпка {current} от {total}",
+    "steps": {
+      "about": "За вас",
+      "brain": "Свържи AI доставчик",
+      "email": "Свържете имейла си",
+      "join": "Бъдете в течение",
+      "notifications": "Известия",
+      "privacy": "Помогнете за подобряване на Nod",
+      "welcome": "Добре дошли в Nod"
+    }
+  }
+}

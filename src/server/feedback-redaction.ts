@@ -5,7 +5,7 @@ import {
   redactionMatches,
   renderRedactionSpans,
   type RedactionSpan,
-} from './redaction-spans.ts';
+} from '../shared/redaction-spans.ts';
 import {
   createPersonalDataRedactor,
   createPersonalDataSpans,

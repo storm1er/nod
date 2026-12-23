@@ -324,6 +324,7 @@ async function run(spec: LongMemEvalSpec): Promise<QuestionRun> {
                   channel: 'web',
                   notificationRule: '',
                   prompt: row.text,
+                  promptFrom: 'owner',
                   attachments: [],
                   currentMessageId: ids[index],
                   tasks: [],

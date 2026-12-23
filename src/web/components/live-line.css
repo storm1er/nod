@@ -1,0 +1,3 @@
+.chat-page .thinking :is(.working-text > div, .live-line, .live-line > summary) {
+  min-width: 0;
+}

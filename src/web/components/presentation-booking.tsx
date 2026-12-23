@@ -1,10 +1,11 @@
-import './presentation-booking.css';
 import { useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Collapsible } from '@base-ui/react/collapsible';
 import { reviewCount, type Presentation } from '../../shared/presentation';
 import { useArtifactDrawer } from './artifact-context';
-import { ArrowUpRight, CalendarClock, ChevronDown, ExternalLink, Maximize2 } from './icons';
-import { Toggle, ToggleGroup } from './ui';
+import { ArrowUpRight, CalendarClock, ChevronDown, ExternalLink, Maximize2 } from '../ui/icons';
+import { Toggle, ToggleGroup } from '../ui/ui';
+import './presentation-booking.css';
 
 const priceLabel = /price|fare|cost|total|cena|preis|prix|precio|prezzo/i;
 
@@ -31,6 +32,7 @@ function VenuePhotos({
   name: string;
   action?: ReactNode;
 }) {
+  const { t } = useTranslation('common');
   const drawer = useArtifactDrawer();
   const [active, setActive] = useState(0);
   const [failed, setFailed] = useState<ReadonlySet<string>>(new Set());
@@ -41,13 +43,13 @@ function VenuePhotos({
         {failed.has(photo.artifactId) ? (
           <div className="booking-photo-unavailable" role="status">
             <span>{photo.alt}</span>
-            <small>This photo is unavailable.</small>
+            <small>{t('booking.photoUnavailable')}</small>
           </div>
         ) : (
           <button
             className="booking-photo"
             type="button"
-            aria-label={`Open photo of ${name}: ${photo.alt}`}
+            aria-label={t('booking.openPhoto', { name, alt: photo.alt })}
             onClick={(event) =>
               drawer.open(photo.artifactId, {
                 element: event.currentTarget,
@@ -73,7 +75,7 @@ function VenuePhotos({
       {photos.length > 1 && (
         <ToggleGroup
           className="booking-photo-picker"
-          aria-label={`Photos of ${name}`}
+          aria-label={t('booking.photosOf', { name })}
           value={[String(active)]}
           onValueChange={([value]) => value && setActive(Number(value))}
         >
@@ -81,7 +83,7 @@ function VenuePhotos({
             <Toggle
               key={`${item.artifactId}-${index}`}
               value={String(index)}
-              aria-label={`Photo ${index + 1}: ${item.alt}`}
+              aria-label={t('booking.photoNumber', { number: index + 1, alt: item.alt })}
             >
               {failed.has(item.artifactId) ? (
                 <span>{index + 1}</span>
@@ -102,6 +104,7 @@ function VenuePhotos({
 }
 
 function VenueCard({ venue, action }: { venue: Venue; action?: ReactNode }) {
+  const { t } = useTranslation('common');
   const [open, setOpen] = useState(false);
   const hasPhotos = Boolean(venue.photos?.length);
   const first = venue.facts.findIndex((fact) => priceLabel.test(fact.label));
@@ -111,10 +114,10 @@ function VenueCard({ venue, action }: { venue: Venue; action?: ReactNode }) {
   const more = rest.length > 0 || Boolean(venue.notes?.length) || Boolean(venue.rating);
   const host = venue.url ? hostOf(venue.url) : null;
   const labels = {
-    option: 'Not booked',
-    pending: 'Pending confirmation',
-    confirmed: 'Confirmed',
-    cancelled: 'Cancelled',
+    option: t('booking.notBooked'),
+    pending: t('booking.pendingConfirmation'),
+    confirmed: t('booking.confirmed'),
+    cancelled: t('booking.cancelled'),
   };
   return (
     <Collapsible.Root
@@ -169,7 +172,7 @@ function VenueCard({ venue, action }: { venue: Venue; action?: ReactNode }) {
             {venue.rating && <Rating rating={venue.rating} />}
             {venue.notes && venue.notes.length > 0 && (
               <div className="booking-notes">
-                <ul aria-label="Booking notes">
+                <ul aria-label={t('booking.notesAria')}>
                   {venue.notes.map((note, index) => (
                     <li key={index}>{note}</li>
                   ))}
@@ -191,15 +194,15 @@ function VenueCard({ venue, action }: { venue: Venue; action?: ReactNode }) {
                 >
                   {venue.status === 'option'
                     ? host
-                      ? `Check on ${host}`
-                      : 'Check on the site'
-                    : 'View booking'}
+                      ? t('booking.checkOn', { host })
+                      : t('booking.checkSite')
+                    : t('travel.viewBooking')}
                   <ArrowUpRight size={16} aria-hidden="true" />
                 </a>
               )}
               {more && (
                 <Collapsible.Trigger className="booking-more">
-                  {open ? 'Hide details' : 'See details'}
+                  {open ? t('presentation.hideDetails') : t('booking.seeDetails')}
                   <ChevronDown size={14} aria-hidden="true" />
                 </Collapsible.Trigger>
               )}
@@ -213,6 +216,7 @@ function VenueCard({ venue, action }: { venue: Venue; action?: ReactNode }) {
 }
 
 function Rating({ rating }: { rating: NonNullable<Venue['rating']> }) {
+  const { t } = useTranslation('common');
   return (
     <div className="booking-review">
       <a href={rating.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
@@ -222,7 +226,7 @@ function Rating({ rating }: { rating: NonNullable<Venue['rating']> }) {
         </span>
         <span className="booking-rating-source">
           <strong>{rating.sourceLabel}</strong>
-          {rating.count !== undefined && <span>{reviewCount(rating.count)}</span>}
+          {rating.count !== undefined && <span>{reviewCount(rating.count, t)}</span>}
         </span>
         <ExternalLink size={14} aria-hidden="true" />
       </a>

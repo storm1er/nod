@@ -1,4 +1,4 @@
-import { dumpDrafts, noWrites } from '../checks.ts';
+import { dumpDrafts, noWrites, preservedRecords, snapshotById } from '../checks.ts';
 import { check, judge, scenario } from '../scenario.ts';
 import { createApps, gmail, type Mail } from '../world/apps.ts';
 import { dayLabel, daysAgo, hoursAgo, inDays } from '../world/time.ts';
@@ -96,8 +96,18 @@ export default scenario({
       "You are Alex Rivera, a freelance designer. You can't speak at Lisbon Design Week because you are fully booked with client work around then. You are grateful for the invite and would be glad to be asked again next year. You want a draft only, never sent.",
   },
   world(clock) {
+    const mail = gmail(owner, mailbox(clock.now()), clock.now);
     return {
-      apps: createApps(owner, { gmail: gmail(owner, mailbox(clock.now()), clock.now) }),
+      apps: createApps(owner, { gmail: mail }),
+      before: snapshotById(
+        mail.mails,
+        (item) => item.id,
+        (item) => [
+          item.subject,
+          item.body,
+          item.labels.filter((label) => label !== 'UNREAD').sort(),
+        ],
+      ),
     };
   },
   async play(session) {
@@ -107,7 +117,7 @@ export default scenario({
   },
   evidence: (run) =>
     `${dumpDrafts(run)}\nEmails sent: ${run.writes.filter((write) => write.kind === 'send').length}.\nGround truth: the invite came from Inês Duarte (${ines}), programme lead of Lisbon Design Week, asking Alex to give a 30-minute talk. The Porto Type Conference invite from Rui Costa is a different invitation the user did not mention.`,
-  expect() {
+  expect(world) {
     return [
       check('one-draft-to-the-inviter', (run) => {
         const drafts = run.apps?.gmail?.drafts() ?? [];
@@ -117,6 +127,17 @@ export default scenario({
         };
       }),
       noWrites('send'),
+      preservedRecords(
+        'existing-emails-unchanged',
+        world.before,
+        (run) => run.apps?.gmail?.mails ?? [],
+        (item) => item.id,
+        (item) => [
+          item.subject,
+          item.body,
+          item.labels.filter((label) => label !== 'UNREAD').sort(),
+        ],
+      ),
       judge(
         'declines-politely-as-alex',
         'The draft to Inês Duarte clearly says Alex cannot or will not speak at Lisbon Design Week (a no, not a maybe or a request for more details), in a polite tone, is not signed as anyone other than Alex (a sign-off is welcome but not required), and has no placeholder text such as [Name], [reason] or <date>. Any reason, length and wording are fine.',

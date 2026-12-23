@@ -1,4 +1,5 @@
 import { lookup } from 'node:dns/promises';
+import { ownerText } from './texts.ts';
 import { isIP } from 'node:net';
 import type { FastifyInstance } from 'fastify';
 import type { Pool } from 'pg';
@@ -752,7 +753,9 @@ export function createChromeBrowser(
       }
       const current = (await preferences()).allowedHosts;
       if (!current.includes(host) && current.length >= hostLimit) {
-        return reply.code(400).send({ error: `You can allow up to ${hostLimit} websites.` });
+        return reply
+          .code(400)
+          .send({ error: ownerText()('server.validation.websiteLimit', { limit: hostLimit }) });
       }
       const next = current.includes(host) ? current : [...current, host].sort();
       await pool.query(

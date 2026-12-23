@@ -5,8 +5,8 @@ import {
 } from '../../shared/contracts';
 import { usePageData } from '../hooks/use-page-data';
 import { api, errorMessage } from '../lib/api';
-import { Switch } from './check-controls';
-import { SettingRow } from './setting-row';
+import { Switch } from '../ui/check-controls';
+import { SettingRow } from '../ui/setting-row';
 import {
   AlertDialog,
   Button,
@@ -15,7 +15,7 @@ import {
   DialogTitle,
   Loading,
   Notice,
-} from './ui';
+} from '../ui/ui';
 
 export function WorkspaceNetworkConfirmationContent({
   busy,

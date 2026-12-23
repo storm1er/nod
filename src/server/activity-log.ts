@@ -2,26 +2,34 @@ import { Readable } from 'node:stream';
 import type { FastifyInstance } from 'fastify';
 import type { TrustEntry, TrustSource, TrustStep } from '../shared/trust.ts';
 import { actionText, becauseText } from '../shared/trust.ts';
+import { vaultReasonText } from '../shared/vault-activity.ts';
 import type { VaultActivityEntry } from '../shared/contracts.ts';
-import { vaultActivityTitle, vaultReasons } from '../shared/vault-activity.ts';
+import { vaultActivityTitle } from '../shared/vault-activity.ts';
 import { activityRange, type ActivityRange } from './ledger.ts';
+import { ownerText } from './texts.ts';
 
-const sources: Record<TrustSource, string> = {
-  chat: 'Chat',
-  task: 'Task',
-  started: 'Task Nod started',
-  schedule: 'Schedule',
-  event: 'App event',
-  check: 'Activity check',
-  resume: 'Continued work',
+const sourceLabels = () => {
+  const t = ownerText();
+  return {
+    chat: t('server.activity.sourceChat'),
+    task: t('server.activity.sourceTask'),
+    started: t('server.activity.sourceStarted'),
+    schedule: t('server.activity.sourceSchedule'),
+    event: t('server.activity.sourceEvent'),
+    check: t('server.activity.sourceCheck'),
+    resume: t('server.activity.sourceResume'),
+  };
 };
 
-const kinds: Record<TrustStep['kind'], string> = {
-  model: 'Model',
-  action: 'Action',
-  tool: 'Tool',
-  note: 'Note',
-  reply: 'Reply',
+const kindLabels = () => {
+  const t = ownerText();
+  return {
+    model: t('server.activity.kindModel'),
+    action: t('server.activity.kindAction'),
+    tool: t('server.activity.kindTool'),
+    note: t('server.activity.kindNote'),
+    reply: t('server.activity.kindReply'),
+  };
 };
 
 const chunkSize = 200;
@@ -93,10 +101,10 @@ function fromRequest(entry: TrustEntry): ActivityLogEntry {
   return {
     at: entry.at,
     request: entry.title,
-    source: sources[entry.source],
+    source: sourceLabels()[entry.source],
     did: entry.actions.map((action) => ({
       action: actionText(action),
-      ...(action.because ? { allowedBy: becauseText(action.because) } : {}),
+      ...(action.because ? { allowedBy: becauseText(action.because, ownerText()) } : {}),
     })),
     ...(entry.costUsd !== null ? { costUsd: entry.costUsd } : {}),
     ...(entry.error ? { error: entry.error } : {}),
@@ -104,7 +112,9 @@ function fromRequest(entry: TrustEntry): ActivityLogEntry {
 }
 
 function vaultReason(entry: VaultActivityEntry) {
-  return entry.because ? becauseText(entry.because) : vaultReasons[entry.reason];
+  return entry.because
+    ? becauseText(entry.because, ownerText())
+    : vaultReasonText(entry.reason, ownerText());
 }
 
 function fromVault(entry: VaultActivityEntry, locale: string): ActivityLogEntry {
@@ -112,7 +122,12 @@ function fromVault(entry: VaultActivityEntry, locale: string): ActivityLogEntry 
     at: entry.at,
     request: entry.task,
     source: 'Vault',
-    did: [{ action: vaultActivityTitle(entry, locale), allowedBy: vaultReason(entry) }],
+    did: [
+      {
+        action: vaultActivityTitle(entry, locale, ownerText()),
+        allowedBy: vaultReason(entry),
+      },
+    ],
   };
 }
 
@@ -151,9 +166,9 @@ export function createActivityLog(log: Sources) {
       line([
         time(use.at),
         use.task,
-        'Vault',
-        'Vault',
-        vaultActivityTitle(use, span.locale),
+        sourceVault(),
+        sourceVault(),
+        vaultActivityTitle(use, span.locale, ownerText()),
         '',
         vaultReason(use),
         '',
@@ -162,7 +177,22 @@ export function createActivityLog(log: Sources) {
         '',
         '',
       ]);
-    yield `\ufeff${line([`Time (${span.timeZone})`, 'Request', 'Source', 'Kind', 'Step', 'Detail', 'Allowed by', 'Cost (USD)', 'Command', 'Exit code', 'State', 'Output'])}`;
+    const t = ownerText();
+    const sourceVault = () => t('server.activity.sourceVault');
+    yield `\ufeff${line([
+      t('server.activity.csvTime', { timeZone: span.timeZone }),
+      t('server.activity.csvRequest'),
+      t('server.activity.csvSource'),
+      t('server.activity.csvKind'),
+      t('server.activity.csvStep'),
+      t('server.activity.csvDetail'),
+      t('server.activity.csvAllowedBy'),
+      t('server.activity.csvCost'),
+      t('server.activity.csvCommand'),
+      t('server.activity.csvExitCode'),
+      t('server.activity.csvState'),
+      t('server.activity.csvOutput'),
+    ])}`;
     let after: Cursor | null = null;
     let from: Date | string | null = span.start;
     for (;;) {
@@ -194,10 +224,22 @@ export function createActivityLog(log: Sources) {
           if (pending.length || vaultDone) return;
         }
       }
-      const base = (entry: TrustEntry) => [entry.title, sources[entry.source]];
+      const base = (entry: TrustEntry) => [entry.title, sourceLabels()[entry.source]];
       const close = (entry: TrustEntry) =>
         entry.error
-          ? line([time(entry.at), ...base(entry), 'Error', entry.error, '', '', '', '', '', '', ''])
+          ? line([
+              time(entry.at),
+              ...base(entry),
+              ownerText()('server.activity.kindError'),
+              entry.error,
+              '',
+              '',
+              '',
+              '',
+              '',
+              '',
+              '',
+            ])
           : '';
       const index = new Map(entries.map((entry, position) => [entry.id, position]));
       const ids = entries.map((entry) => entry.id);
@@ -241,10 +283,10 @@ export function createActivityLog(log: Sources) {
             out += line([
               time(step.at),
               ...base(open!),
-              kinds[step.kind],
-              `${step.title}${step.failed ? ' (failed)' : ''}`,
+              kindLabels()[step.kind],
+              `${step.title}${step.failed ? ownerText()('server.activity.failedSuffix') : ''}`,
               step.detail ?? '',
-              step.because ? becauseText(step.because) : '',
+              step.because ? becauseText(step.because, ownerText()) : '',
               step.costUsd?.toFixed(6),
               step.command?.command,
               step.command?.exitCode ?? undefined,
