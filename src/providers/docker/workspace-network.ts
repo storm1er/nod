@@ -16,6 +16,7 @@ export function createWorkspaceNetworkControl(
         'docker',
         [
           'exec',
+          '--interactive',
           '--user',
           'root',
           container,

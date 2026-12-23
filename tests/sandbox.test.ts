@@ -354,6 +354,7 @@ test('workspace firewall control uses the fixed command and preserves its error'
       command: 'docker',
       args: [
         'exec',
+        '--interactive',
         '--user',
         'root',
         'nod-workspace-network-fixture',
